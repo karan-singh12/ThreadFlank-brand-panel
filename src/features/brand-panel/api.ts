@@ -14,6 +14,10 @@ import type {
   CreateGarmentInput,
   LaunchDrop,
   MetricSummary,
+  ModelPresets,
+  ModelShootStatus,
+  ModelShot,
+  ModelShotInput,
   MotionPreset,
   ProductItem,
   VideoStatus,
@@ -175,6 +179,23 @@ export const brandApi = {
   },
   async deleteReel(token: string, id: string) {
     return (await apiRequest<{ success: boolean }>(b.aiStudio.reel(id), { method: "DELETE", token })).data;
+  },
+
+  async modelPresets(token: string, signal?: AbortSignal) {
+    return (await apiRequest<ModelPresets>(b.aiStudio.modelPresets, { token, signal })).data;
+  },
+  async modelStatus(token: string, signal?: AbortSignal) {
+    return (await apiRequest<ModelShootStatus>(b.aiStudio.modelStatus, { token, signal })).data;
+  },
+  /** Renders in one call, so this waits for the frame rather than handing back a job to poll. */
+  async createModelShot(token: string, input: ModelShotInput) {
+    return (await apiRequest<{ shot: ModelShot; remainingCredits: number }>(b.aiStudio.modelShoots, { method: "POST", token, body: input, timeoutMs: 180_000 })).data;
+  },
+  async modelShots(token: string, signal?: AbortSignal) {
+    return (await apiRequest<ModelShot[]>(b.aiStudio.modelShoots, { token, signal })).data;
+  },
+  async deleteModelShot(token: string, id: string) {
+    return (await apiRequest<{ success: boolean }>(b.aiStudio.modelShoot(id), { method: "DELETE", token })).data;
   },
 
   async generateContent(token: string, input: ContentRequest) {

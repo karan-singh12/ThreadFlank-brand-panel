@@ -16,7 +16,7 @@ import { useReadyPanel } from "../BrandPanelProvider";
 import type { BrandReel, ProductItem, ReelShotInput } from "../types";
 import { GarmentSearch, useGarmentPicker } from "../useGarmentPicker";
 import { errorMessage, useResource } from "../useResource";
-import { AVATARS, AvatarFigure, AvatarTile, MODEL_POSES, type PoseId } from "./avatars";
+import { PresetPhoto, PresetTile, loadModelPresets } from "./model-tiles";
 import { MAX_UPLOAD_MB, MotionStage, MotionTile, aspectClass, readAsDataUrl } from "./motion";
 
 const POLL_MS = 8000;
@@ -25,6 +25,7 @@ const loadStyles = brandApi.reelStyles;
 const loadStatus = brandApi.reelStatus;
 const loadReels = brandApi.reels;
 const loadPresets = brandApi.presets;
+const loadCast = loadModelPresets;
 
 /** One shot lined up for the reel: the piece, who wears it, and how the camera moves. */
 type Shot = {
@@ -35,7 +36,7 @@ type Shot = {
   avatarId: string | null;
   /** null = the style picks the move for this shot. */
   presetId: string | null;
-  pose: PoseId;
+  pose: string;
 };
 
 const shotImage = (s: Shot) => s.upload?.dataUrl ?? s.product?.images?.[0] ?? "";
@@ -71,6 +72,7 @@ export function ReelStudio() {
   const status = useResource(loadStatus);
   const reels = useResource(loadReels);
   const presets = useResource(loadPresets);
+  const cast = useResource(loadCast);
 
   const [shots, setShots] = useState<Shot[]>([]);
   const [current, setCurrent] = useState<string | null>(null);
@@ -91,13 +93,15 @@ export function ReelStudio() {
   const styleList = useMemo(() => styles.data ?? [], [styles.data]);
   const style = styleList.find((s) => s.id === styleId) ?? styleList[0];
   const presetList = useMemo(() => presets.data ?? [], [presets.data]);
+  const castModels = useMemo(() => cast.data?.models ?? [], [cast.data]);
+  const castPoses = useMemo(() => cast.data?.poses ?? [], [cast.data]);
   const { data: reelData } = reels;
   const all = useMemo(() => reelData ?? [], [reelData]);
   const busyReel = all.find((r) => r.status === "RENDERING" || r.status === "COMPOSING");
   const open = all.find((r) => r.id === openId) ?? null;
 
   const shot = shots.find((s) => s.key === current) ?? shots[0] ?? null;
-  const avatar = AVATARS.find((a) => a.id === shot?.avatarId);
+  const avatar = castModels.find((m) => m.id === shot?.avatarId);
   const shotPreset = presetList.find((p) => p.id === shot?.presetId);
 
   const enough = shots.length >= minShots;
@@ -284,16 +288,16 @@ export function ReelStudio() {
                 </span>
               )
             ) : avatar && shot ? (
-              /* A model was picked for this shot: show the piece on that body. */
+              /* A model was picked for this shot: the body it will be shot on, and the piece itself. */
               <span className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_20%,rgba(255,255,255,0.14),transparent_70%)]">
-                <span className="absolute bottom-[6%] left-1/2 h-[84%] -translate-x-1/2">
-                  <AvatarFigure build={avatar.build} skin={avatar.skin} pose={shot.pose} className="h-full w-auto drop-shadow-[0_10px_24px_rgba(0,0,0,0.55)]" />
-                  {image && (
-                    <span aria-hidden className="pointer-events-none absolute left-1/2 top-[23%] h-[36%] w-[46%] -translate-x-1/2 overflow-hidden rounded-[40%_40%_28%_28%/30%_30%_18%_18%] opacity-85 mix-blend-soft-light">
-                      <Photo src={image} alt="" />
-                    </span>
-                  )}
+                <span className="absolute inset-x-0 bottom-0 top-[6%]">
+                  <PresetPhoto src={avatar.previewUrl} alt={`${avatar.label} model`} className="object-contain object-bottom drop-shadow-[0_10px_24px_rgba(0,0,0,0.55)]" />
                 </span>
+                {image && (
+                  <span className="absolute bottom-2 left-2 size-12 overflow-hidden rounded-lg ring-1 ring-white/25">
+                    <Photo src={image} alt="" />
+                  </span>
+                )}
               </span>
             ) : image ? (
               <Photo src={image} alt="" />
@@ -349,7 +353,7 @@ export function ReelStudio() {
             <EndCard label={brand.name} />
             {shots.map((s, i) => {
               const on = shot?.key === s.key && !open;
-              const a = AVATARS.find((x) => x.id === s.avatarId);
+              const a = castModels.find((x) => x.id === s.avatarId);
               return (
                 <span key={s.key} className="group relative w-[52px] shrink-0">
                   <button
@@ -370,8 +374,8 @@ export function ReelStudio() {
                     )}
                     <span className="absolute left-0.5 top-0.5 flex size-3.5 items-center justify-center rounded-full bg-black/65 text-[8px] font-medium text-white tabular-nums">{i + 1}</span>
                     {a && (
-                      <span className="absolute bottom-0.5 left-1/2 flex h-4 w-3 -translate-x-1/2 items-end justify-center overflow-hidden rounded-sm bg-black/50">
-                        <AvatarFigure build={a.build} skin={a.skin} pose={s.pose} className="h-[92%] w-auto" />
+                      <span className="absolute bottom-0.5 left-1/2 size-4 -translate-x-1/2 overflow-hidden rounded-sm bg-black/50 ring-1 ring-white/25">
+                        <PresetPhoto src={a.previewUrl} alt={a.label} />
                       </span>
                     )}
                   </button>
@@ -506,8 +510,8 @@ export function ReelStudio() {
                     </span>
                     <span className={cn("tile-label block truncate px-2 py-1.5 text-[11px] font-medium", shot.avatarId === null ? "bg-accent/20 text-white" : "bg-white/[0.03] text-subtle group-hover:text-white")}>Photo as is</span>
                   </button>
-                  {AVATARS.map((a) => (
-                    <AvatarTile key={a.id} avatar={a} pose={shot.pose} selected={shot.avatarId === a.id} onSelect={() => patch({ avatarId: a.id })} />
+                  {castModels.map((m) => (
+                    <PresetTile key={m.id} previewUrl={m.previewUrl} label={m.label} sublabel={m.blurb} selected={shot.avatarId === m.id} onSelect={() => patch({ avatarId: m.id })} />
                   ))}
                 </div>
               </div>
@@ -516,25 +520,16 @@ export function ReelStudio() {
                 <div className="space-y-2.5">
                   <Label>3. Pose</Label>
                   <div role="radiogroup" aria-label="Pose" className="no-scrollbar flex gap-2.5 overflow-x-auto pb-1">
-                    {MODEL_POSES.map((p) => {
-                      const on = shot.pose === p.id;
-                      return (
-                        <button
-                          key={p.id}
-                          type="button"
-                          role="radio"
-                          aria-checked={on}
-                          aria-label={p.label}
-                          onClick={() => patch({ pose: p.id })}
-                          className={cn("tile-frame w-[88px] shrink-0 overflow-hidden rounded-2xl transition-all", on ? "ring-2 ring-accent-bright" : "ring-1 ring-white/10 hover:ring-white/25")}
-                        >
-                          <span className="tile-stage relative flex aspect-[3/4] items-end justify-center bg-white/[0.03]">
-                            <AvatarFigure build={avatar.build} skin={avatar.skin} pose={p.id} className="h-[86%] w-auto" />
-                          </span>
-                          <span className={cn("tile-label block truncate px-2 py-1.5 text-[10px] font-medium", on ? "bg-accent/20 text-white" : "bg-white/[0.03] text-subtle")}>{p.label}</span>
-                        </button>
-                      );
-                    })}
+                    {castPoses.map((p) => (
+                      <PresetTile
+                        key={p.id}
+                        previewUrl={p.previewUrl}
+                        label={p.label}
+                        selected={shot.pose === p.id}
+                        onSelect={() => patch({ pose: p.id })}
+                        className="w-[88px] shrink-0"
+                      />
+                    ))}
                   </div>
                 </div>
               )}

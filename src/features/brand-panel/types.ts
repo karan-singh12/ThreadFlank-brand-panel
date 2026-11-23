@@ -302,6 +302,56 @@ export type BrandVideo = {
   finishedAt: string | null;
 };
 
+// ─── Model shoot (a flat garment photo rendered as the piece worn) ───────────
+
+/** One body the studio can put a garment on. `previewUrl` is a photo in the panel's own public folder. */
+export type ModelPreset = { id: string; label: string; blurb: string; prompt: string; previewUrl: string };
+export type PosePreset = { id: string; label: string; prompt: string; previewUrl: string };
+/** `swatch` is a CSS gradient, so a backdrop needs no photo of its own. */
+export type BackdropPreset = { id: string; label: string; prompt: string; swatch: string };
+export type FramingPreset = { id: string; label: string; prompt: string };
+
+/** The whole cast and set, from GET /brand/ai-studio/model/presets. */
+export type ModelPresets = {
+  models: ModelPreset[];
+  poses: PosePreset[];
+  backdrops: BackdropPreset[];
+  framings: FramingPreset[];
+  cost: number;
+};
+
+/** Whether a shoot can run right now, and what one costs. */
+export type ModelShootStatus = { available: boolean; cost: number };
+
+export type ModelShotInput = {
+  garmentId?: string;
+  customImageUrl?: string;
+  modelId: string;
+  poseId: string;
+  backdropId: string;
+  framingId?: string;
+  direction?: string;
+};
+
+/** A finished shot. An image render answers in one call, so there is no in-progress state. */
+export type ModelShot = {
+  id: string;
+  garmentId: string | null;
+  modelId: string;
+  modelLabel: string;
+  poseId: string;
+  poseLabel: string;
+  backdropId: string;
+  backdropLabel: string;
+  framingId: string;
+  framingLabel: string;
+  direction: string | null;
+  sourceImageUrl: string;
+  imageUrl: string;
+  credits: number;
+  createdAt: string;
+};
+
 export type ContentType = "product_description" | "instagram_caption" | "launch_announcement" | "email_blurb" | "seo_meta" | "whatsapp_broadcast" | "product_title";
 export type ContentTone = "luxe" | "playful" | "minimal" | "festive" | "bold";
 export type ContentLanguage = "english" | "hindi" | "hinglish";

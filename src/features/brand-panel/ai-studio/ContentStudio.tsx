@@ -4,25 +4,18 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import {
   BookmarkPlus,
-  Camera,
   Check,
   CheckCheck,
   Copy,
-  FileText,
   Heart,
-  Mail,
-  Megaphone,
   MessageCircle,
   MoreHorizontal,
   RefreshCw,
-  Search,
   Send,
   Shirt,
   Sparkles,
   Tag,
-  Type,
   X,
-  type LucideIcon,
 } from "lucide-react";
 import { ActionButton, Label, Notice, Segmented } from "@/components/ui/Controls";
 import { Photo } from "@/components/ui/Photo";
@@ -33,6 +26,7 @@ import { brandApi } from "../api";
 import { BrandAvatar } from "../BrandAvatar";
 import { useReadyPanel } from "../BrandPanelProvider";
 import { GarmentSearch, useGarmentPicker } from "../useGarmentPicker";
+import { ChannelMark } from "./channel-icons";
 import type { ContentLanguage, ContentLength, ContentRequest, ContentResult, ContentTone, ContentType, ProductItem } from "../types";
 import { errorMessage } from "../useResource";
 
@@ -47,9 +41,6 @@ type Channel = {
   id: ContentType;
   label: string;
   where: string;
-  icon: LucideIcon;
-  /** Gradient for the card's icon tile, in the channel's own colours. */
-  tint: string;
   limit: number;
   /** Set by the channel, not the brand: an SEO line is never "long". */
   length: ContentLength;
@@ -60,13 +51,13 @@ type Channel = {
 
 /** Where the copy is going. The form and the preview both follow from this. */
 const CHANNELS: readonly Channel[] = [
-  { id: "instagram_caption", label: "Instagram", where: "Post caption", icon: Camera, tint: "from-[#f9ce34] via-[#ee2a7b] to-[#6228d7]", limit: 1200, length: "medium", preview: "instagram" },
-  { id: "product_description", label: "Product page", where: "Full description", icon: FileText, tint: "from-[#1fc5db] to-[#1f8fff]", limit: 900, length: "medium", preview: "product", needsGarment: true },
-  { id: "product_title", label: "Product title", where: "Short, searchable", icon: Type, tint: "from-[#8d90a5] to-[#4b4b5f]", limit: 120, length: "short", preview: "title", needsGarment: true },
-  { id: "whatsapp_broadcast", label: "WhatsApp", where: "Broadcast message", icon: MessageCircle, tint: "from-[#25d366] to-[#0b7a5a]", limit: 600, length: "short", preview: "whatsapp" },
-  { id: "email_blurb", label: "Email", where: "Subject and body", icon: Mail, tint: "from-[#7f62f6] to-[#3f20be]", limit: 800, length: "medium", preview: "email" },
-  { id: "seo_meta", label: "Google", where: "Search result", icon: Search, tint: "from-[#4285f4] via-[#ea4335] to-[#fbbc05]", limit: 230, length: "short", preview: "google", needsGarment: true },
-  { id: "launch_announcement", label: "Launch", where: "Drop announcement", icon: Megaphone, tint: "from-[#7f62f6] to-[#d61fff]", limit: 1000, length: "medium", preview: "launch" },
+  { id: "instagram_caption", label: "Instagram", where: "Post caption", limit: 1200, length: "medium", preview: "instagram" },
+  { id: "product_description", label: "Product page", where: "Full description", limit: 900, length: "medium", preview: "product", needsGarment: true },
+  { id: "product_title", label: "Product title", where: "Short, searchable", limit: 120, length: "short", preview: "title", needsGarment: true },
+  { id: "whatsapp_broadcast", label: "WhatsApp", where: "Broadcast message", limit: 600, length: "short", preview: "whatsapp" },
+  { id: "email_blurb", label: "Email", where: "Subject and body", limit: 800, length: "medium", preview: "email" },
+  { id: "seo_meta", label: "Google", where: "Search result", limit: 230, length: "short", preview: "google", needsGarment: true },
+  { id: "launch_announcement", label: "Launch", where: "Drop announcement", limit: 1000, length: "medium", preview: "launch" },
 ];
 
 const TONES: readonly { id: ContentTone; label: string }[] = [
@@ -488,9 +479,7 @@ export function ContentStudio() {
                     on ? "border-accent bg-accent/15 ring-1 ring-accent" : "border-white/[0.07] bg-white/[0.02] hover:border-white/20 hover:bg-white/[0.04]"
                   )}
                 >
-                  <span className={cn("flex size-10 items-center justify-center rounded-xl bg-gradient-to-br text-white transition-transform group-hover:scale-105", c.tint, !on && "opacity-80 saturate-[0.85]")}>
-                    <c.icon className="size-5" strokeWidth={1.75} aria-hidden />
-                  </span>
+                  <ChannelMark id={c.id} className="size-11 transition-transform group-hover:scale-105" />
                   <span className="min-w-0">
                     <span className="block truncate text-xs font-medium text-white">{c.label}</span>
                     <span className="block text-[10px] leading-tight text-muted">{c.where}</span>
