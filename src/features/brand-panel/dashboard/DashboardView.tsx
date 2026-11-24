@@ -17,6 +17,7 @@ import { BrandPageHeader } from "../BrandPageHeader";
 import { useReadyPanel } from "../BrandPanelProvider";
 import type { Metric, ProductItem } from "../types";
 import { useResource } from "../useResource";
+import { AlertsCard, MissedCard, RankCard } from "./RankAndAlerts";
 
 const loadTop = (token: string, signal: AbortSignal) => brandApi.catalogPage(token, { sort: "popular" }, { limit: 4, signal }).then((p) => p.items);
 
@@ -88,6 +89,11 @@ export function DashboardView() {
           ))}
         </div>
       </Card>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <RankCard />
+        <AlertsCard />
+      </div>
 
       <section aria-label="Quick actions" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {ACTIONS.map((a) => (
@@ -168,6 +174,8 @@ export function DashboardView() {
         <Occasions products={products} />
         <TopGarments total={totalPieces} days={days} />
       </div>
+
+      <MissedCard />
     </div>
   );
 }

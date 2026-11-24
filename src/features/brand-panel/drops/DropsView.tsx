@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { CalendarClock, Clock, Pencil, Plus, Rocket, Trash2, Users } from "lucide-react";
+import { BarChart3, CalendarClock, Clock, Link2, Pencil, Plus, Rocket, Trash2, Users } from "lucide-react";
 import { ActionButton, Label, Notice } from "@/components/ui/Controls";
 import { EmptyState, ErrorState } from "@/components/ui/EmptyState";
 import { Modal } from "@/components/ui/Modal";
@@ -14,6 +14,8 @@ import { useAuth } from "@/features/auth/AuthProvider";
 import { BrandPageHeader } from "../BrandPageHeader";
 import { useReadyPanel } from "../BrandPanelProvider";
 import { formatCompactNumber } from "@/lib/utils";
+import { SHOPPER_APP_URL } from "@/lib/seo";
+import { LaunchReportView } from "./LaunchReportView";
 import { brandApi } from "../api";
 import type { LaunchDrop } from "../types";
 import { errorMessage, useResource } from "../useResource";
@@ -39,11 +41,22 @@ const schema = z.object({
     .string()
     .refine((v) => Number.isInteger(Number(v)) && Number(v) >= 1 && Number(v) <= MAX_GARMENTS, `Use a whole number from 1 to ${MAX_GARMENTS.toLocaleString("en-IN")}`),
   bannerUrl: z.string().trim().refine((v) => v === "" || (/^https:\/\/\S+$/i.test(v) && URL.canParse(v)), "Enter a full link starting with https://"),
+  launchTime: z.string().regex(/^\d{2}:\d{2}$/, "Pick a launch time"),
+  teaserUrl: z.string().trim().refine((v) => v === "" || (/^https:\/\/\S+$/i.test(v) && URL.canParse(v)), "Enter a full link starting with https://"),
 });
 type Values = z.infer<typeof schema>;
 
 const input =
   "h-11 w-full rounded-xl border border-white/10 bg-white/[0.04] px-3.5 text-sm text-white outline-none transition placeholder:text-muted/70 hover:border-white/20 focus:border-accent-bright/70 focus:ring-4 focus:ring-accent/20";
+
+const localDate = (iso: string) => {
+  const d = new Date(iso);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
+const localTime = (iso: string) => {
+  const d = new Date(iso);
+  return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+};
 
 const dateLabel = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 
@@ -52,6 +65,7 @@ export function DropsView() {
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<LaunchDrop | null>(null);
   const [deleting, setDeleting] = useState<LaunchDrop | null>(null);
+  const [reporting, setReporting] = useState<LaunchDrop | null>(null);
   const [deleteBusy, setDeleteBusy] = useState(false);
   const [deleteError, setDeleteError] = useState("");
   const { token } = useAuth();
@@ -109,7 +123,7 @@ export function DropsView() {
       ) : (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           {list.map((drop) => (
-            <DropCard key={drop.id} drop={drop} now={now} onEdit={() => setEditing(drop)} onDelete={() => { setDeleteError(""); setDeleting(drop); }} />
+            <DropCard key={drop.id} drop={drop} now={now} onEdit={() => setEditing(drop)} onDelete={() => { setDeleteError(""); setDeleting(drop); }} onReport={() => setReporting(drop)} />
           ))}
         </div>
       )}
@@ -126,6 +140,9 @@ export function DropsView() {
             onDone={() => setEditing(null)}
           />
         )}
+      </Modal>
+      <Modal open={Boolean(reporting)} onClose={() => setReporting(null)} title={reporting ? `Launch report: ${reporting.title}` : "Launch report"}>
+        {reporting && <LaunchReportView dropId={reporting.id} />}
       </Modal>
       <Modal open={Boolean(deleting)} onClose={() => setDeleting(null)} title="Delete drop?">
         <div className="space-y-4">
@@ -147,7 +164,18 @@ export function DropsView() {
   );
 }
 
-function DropCard({ drop, now, onEdit, onDelete }: { drop: LaunchDrop; now: number; onEdit: () => void; onDelete: () => void }) {
+function DropCard({ drop, now, onEdit, onDelete, onReport }: { drop: LaunchDrop; now: number; onEdit: () => void; onDelete: () => void; onReport: () => void }) {
+  const [copied, setCopied] = useState(false);
+  const link = `${SHOPPER_APP_URL}/launch/${drop.id}`;
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(link);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch {
+      window.open(link, "_blank", "noopener");
+    }
+  };
   const days = Math.max(0, Math.ceil((new Date(drop.launchDate).getTime() - now) / 86_400_000));
   return (
     <article className="card-violet flex flex-col overflow-hidden rounded-(--radius-panel)">
@@ -179,7 +207,19 @@ function DropCard({ drop, now, onEdit, onDelete }: { drop: LaunchDrop; now: numb
             <Users className="size-3.5 text-white/60" aria-hidden />
             <span className="tabular-nums text-white/90">{formatCompactNumber(drop.waitlistCount)}</span> on waitlist
           </span>
-          <span>{drop.productsCount} garments</span>
+          {drop.livePieces !== undefined ? (
+            <span className={drop.livePieces === 0 ? "text-[#f6c453]" : undefined}>{drop.livePieces === 0 ? "No live pieces in this collection yet" : `${drop.livePieces} live pieces`}</span>
+          ) : (
+            <span>{drop.productsCount} garments</span>
+          )}
+          <button type="button" onClick={() => void copy()} className="inline-flex items-center gap-1 text-accent-bright hover:text-white">
+            <Link2 className="size-3.5" aria-hidden /> {copied ? "Link copied" : "Launch page"}
+          </button>
+          {drop.status !== "scheduled" && (
+            <button type="button" onClick={onReport} className="inline-flex items-center gap-1 text-accent-bright hover:text-white">
+              <BarChart3 className="size-3.5" aria-hidden /> Report
+            </button>
+          )}
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
           <span className="pr-1 text-[11px] tabular-nums text-muted">{dateLabel(drop.launchDate)}</span>
@@ -208,8 +248,8 @@ function DropForm({ drop, onSaved, onDone }: { drop?: LaunchDrop; onSaved: (d: L
   } = useForm<Values>({
     resolver: zodResolver(schema),
     defaultValues: drop
-      ? { title: drop.title, collectionName: drop.collectionName, launchDate: drop.launchDate.slice(0, 10), productsCount: String(drop.productsCount), bannerUrl: drop.bannerUrl }
-      : { title: "", collectionName: "", launchDate: "", productsCount: "6", bannerUrl: "" },
+      ? { title: drop.title, collectionName: drop.collectionName, launchDate: localDate(drop.launchDate), launchTime: localTime(drop.launchDate), productsCount: String(drop.productsCount), bannerUrl: drop.bannerUrl, teaserUrl: drop.teaserUrl ?? "" }
+      : { title: "", collectionName: "", launchDate: "", launchTime: "19:00", productsCount: "6", bannerUrl: "", teaserUrl: "" },
   });
 
   const submit = handleSubmit(async (v) => {
@@ -219,8 +259,9 @@ function DropForm({ drop, onSaved, onDone }: { drop?: LaunchDrop; onSaved: (d: L
       const payload = {
         title: v.title.trim(),
         collectionName: v.collectionName.trim(),
-        launchDate: new Date(`${v.launchDate}T00:00:00`).toISOString(),
+        launchDate: new Date(`${v.launchDate}T${v.launchTime}:00`).toISOString(),
         bannerUrl: v.bannerUrl,
+        teaserUrl: v.teaserUrl,
         productsCount: Number(v.productsCount),
       };
       const saved = drop ? await brandApi.updateDrop(token, drop.id, payload) : await brandApi.createDrop(token, payload);
@@ -256,9 +297,11 @@ function DropForm({ drop, onSaved, onDone }: { drop?: LaunchDrop; onSaved: (d: L
       </datalist>
       <div className="grid grid-cols-2 gap-3">
         {row("Launch date", errors.launchDate?.message, <input type="date" aria-invalid={!!errors.launchDate} className={input} {...register("launchDate")} />)}
-        {row("Garment count", errors.productsCount?.message, <input type="number" min={1} inputMode="numeric" aria-invalid={!!errors.productsCount} className={input} {...register("productsCount")} />)}
+        {row("Launch time", errors.launchTime?.message, <input type="time" aria-invalid={!!errors.launchTime} className={input} {...register("launchTime")} />, "Followers and the waitlist are told at this time")}
       </div>
+      {row("Garment count", errors.productsCount?.message, <input type="number" min={1} inputMode="numeric" aria-invalid={!!errors.productsCount} className={input} {...register("productsCount")} />)}
       {row("Cover banner link", errors.bannerUrl?.message, <input type="url" placeholder="https://…" aria-invalid={!!errors.bannerUrl} className={input} {...register("bannerUrl")} />, "Optional")}
+      {row("Teaser video link", errors.teaserUrl?.message, <input type="url" placeholder="https://…/teaser.mp4" aria-invalid={!!errors.teaserUrl} className={input} {...register("teaserUrl")} />, "Optional. Plays on the countdown page; a reel from AI Studio works well.")}
       <div className="flex justify-end gap-2 pt-2">
         <ActionButton variant="ghost" onClick={onDone}>
           Cancel

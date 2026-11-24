@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { Download, ImagePlus, LoaderCircle, RotateCcw, Sparkles, X } from "lucide-react";
 import { ActionButton, Notice, Segmented } from "@/components/ui/Controls";
 import { apiRequest } from "@/lib/api/client";
-import { ENDPOINTS } from "@/lib/api/config";
+import { API_BASE_URL, ENDPOINTS } from "@/lib/api/config";
 import { GARMENT_TYPES, type GarmentType } from "@/data/studio-content";
 
 type Config = { brand: { id: string; name: string; logoUrl: string | null; isVerified: boolean } };
@@ -48,10 +48,11 @@ export function WidgetTryOn() {
       form.append("garmentUrl", garment);
       form.append("garmentCategory", type);
       form.append("productUrl", product);
-      const res = await fetch("/api/tryon", { method: "POST", body: form, headers: { "x-widget-key": key, "x-widget-origin": origin } });
-      const body = (await res.json().catch(() => ({}))) as { resultImageUrl?: string; error?: string };
-      if (!res.ok || !body.resultImageUrl) throw new Error(body.error || "The try-on failed. Please try again.");
-      setResult(body.resultImageUrl);
+      // The backend checks the key and this site, renders, and records the session. The selfie is not stored.
+      const res = await fetch(`${API_BASE_URL}/widget/tryon`, { method: "POST", body: form, headers: { Accept: "application/json", "x-widget-key": key, "x-widget-origin": origin } });
+      const body = (await res.json().catch(() => ({}))) as { data?: { resultImageUrl?: string }; message?: string };
+      if (!res.ok || !body.data?.resultImageUrl) throw new Error(body.message || "The try-on failed. Please try again.");
+      setResult(body.data.resultImageUrl);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {

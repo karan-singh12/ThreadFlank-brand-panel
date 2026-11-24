@@ -14,6 +14,7 @@ import { BrandPageHeader } from "../BrandPageHeader";
 import { download, toCsv } from "../catalog/csv";
 import type { Metric, SeriesDay } from "../types";
 import { useResource } from "../useResource";
+import { DeepInsights, RankingBreakdown } from "./DeepInsights";
 
 const total = (m?: Metric) => m?.total ?? null;
 const show = (n: number | null, fmt: (v: number) => string = (v) => v.toLocaleString("en-IN")) => (n == null ? "—" : fmt(n));
@@ -284,6 +285,9 @@ export function InsightsView() {
           </section>
         </>
       )}
+
+      <RankingBreakdown />
+      <DeepInsights days={days} />
     </div>
   );
 }

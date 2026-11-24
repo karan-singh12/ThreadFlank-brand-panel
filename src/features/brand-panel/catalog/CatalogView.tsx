@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Download, Eye, EyeOff, FolderInput, Layers, LoaderCircle, Plus, Search, SearchX, Tags, Trash2, Upload, X } from "lucide-react";
+import { Camera, Download, Eye, EyeOff, FolderInput, Layers, LoaderCircle, Plus, Search, SearchX, Store, Tags, Trash2, Upload, X } from "lucide-react";
 import { EmptyState, ErrorState } from "@/components/ui/EmptyState";
 import { ActionButton, Field, Notice } from "@/components/ui/Controls";
 import { Modal } from "@/components/ui/Modal";
@@ -17,10 +17,13 @@ import { CATEGORIES, OCCASIONS } from "./constants";
 import { COLUMNS, download, productToRow, toCsv } from "./csv";
 import { GarmentForm } from "./GarmentForm";
 import { ImportDialog } from "./ImportDialog";
+import { StoreSyncDialog } from "./StoreSyncDialog";
 import { ProductCard } from "./ProductCard";
 import { useCatalogFeed } from "./useCatalogFeed";
 
-const EMPTY: CatalogQuery = { q: "", category: "", collection: "", status: "", stock: "", notReady: false, sort: "newest" };
+const PHOTO_CHECK_MAX = 25;
+
+const EMPTY: CatalogQuery = { q: "", category: "", collection: "", status: "", stock: "", notReady: false, photo: "", sort: "newest" };
 const BULK_MAX = 500;
 
 const SORTS: { id: CatalogSort; label: string }[] = [
@@ -70,6 +73,7 @@ export function CatalogView() {
   const [deleting, setDeleting] = useState<{ item?: ProductItem } | null>(null);
   const [moving, setMoving] = useState(false);
   const [importing, setImporting] = useState(false);
+  const [syncing, setSyncing] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [recategorising, setRecategorising] = useState(false);
   const [categoryName, setCategoryName] = useState("");
@@ -80,7 +84,7 @@ export function CatalogView() {
   const [toast, setToast] = useState("");
 
   const collectionNames = useMemo(() => facets?.collections.map((c) => c.name) ?? [], [facets]);
-  const filtered = Boolean(query.q || query.category || query.collection || query.status || query.stock || query.notReady);
+  const filtered = Boolean(query.q || query.category || query.collection || query.status || query.stock || query.notReady || query.photo);
   const total = facets?.total ?? 0;
 
   const clear = () => {
@@ -112,6 +116,30 @@ export function CatalogView() {
     } catch (e) {
       setActionError(errorMessage(e));
       return false;
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  /** The try-on photo check for the selected pieces. The server takes up to 25 at a time. */
+  const checkPhotos = async () => {
+    if (!token || selected.size === 0) return;
+    setBusy(true);
+    setActionError("");
+    try {
+      const ids = [...selected].slice(0, PHOTO_CHECK_MAX);
+      const r = await brandApi.checkPhotos(token, ids);
+      const skipped = r.results.length - r.checked;
+      setToast(
+        `${r.good} of ${r.results.length} ${r.results.length === 1 ? "photo is" : "photos are"} ready for try-on` +
+          (skipped ? `. ${skipped} couldn't be checked right now.` : "") +
+          (selected.size > PHOTO_CHECK_MAX ? ` Checked the first ${PHOTO_CHECK_MAX}.` : ""),
+      );
+      setSelected(new Set());
+      feed.refresh();
+      refreshFacets();
+    } catch (e) {
+      setActionError(errorMessage(e));
     } finally {
       setBusy(false);
     }
@@ -199,6 +227,7 @@ export function CatalogView() {
         { label: "Low stock", value: facets.lowStock, on: query.stock === "low", apply: { stock: query.stock === "low" ? "" : "low" } },
         { label: "Out of stock", value: facets.outOfStock, on: query.stock === "out", apply: { stock: query.stock === "out" ? "" : "out" } },
         { label: "No image", value: facets.notReady, on: query.notReady, apply: { notReady: !query.notReady } },
+        ...(facets.photo ? [{ label: "Photo needs work", value: facets.photo.needsWork, on: query.photo === "needs_work", apply: { photo: query.photo === "needs_work" ? ("" as const) : ("needs_work" as const) } }] : []),
       ]
     : [];
 
@@ -213,6 +242,10 @@ export function CatalogView() {
             <ActionButton variant="ghost" onClick={() => setImporting(true)}>
               <Upload className="size-4" aria-hidden />
               Import CSV
+            </ActionButton>
+            <ActionButton variant="ghost" onClick={() => setSyncing(true)} title="Shopify or WooCommerce">
+              <Store className="size-4" aria-hidden />
+              Sync store
             </ActionButton>
             <ActionButton variant="ghost" loading={exporting} disabled={total === 0} onClick={() => void exportCsv()} title="Downloads the garments that match your filters">
               <Download className="size-4" aria-hidden />
@@ -375,6 +408,9 @@ export function CatalogView() {
             <ActionButton variant="ghost" className="h-9 px-4" loading={busy} onClick={() => run("draft")}>
               <EyeOff className="size-4" aria-hidden /> Hide
             </ActionButton>
+            <ActionButton variant="ghost" className="h-9 px-4" loading={busy} onClick={() => void checkPhotos()} title={selected.size > PHOTO_CHECK_MAX ? `Checks the first ${PHOTO_CHECK_MAX}` : "Checks each main photo for try-on"}>
+              <Camera className="size-4" aria-hidden /> Check photos
+            </ActionButton>
             <ActionButton
               variant="ghost"
               className="h-9 px-4"
@@ -420,6 +456,17 @@ export function CatalogView() {
       <Modal open={Boolean(editing)} onClose={() => setEditing(null)} title="Edit garment">
         {editing && <GarmentForm key={editing.id} categories={categoryChoices} occasions={occasionChoices} collections={collectionNames} defaultBuyUrl={brand.websiteUrl ?? ""} garment={editing} onSave={onSave} onDone={() => setEditing(null)} />}
       </Modal>
+
+      <StoreSyncDialog
+        open={syncing}
+        onClose={() => setSyncing(false)}
+        categories={categoryChoices}
+        defaultUrl={brand.websiteUrl ?? ""}
+        onFinished={() => {
+          feed.refresh();
+          refreshFacets();
+        }}
+      />
 
       <ImportDialog
         open={importing}

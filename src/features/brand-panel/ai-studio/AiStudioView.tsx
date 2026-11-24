@@ -7,12 +7,14 @@ import { BrandPageHeader } from "../BrandPageHeader";
 import { useReadyPanel } from "../BrandPanelProvider";
 import { ContentStudio } from "./ContentStudio";
 import { ModelStudio } from "./ModelStudio";
+import { PhotoTools } from "./PhotoTools";
 import { ReelStudio } from "./ReelStudio";
 
-/** Three things a brand makes here. Saved copy lives on its own page, in the profile menu. */
+/** What a brand makes here. Everything made lands in the Content library (profile menu). */
 const TABS = [
   { id: "video", label: "Reel" },
   { id: "model", label: "Model" },
+  { id: "photo", label: "Photo tools" },
   { id: "content", label: "Write" },
 ] as const;
 
@@ -42,6 +44,8 @@ export function AiStudioView() {
         <ReelStudio />
       ) : tab === "model" ? (
         <ModelStudio />
+      ) : tab === "photo" ? (
+        <PhotoTools />
       ) : (
         <div className="space-y-6">
           <BrandPageHeader
@@ -51,8 +55,8 @@ export function AiStudioView() {
             actions={
               <p className="glass-pill flex h-11 items-center gap-2 rounded-full px-5 text-sm text-white tabular-nums">
                 2 credits per write · <span className="font-medium">{brand.aiCredits} available</span> ·{" "}
-                <Link href="/saved-copy" className="text-accent-bright hover:underline">
-                  Saved copy
+                <Link href="/library" className="text-accent-bright hover:underline">
+                  Content library
                 </Link>
               </p>
             }

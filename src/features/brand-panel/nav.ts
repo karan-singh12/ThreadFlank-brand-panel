@@ -1,4 +1,4 @@
-import { Award, BarChart3, BookmarkCheck, Layers, LayoutDashboard, Rocket, Video, type LucideIcon } from "lucide-react";
+import { Award, BadgePercent, BarChart3, Handshake, BookmarkCheck, Layers, Megaphone, MessagesSquare, LayoutDashboard, Rocket, Store, Video, type LucideIcon } from "lucide-react";
 
 export type BrandNavItem = { id: string; label: string; title: string; href: string; icon: LucideIcon };
 
@@ -16,8 +16,13 @@ export const BRAND_NAV: readonly BrandNavItem[] = [
 
 /** Sections that don't get a tab. The profile dropdown lists these. */
 export const BRAND_MENU: readonly BrandNavItem[] = [
+  { id: "store", label: "Store page", title: "Store page", href: "/store", icon: Store },
+  { id: "campaigns", label: "Campaigns", title: "Campaigns", href: "/campaigns", icon: Megaphone },
+  { id: "promotions", label: "Promotions", title: "Promotions", href: "/promotions", icon: BadgePercent },
+  { id: "creators", label: "Creators", title: "Creators", href: "/creators", icon: Handshake },
+  { id: "community", label: "Community", title: "Community", href: "/community", icon: MessagesSquare },
   { id: "insights", label: "Insights", title: "Insights", href: "/insights", icon: BarChart3 },
-  { id: "saved-copy", label: "Saved copy", title: "Saved copy", href: "/saved-copy", icon: BookmarkCheck },
+  { id: "library", label: "Content library", title: "Content library", href: "/library", icon: BookmarkCheck },
 ];
 
 export const isNavActive = (pathname: string, href: string) => pathname === href || pathname.startsWith(`${href}/`);

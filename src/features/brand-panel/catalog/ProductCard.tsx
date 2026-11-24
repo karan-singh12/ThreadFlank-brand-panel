@@ -17,6 +17,19 @@ const hostOf = (url: string) => {
   }
 };
 
+/**
+ * The photo check, as one badge. A piece that hasn't been checked yet shows nothing rather than a
+ * guess; older data without a check result falls back to "has a photo".
+ */
+function photoBadge(product: ProductItem) {
+  const cls = "bg-canvas/80 backdrop-blur-md";
+  const status = product.photo?.status ?? (product.isDrapeReady ? "unchecked" : "missing");
+  if (status === "good") return <Badge tone="success" className={cls}>Try-on ready</Badge>;
+  if (status === "needs_work") return <Badge tone="warning" className={cls} title={product.photo?.issues[0]}>Fix photo</Badge>;
+  if (status === "missing") return <Badge className={cls}>No photo</Badge>;
+  return null;
+}
+
 /** One garment: photo first, then price, the buy-redirect and its numbers. */
 export function ProductCard({ product, selected, onToggleSelect, onEdit, onDelete }: { product: ProductItem; selected: boolean; onToggleSelect: () => void; onEdit: () => void; onDelete: () => void }) {
   const { token } = useAuth();
@@ -49,7 +62,7 @@ export function ProductCard({ product, selected, onToggleSelect, onEdit, onDelet
         <div className="absolute left-11 right-2.5 top-2.5 flex flex-wrap gap-1.5">
           {product.featured && <Badge tone="success" className="bg-canvas/80 backdrop-blur-md">★ Featured</Badge>}
           {product.status !== "PUBLISHED" && <Badge tone="warning" className="bg-canvas/80 backdrop-blur-md">Draft</Badge>}
-          {product.isDrapeReady ? <Badge tone="success" className="bg-canvas/80 backdrop-blur-md">Try-on ready</Badge> : <Badge className="bg-canvas/80 backdrop-blur-md">Not ready</Badge>}
+          {photoBadge(product)}
           {(out || low) && (
             <Badge tone={out ? "warning" : "neutral"} className="bg-canvas/80 backdrop-blur-md">
               {out ? "Out of stock" : `${product.stock} left`}

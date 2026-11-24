@@ -1,5 +1,6 @@
 import { brandApi } from "../api";
 import type { CurrentPlan } from "../types";
+import { openSandboxCheckout } from "./sandbox-checkout";
 
 type RazorpayResponse = { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string };
 type RazorpayInstance = { open: () => void };
@@ -32,9 +33,21 @@ export type PurchaseResult = { status: "paid"; balance: number; credits: number;
  * Buys a credit pack. The server creates the Razorpay order (applying the promo code), Checkout takes
  * the payment, and the server verifies the signature before adding credits. The webhook credits the
  * order too, so closing the tab right after paying still ends with the credits added.
+ *
+ * Without Razorpay keys the server makes a sandbox order instead, and a test checkout stands in for
+ * Razorpay; the verify step is the same.
  */
 export async function buyPack(token: string, pack: { id: string; name: string }, code: string | undefined, prefill: { email?: string; name?: string }): Promise<PurchaseResult> {
-  const [Razorpay, order] = await Promise.all([loadRazorpay(), brandApi.billingOrder(token, pack.id, code)]);
+  const order = await brandApi.billingOrder(token, pack.id, code);
+
+  if (order.sandbox) {
+    const paid = await openSandboxCheckout({ amount: order.amount, title: pack.name, detail: `${order.credits} AI credits` });
+    if (!paid) return { status: "dismissed" };
+    const r = await brandApi.billingVerify(token, { orderId: order.orderId, paymentId: "sandbox", signature: "sandbox" });
+    return { status: "paid", balance: r.balance, credits: r.credits, plan: r.plan };
+  }
+
+  const Razorpay = await loadRazorpay();
 
   return new Promise<PurchaseResult>((resolve, reject) => {
     const checkout = new Razorpay({

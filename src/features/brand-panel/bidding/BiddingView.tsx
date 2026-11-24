@@ -13,6 +13,7 @@ import { cn, formatRupee } from "@/lib/utils";
 import { brandApi } from "../api";
 import type { BidSlot } from "../types";
 import { errorMessage, useResource } from "../useResource";
+import { WinsSection } from "./WinsSection";
 
 const loadSlots = brandApi.slots;
 /** Fallback if the server does not say what the least bid is. */
@@ -37,7 +38,7 @@ export function BiddingView() {
       <BrandPageHeader
         eyebrow="Bidding"
         title="Runway spotlight"
-        blurb={`Bid for featured placements on Discover. The highest bid when the auction ends wins the slot, and our team will contact you to settle payment${remaining != null ? `. ${remaining}h remaining.` : "."}`}
+        blurb={`Bid for featured placements on Discover. The highest bid when the auction ends wins the slot; pay for it here to confirm${remaining != null ? `. ${remaining}h remaining.` : "."}`}
         actions={
           slots.status === "ready" && (
             <p className="glass-pill flex h-11 items-center gap-2 rounded-full px-5 text-sm text-white">
@@ -50,6 +51,8 @@ export function BiddingView() {
 
       {!approved && <Notice tone="info">Your brand is still being reviewed. You can look at the auctions now and bid once you are approved.</Notice>}
       {notice && <Notice tone="success">{notice}</Notice>}
+
+      <WinsSection />
 
       {slots.status === "loading" ? (
         <div className="space-y-3" aria-busy>

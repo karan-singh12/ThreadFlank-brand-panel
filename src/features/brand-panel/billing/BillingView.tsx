@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Sparkles, Tag } from "lucide-react";
+import Link from "next/link";
+import { Check, FileText, Sparkles, Tag } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { Card, SectionHeader } from "@/components/ui/Card";
 import { ErrorState } from "@/components/ui/EmptyState";
@@ -123,6 +124,9 @@ export function BillingView() {
       ) : (
         <>
           {!data.paymentsEnabled && <Notice tone="info">Online payments are being switched on. Packs can&apos;t be bought yet. Your free credits still work.</Notice>}
+          {data.paymentsMode === "sandbox" && (
+            <Notice tone="info">Test mode: online payments aren&apos;t connected yet, so buying opens a test checkout. No money moves, and the plan or credits are added straight away.</Notice>
+          )}
           {team.status === "ready" && !isOwner && <Notice tone="info">Only the brand owner can buy credits. You can see the packs and your balance.</Notice>}
 
           <section className="space-y-3">
@@ -172,6 +176,7 @@ export function BillingView() {
                       <li className="flex items-center gap-1.5"><Check className="size-3.5 text-green" aria-hidden /> Up to {p.limits.garments.toLocaleString("en-IN")} pieces in your catalog</li>
                       <li className="flex items-center gap-1.5"><Check className="size-3.5 text-green" aria-hidden /> {p.limits.drops} launch{p.limits.drops === 1 ? "" : "es"} at a time</li>
                       <li className="flex items-center gap-1.5"><Check className="size-3.5 text-green" aria-hidden /> {p.limits.team} team member{p.limits.team === 1 ? "" : "s"}</li>
+                      {Boolean(p.limits.collabs) && <li className="flex items-center gap-1.5"><Check className="size-3.5 text-green" aria-hidden /> Creator collabs ({p.limits.collabs} open at a time)</li>}
                       {p.credits > 0 && <li className="flex items-center gap-1.5"><Check className="size-3.5 text-green" aria-hidden /> {creditsOf(p)} AI credits every month</li>}
                     </ul>
                     {p.price === 0 ? (
@@ -240,17 +245,20 @@ export function BillingView() {
           </div>
 
           <section className="space-y-3">
-            <SectionHeader title="Past purchases" hint="Receipts are emailed by Razorpay." />
+            <SectionHeader
+              title="Past purchases"
+              hint={data.gstin ? `Every paid purchase has a GST invoice made out to ${data.gstin}${data.gstVerified ? " (verified)" : ""}.` : "Every paid purchase has a GST invoice. Add your GST number in Store settings to have it on the invoice."}
+            />
             <Card className="overflow-x-auto p-0 sm:p-0">
               {history.status !== "ready" ? (
                 <Skeleton className="h-24" />
               ) : (history.data ?? []).length === 0 ? (
                 <p className="p-5 text-sm text-muted">No purchases yet.</p>
               ) : (
-                <table className="w-full min-w-[520px] text-left text-sm">
+                <table className="w-full min-w-[600px] text-left text-sm">
                   <thead className="text-[11px] uppercase tracking-wider text-muted">
                     <tr>
-                      {["Date", "Pack", "Credits", "Paid", "Status"].map((h, i) => (
+                      {["Date", "Pack", "Credits", "Paid", "Status", "Invoice"].map((h, i) => (
                         <th key={h} scope="col" className={cn("px-4 py-3 font-medium", i >= 2 && i <= 3 && "text-right")}>
                           {h}
                         </th>
@@ -267,7 +275,21 @@ export function BillingView() {
                         </td>
                         <td className="px-4 py-3 text-right tabular-nums">{p.credits}</td>
                         <td className="px-4 py-3 text-right tabular-nums">{formatRupee(p.amount)}</td>
-                        <td className="px-4 py-3">{p.status === "PAID" ? <Badge>Paid</Badge> : p.status === "FAILED" ? <Badge tone="warning">Failed</Badge> : <Badge tone="warning">Not completed</Badge>}</td>
+                        <td className="px-4 py-3">
+                          <span className="flex flex-wrap gap-1.5">
+                            {p.status === "PAID" ? <Badge>Paid</Badge> : p.status === "FAILED" ? <Badge tone="warning">Failed</Badge> : <Badge tone="warning">Not completed</Badge>}
+                            {p.sandbox && <Badge tone="warning">Test</Badge>}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3">
+                          {p.invoiceNo ? (
+                            <Link href={`/billing/invoice/${p.id}`} className="inline-flex items-center gap-1.5 text-accent-bright hover:underline">
+                              <FileText className="size-3.5" aria-hidden /> {p.invoiceNo}
+                            </Link>
+                          ) : (
+                            <span className="text-muted">—</span>
+                          )}
+                        </td>
                       </tr>
                     ))}
                   </tbody>

@@ -9,6 +9,7 @@ import { useAuth } from "@/features/auth/AuthProvider";
 import { brandApi } from "../api";
 import type { TeamMember } from "../types";
 import { errorMessage, useResource } from "../useResource";
+import { ROLES, roleLabel, type AssignableRole } from "./roles";
 
 const load = brandApi.team;
 
@@ -18,7 +19,7 @@ export function TeamPanel() {
   const team = useResource(load);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [role, setRole] = useState<"MANAGER" | "VIEWER">("MANAGER");
+  const [role, setRole] = useState<AssignableRole>("MANAGER");
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -65,7 +66,7 @@ export function TeamPanel() {
     }
   };
 
-  const changeRole = async (m: TeamMember, next: "MANAGER" | "VIEWER") => {
+  const changeRole = async (m: TeamMember, next: AssignableRole) => {
     if (!token || m.role === next) return;
     setBusy(m.id);
     setError("");
@@ -110,7 +111,7 @@ export function TeamPanel() {
               </p>
               <p className="truncate text-xs text-muted">{m.email}</p>
               <div className="mt-1 flex flex-wrap gap-1.5">
-                <Badge>{m.role === "OWNER" ? "Owner" : m.role === "VIEWER" ? "Viewer" : "Manager"}</Badge>
+                <Badge>{roleLabel(m.role)}</Badge>
                 {m.pending && <Badge tone="warning">Invitation pending</Badge>}
                 {!m.isActive && <Badge tone="warning">Disabled</Badge>}
               </div>
@@ -121,11 +122,14 @@ export function TeamPanel() {
                   aria-label={`Role for ${m.name}`}
                   value={m.role}
                   disabled={busy === m.id}
-                  onChange={(e) => changeRole(m, e.target.value as "MANAGER" | "VIEWER")}
+                  onChange={(e) => changeRole(m, e.target.value as AssignableRole)}
                   className="h-9 rounded-full bg-white/5 px-3 text-xs text-white outline-none ring-1 ring-white/10"
                 >
-                  <option value="MANAGER">Manager</option>
-                  <option value="VIEWER">Viewer</option>
+                  {ROLES.map((r) => (
+                    <option key={r.id} value={r.id}>
+                      {r.label}
+                    </option>
+                  ))}
                 </select>
                 {m.pending && (
                   <ActionButton variant="ghost" className="h-9 px-3 text-xs" loading={busy === m.id} onClick={() => resend(m)}>
@@ -152,9 +156,12 @@ export function TeamPanel() {
             <label htmlFor="invite-role" className="mb-1.5 block text-xs text-muted">
               Access
             </label>
-            <select id="invite-role" value={role} onChange={(e) => setRole(e.target.value as "MANAGER" | "VIEWER")} className="h-11 w-full rounded-xl bg-white/5 px-3 text-sm text-white outline-none ring-1 ring-white/10 sm:w-auto">
-              <option value="MANAGER">Manager: everything except billing and the team</option>
-              <option value="VIEWER">Viewer: can look but not change anything</option>
+            <select id="invite-role" value={role} onChange={(e) => setRole(e.target.value as AssignableRole)} className="h-11 w-full rounded-xl bg-white/5 px-3 text-sm text-white outline-none ring-1 ring-white/10 sm:w-auto">
+              {ROLES.map((r) => (
+                <option key={r.id} value={r.id}>
+                  {r.label}: {r.blurb}
+                </option>
+              ))}
             </select>
           </div>
           <ActionButton type="submit" loading={busy === "invite"}>

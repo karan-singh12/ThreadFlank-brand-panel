@@ -175,9 +175,11 @@ function ProfileMenu() {
       {open && (
         <div
           id="brand-menu"
-          className="absolute right-0 top-[calc(100%+10px)] w-[264px] origin-top-right rounded-(--radius-panel) border border-white/10 bg-[#0b0b1e] p-2 shadow-[0_24px_60px_-12px_rgba(0,0,0,0.8)] backdrop-blur-xl"
+          // Never taller than the space under the header (and above the phone tab bar), so Sign out
+          // is always reachable: the name stays on top, Sign out at the bottom, and the middle scrolls.
+          className="absolute right-0 top-[calc(100%+10px)] flex max-h-[calc(100dvh-var(--app-header)-var(--app-tabbar)-1rem)] w-[264px] origin-top-right flex-col overflow-hidden rounded-(--radius-panel) border border-white/10 bg-[#0b0b1e] p-2 shadow-[0_24px_60px_-12px_rgba(0,0,0,0.8)] backdrop-blur-xl md:max-h-[calc(100dvh-var(--app-header)-1.5rem)]"
         >
-          <div className="flex items-center gap-3 px-3 pb-3 pt-2">
+          <div className="flex shrink-0 items-center gap-3 px-3 pb-3 pt-2">
             <BrandAvatar name={name || "?"} src={brand?.logo} className="size-10" />
             <div className="min-w-0">
               <p className="truncate text-sm font-medium text-white">{name}</p>
@@ -185,6 +187,7 @@ function ProfileMenu() {
             </div>
           </div>
 
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
           <Link
             href="/billing"
             onClick={close}
@@ -229,8 +232,9 @@ function ProfileMenu() {
               Store settings
             </button>
           </div>
+          </div>
 
-          <div className="mt-2 border-t border-white/8 pt-2">
+          <div className="mt-2 shrink-0 border-t border-white/8 pt-2">
             <button
               type="button"
               onClick={() => {

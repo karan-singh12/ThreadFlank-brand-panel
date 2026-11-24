@@ -514,3 +514,11 @@ body {
 .animate-fade-in {
   animation: fade-in 260ms ease-out both;
 }
+
+/* Invoice printing: only the invoice paper reaches the page, on plain white. */
+@media print {
+  body:has(.print-invoice) * { visibility: hidden; }
+  body:has(.print-invoice) { background: #fff !important; }
+  .print-invoice, .print-invoice * { visibility: visible; }
+  .print-invoice { position: absolute; inset: 0 auto auto 0; width: 100%; max-width: none; box-shadow: none; border-radius: 0; }
+}

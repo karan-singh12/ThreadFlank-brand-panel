@@ -11,6 +11,7 @@ import { brandApi } from "./api";
 import { errorMessage } from "./useResource";
 import { SecurityPanel } from "./settings/SecurityPanel";
 import { TeamPanel } from "./settings/TeamPanel";
+import { NotificationsPanel } from "./settings/NotificationsPanel";
 import { WidgetPanel } from "./settings/WidgetPanel";
 import { cn } from "@/lib/utils";
 
@@ -19,6 +20,7 @@ const TABS = [
   { id: "profile", label: "Profile" },
   { id: "widget", label: "Try-on widget" },
   { id: "team", label: "Team" },
+  { id: "notifications", label: "Notifications" },
   { id: "security", label: "Password" },
 ] as const;
 
@@ -43,6 +45,7 @@ export function BrandSettings({ open, onClose }: { open: boolean; onClose: () =>
       {tab === "profile" && <SettingsForm onClose={onClose} />}
       {tab === "widget" && <WidgetPanel />}
       {tab === "team" && <TeamPanel />}
+      {tab === "notifications" && <NotificationsPanel />}
       {tab === "security" && <SecurityPanel onDone={onClose} />}
     </Modal>
   );
@@ -149,7 +152,13 @@ function SettingsForm({ onClose }: { onClose: () => void }) {
         <h3 className="text-[11px] font-medium uppercase tracking-[0.14em] text-accent-bright">Brand identity</h3>
         <Field label="Brand name" value={name} onChange={(e) => setName(e.target.value)} required />
         <TextArea label="Brand story" value={story} onChange={(e) => setStory(e.target.value)} />
-        <Field label="GST number (optional)" hint="Shoppers see a GST registered badge on your store." value={gstin} onChange={(e) => setGstin(e.target.value.toUpperCase())} maxLength={15} placeholder="27AAPFU0939F1ZV" />
+        <Field label="GST number (optional)" hint={
+            brand?.gstin && gstin.trim() === brand.gstin
+              ? brand.gstVerified
+                ? "Verified by Threadflank. Shoppers see a GST verified badge on your store."
+                : "Waiting for Threadflank to check it. Shoppers see GST registered until then, and GST verified after."
+              : "Shoppers see a GST registered badge, and GST verified once we have checked it. Changing the number means it is checked again."
+          } value={gstin} onChange={(e) => setGstin(e.target.value.toUpperCase())} maxLength={15} placeholder="27AAPFU0939F1ZV" />
         <Field label="Banner image link" value={banner} onChange={(e) => setBanner(e.target.value)} placeholder="https://…" />
       </section>
 
