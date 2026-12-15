@@ -5,15 +5,19 @@ import Link from "next/link";
 import { BarChart3, Download } from "lucide-react";
 import { Card, SectionHeader, StatCard } from "@/components/ui/Card";
 import { EmptyState, ErrorState } from "@/components/ui/EmptyState";
-import { ActionButton, Segmented } from "@/components/ui/Controls";
+import { ActionButton } from "@/components/ui/Controls";
+import { FilterMenu } from "@/components/ui/FilterMenu";
+import { PERIODS } from "../periods";
 import { Photo } from "@/components/ui/Photo";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { cn, formatCompactNumber, formatRupee } from "@/lib/utils";
 import { brandApi } from "../api";
 import { BrandPageHeader } from "../BrandPageHeader";
+import { BrandPage } from "../BrandPage";
 import { download, toCsv } from "../catalog/csv";
 import type { Metric, SeriesDay } from "../types";
 import { useResource } from "../useResource";
+import { DeepInsights, RankingBreakdown } from "./DeepInsights";
 
 const total = (m?: Metric) => m?.total ?? null;
 const show = (n: number | null, fmt: (v: number) => string = (v) => v.toLocaleString("en-IN")) => (n == null ? "—" : fmt(n));
@@ -113,25 +117,17 @@ export function InsightsView() {
   const failed = all.find((r) => r.status === "error");
 
   return (
-    <div className="space-y-8">
-      <BrandPageHeader
-        eyebrow="Insights"
-        title="What shoppers do with your pieces"
-        blurb="Views, try-ons, saves and buy clicks, compared with the period before. Use it to see which pieces and categories to push."
-        actions={
-          <Segmented
-            label="Period"
-            value={String(days)}
-            onChange={(v) => setDays(Number(v))}
-            options={[
-              { id: "7", label: "7 days" },
-              { id: "30", label: "30 days" },
-              { id: "90", label: "90 days" },
-            ]}
-          />
-        }
-      />
-
+    <BrandPage bodyClassName="space-y-8"
+      head={
+        <BrandPageHeader
+          eyebrow="Insights"
+          title="What shoppers do with your pieces"
+          actions={
+            <FilterMenu label="Period" value={String(days)} onChange={(v) => setDays(Number(v))} options={PERIODS} />
+          }
+        />
+      }
+    >
       {failed ? (
         <ErrorState message={failed.error} onRetry={() => all.forEach((r) => r.reload())} className="py-8" />
       ) : metrics.status === "loading" || !m ? (
@@ -162,13 +158,13 @@ export function InsightsView() {
             <SectionHeader
               title="Activity by day"
               hint={`Last ${days} days (UTC days).`}
-              action={<Segmented label="Measure" value={measure} onChange={(v) => setMeasure(v as SeriesKey)} options={SERIES.map((s) => ({ id: s.id, label: s.label }))} />}
+              action={<FilterMenu label="Measure" value={measure} onChange={setMeasure} options={SERIES.map((s) => ({ value: s.id, label: s.label }))} />}
             />
             <Card>{series.status === "ready" && series.data ? <DailyChart data={series.data} measure={measure} /> : <Skeleton className="h-48" />}</Card>
           </section>
 
           <section className="space-y-3">
-            <SectionHeader title="From view to buy click" hint="How many shoppers go from one step to the next." />
+            <SectionHeader title="From view to buy click" />
             <Card className="space-y-3">
               {funnel.map((f, i) => {
                 const pct = funnel[0].n > 0 ? (f.n / funnel[0].n) * 100 : 0;
@@ -231,7 +227,7 @@ export function InsightsView() {
           <section className="space-y-3">
             <SectionHeader
               title="Top pieces"
-              hint="Ranked by try-ons (×4), saves and shares (×3) and buy clicks (×2)."
+              hint="By try-ons, saves and clicks"
               action={
                 <ActionButton variant="ghost" onClick={exportPieces} disabled={(top.data ?? []).length === 0}>
                   <Download className="size-4" aria-hidden /> Export CSV
@@ -284,6 +280,9 @@ export function InsightsView() {
           </section>
         </>
       )}
-    </div>
+
+      <RankingBreakdown />
+      <DeepInsights days={days} />
+    </BrandPage>
   );
 }

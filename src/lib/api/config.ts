@@ -1,4 +1,23 @@
-export const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL ?? (process.env.NODE_ENV === "production" ? "https://threadflank-ai-backend.onrender.com/api" : "http://localhost:3003/api")).replace(/\/+$/, "");
+/**
+ * Opened from another device on the network (http://192.168.x.x:3000), "localhost" would mean
+ * that phone or laptop, so a localhost backend URL is pointed at the host the page came from.
+ * Any other URL (the live API, a proxy path) is left as it is.
+ */
+function onThisHost(url: string) {
+  if (typeof window === "undefined") return url;
+  const page = window.location.hostname;
+  const local = (h: string) => h === "localhost" || h === "127.0.0.1";
+  try {
+    const u = new URL(url);
+    if (!local(u.hostname) || local(page)) return url;
+    u.hostname = page;
+    return u.toString();
+  } catch {
+    return url;
+  }
+}
+
+export const API_BASE_URL = onThisHost(process.env.NEXT_PUBLIC_API_URL ?? (process.env.NODE_ENV === "production" ? "https://threadflank-ai-backend.onrender.com/api" : "http://localhost:3003/api")).replace(/\/+$/, "");
 
 export const API_TIMEOUT_MS = 15_000;
 
@@ -39,7 +58,7 @@ export function assetUrl(path: string | null | undefined) {
   return `${ASSET_ORIGIN}${path.startsWith("/") ? "" : "/"}${path}`;
 }
 
-export const WS_BASE_URL = (process.env.NEXT_PUBLIC_WS_URL ?? ASSET_ORIGIN).replace(/\/+$/, "");
+export const WS_BASE_URL = onThisHost(process.env.NEXT_PUBLIC_WS_URL ?? ASSET_ORIGIN).replace(/\/+$/, "");
 
 /** Every backend route the web app calls, in one place. */
 export const ENDPOINTS = {
@@ -169,9 +188,22 @@ export const ENDPOINTS = {
     catalogFacets: "/brand/catalog/facets",
     catalogBulk: "/brand/catalog/bulk",
     catalogImport: "/brand/catalog/import",
-    analytics: { overview: "/brand/analytics/overview", topPieces: "/brand/analytics/top-pieces", series: "/brand/analytics/series", categories: "/brand/analytics/categories", trackClick: "/brand/analytics/track-click" },
+    catalogAutoTag: "/brand/catalog/auto-tag",
+    catalogDescribe: "/brand/catalog/describe",
+    catalogPhotoCheck: "/brand/catalog/photo-check",
+    garmentPhotoCheck: (id: string) => `/brand/catalog/${id}/photo-check`,
+    store: "/brand/store",
+    storeDraft: "/brand/store/draft",
+    storePublish: "/brand/store/publish",
+    storeDiscard: "/brand/store/discard",
+    storePreview: "/brand/store/preview",
+    storeSlug: "/brand/store/slug",
+    campaigns: "/brand/campaigns",
+    creators: { list: "/brand/creators", collabs: "/brand/creators/collabs" },
+    promotions: { offers: "/brand/promotions/offers", report: "/brand/promotions/report" },
+    analytics: { overview: "/brand/analytics/overview", topPieces: "/brand/analytics/top-pieces", series: "/brand/analytics/series", categories: "/brand/analytics/categories", trackClick: "/brand/analytics/track-click", ranking: "/brand/analytics/ranking", alerts: "/brand/analytics/alerts", missed: "/brand/analytics/missed-pieces" },
     drops: "/brand/drops",
-    bidding: { slots: "/brand/bidding/slots", bid: (rank: number) => `/brand/bidding/slots/${rank}/bid` },
+    bidding: { slots: "/brand/bidding/slots", bid: (rank: number) => `/brand/bidding/slots/${rank}/bid`, wins: "/brand/bidding/wins", winners: "/brand/bidding/winners" },
     billing: "/brand/billing",
     aiStudio: {
       presets: "/brand/ai-studio/presets",
@@ -188,6 +220,9 @@ export const ENDPOINTS = {
       modelStatus: "/brand/ai-studio/model/status",
       modelShoots: "/brand/ai-studio/model/shoots",
       modelShoot: (id: string) => `/brand/ai-studio/model/shoots/${encodeURIComponent(id)}`,
+      avatars: "/brand/ai-studio/model/avatars",
+      avatar: (id: string) => `/brand/ai-studio/model/avatars/${encodeURIComponent(id)}`,
+      reelStory: (id: string) => `/brand/ai-studio/reels/${encodeURIComponent(id)}/story`,
     },
     upload: "/brand/upload/base64",
   },

@@ -44,7 +44,7 @@ export function SelectField({ label, options, icon: Icon, error, hint, className
           className={cn(
             "h-[52px] w-full appearance-none rounded-xl border bg-white/[0.04] pr-11 text-body text-white",
             "transition-[border-color,box-shadow,background-color] duration-200 outline-none",
-            "focus:bg-white/[0.06] focus:ring-4 [&>option]:bg-[#0b0b1e]",
+            "focus:bg-white/[0.06] focus:ring-4 [&>option]:bg-surface",
             Icon ? "pl-11" : "pl-4",
             error
               ? "border-red-400/60 focus:border-red-400/80 focus:ring-red-500/15"

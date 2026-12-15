@@ -17,7 +17,7 @@ import {
   Tag,
   X,
 } from "lucide-react";
-import { ActionButton, Label, Notice, Segmented } from "@/components/ui/Controls";
+import { Label, Notice, Segmented } from "@/components/ui/Controls";
 import { Photo } from "@/components/ui/Photo";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useAuth } from "@/features/auth/AuthProvider";
@@ -27,6 +27,7 @@ import { BrandAvatar } from "../BrandAvatar";
 import { useReadyPanel } from "../BrandPanelProvider";
 import { GarmentSearch, useGarmentPicker } from "../useGarmentPicker";
 import { ChannelMark } from "./channel-icons";
+import { StudioButton } from "./studio-ui";
 import type { ContentLanguage, ContentLength, ContentRequest, ContentResult, ContentTone, ContentType, ProductItem } from "../types";
 import { errorMessage } from "../useResource";
 
@@ -172,11 +173,12 @@ type PreviewProps = {
   image?: string;
 };
 
-const SHELL = "mx-auto w-full max-w-[400px] overflow-hidden rounded-2xl ring-1 ring-white/12 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.8)]";
+// Channel previews copy each app's own dark screen, so they carry data-theme="dark" and keep it in the light theme.
+const SHELL = "mx-auto w-full max-w-[400px] overflow-hidden rounded-2xl ring-1 ring-white/12 shadow-(--shadow-pop)";
 
 function InstagramPreview({ text, onChange, brandName, logo, image }: PreviewProps) {
   return (
-    <div className={cn(SHELL, "bg-black")}>
+    <div data-theme="dark" className={cn(SHELL, "bg-black")}>
       <div className="flex items-center gap-2.5 px-3 py-2.5">
         <span className="rounded-full bg-gradient-to-tr from-[#f9ce34] via-[#ee2a7b] to-[#6228d7] p-[2px]">
           <BrandAvatar name={brandName} src={logo} className="size-7 text-[11px] ring-2 ring-black" />
@@ -200,7 +202,7 @@ function InstagramPreview({ text, onChange, brandName, logo, image }: PreviewPro
 
 function WhatsAppPreview({ text, onChange, brandName, logo }: PreviewProps) {
   return (
-    <div className={cn(SHELL, "bg-[#0b141a]")}>
+    <div data-theme="dark" className={cn(SHELL, "bg-[#0b141a]")}>
       <div className="flex items-center gap-2.5 bg-[#1f2c33] px-3 py-2.5">
         <BrandAvatar name={brandName} src={logo} className="size-8 text-xs" />
         <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-white">{brandName}</span>
@@ -222,7 +224,7 @@ function WhatsAppPreview({ text, onChange, brandName, logo }: PreviewProps) {
 function EmailPreview({ text, onChange, brandName, logo, websiteUrl }: PreviewProps) {
   const { subject, body } = emailParts(text);
   return (
-    <div className={cn(SHELL, "bg-[#0f1021]")}>
+    <div data-theme="dark" className={cn(SHELL, "bg-[#0f1021]")}>
       <div className="space-y-3 border-b border-white/8 px-4 py-3.5">
         <AutoText
           value={subject}
@@ -258,7 +260,7 @@ function GooglePreview({ text, onChange, brandName, logo, websiteUrl, garment }:
   const { title, description } = seoParts(text);
   const domain = domainOf(brandName, websiteUrl);
   return (
-    <div className={cn(SHELL, "bg-[#202124] p-4")}>
+    <div data-theme="dark" className={cn(SHELL, "bg-[#202124] p-4")}>
       <div className="mb-2.5 flex items-center gap-2.5">
         <BrandAvatar name={brandName} src={logo} className="size-6 text-[10px]" />
         <span className="min-w-0 text-[12px] leading-tight">
@@ -294,7 +296,7 @@ function GooglePreview({ text, onChange, brandName, logo, websiteUrl, garment }:
 function ProductPreview({ text, onChange, brandName, garment, image, kind }: PreviewProps & { kind: "product" | "title" }) {
   const isTitle = kind === "title";
   return (
-    <div className={cn(SHELL, "bg-[#0b0b1e]")}>
+    <div data-theme="dark" className={cn(SHELL, "bg-[#0b0b1e]")}>
       <GarmentShot src={image} className="aspect-[4/3]" />
       <div className="space-y-2 p-4">
         <p className="text-[10px] font-medium uppercase tracking-[0.18em] text-cyan">{brandName}</p>
@@ -459,9 +461,9 @@ export function ContentStudio() {
   };
 
   return (
-    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+    <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
       {/* ── Brief ───────────────────────────────────────────── */}
-      <div className="space-y-6 rounded-(--radius-panel) bg-white/[0.02] p-5 ring-1 ring-white/[0.06] sm:p-6 lg:col-span-6 xl:col-span-5">
+      <div className="space-y-6 lg:col-span-6 xl:col-span-5">
         <section className="space-y-3">
           <Label>Where is this going?</Label>
           <div role="radiogroup" aria-label="Where the copy is going" className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-3 xl:grid-cols-4">
@@ -476,7 +478,7 @@ export function ContentStudio() {
                   onClick={() => pickChannel(c)}
                   className={cn(
                     "group flex flex-col items-center gap-2 rounded-2xl border p-3 text-center transition-all",
-                    on ? "border-accent bg-accent/15 ring-1 ring-accent" : "border-white/[0.07] bg-white/[0.02] hover:border-white/20 hover:bg-white/[0.04]"
+                    on ? "border-white bg-field ring-1 ring-white" : "border-white/[0.07] bg-white/[0.02] hover:border-white/20 hover:bg-white/[0.04]"
                   )}
                 >
                   <ChannelMark id={c.id} className="size-11 transition-transform group-hover:scale-105" />
@@ -504,7 +506,7 @@ export function ContentStudio() {
                 onClick={() => setGarmentId(null)}
                 className={cn(
                   "flex h-[52px] shrink-0 items-center rounded-xl border px-3.5 text-xs font-medium transition-colors",
-                  !garment ? "border-accent bg-accent/20 text-white ring-1 ring-accent" : "border-white/[0.07] bg-white/[0.02] text-muted hover:border-white/20 hover:text-white"
+                  !garment ? "border-transparent chip-on" : "border-white/[0.07] bg-white/[0.02] text-muted hover:border-white/20 hover:text-white"
                 )}
               >
                 Whole brand
@@ -523,7 +525,7 @@ export function ContentStudio() {
                   }}
                   className={cn(
                     "flex shrink-0 items-center gap-2.5 rounded-xl border p-1.5 pr-3 text-left transition-colors",
-                    on ? "border-accent bg-accent/20 ring-1 ring-accent" : "border-white/[0.07] bg-white/[0.02] hover:border-white/20"
+                    on ? "border-white bg-field ring-1 ring-white" : "border-white/[0.07] bg-white/[0.02] hover:border-white/20"
                   )}
                 >
                   <span className="relative flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-black/40">
@@ -551,10 +553,10 @@ export function ContentStudio() {
         {type === "seo_meta" && (
           <section className="space-y-2.5">
             <Label htmlFor="content-keywords">What do shoppers search for?</Label>
-            <div className="flex min-h-11 w-full flex-wrap items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-2.5 py-2 transition hover:border-white/20 focus-within:border-accent-bright/70 focus-within:ring-4 focus-within:ring-accent/20">
+            <div className="flex min-h-11 w-full flex-wrap items-center gap-1.5 rounded-xl border border-white/10 bg-control px-2.5 py-2 transition hover:border-white/20 focus-within:border-white/40 focus-within:ring-4 focus-within:ring-white/8">
               {keywords.map((k) => (
-                <span key={k} className="inline-flex items-center gap-1 rounded-full bg-accent/25 py-1 pl-2.5 pr-1.5 text-xs text-white">
-                  <Tag className="size-3 text-accent-bright" aria-hidden />
+                <span key={k} className="inline-flex items-center gap-1 rounded-full bg-field py-1 pl-2.5 pr-1.5 text-xs text-fg">
+                  <Tag className="size-3 text-fg" aria-hidden />
                   {k}
                   <button type="button" aria-label={`Remove ${k}`} onClick={() => setKeywords((l) => l.filter((x) => x !== k))} className="rounded-full p-0.5 text-white/60 hover:text-white">
                     <X className="size-3" aria-hidden />
@@ -591,7 +593,7 @@ export function ContentStudio() {
             value={note}
             onChange={(e) => setNote(e.target.value)}
             placeholder="e.g. Handwoven in Varanasi. Don't mention a discount."
-            className="w-full resize-none rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-3 text-sm text-white outline-none transition placeholder:text-muted/70 hover:border-white/20 focus:border-accent-bright/70 focus:ring-4 focus:ring-accent/20"
+            className="w-full resize-none rounded-xl border border-white/10 bg-control px-3.5 py-3 text-sm text-white outline-none transition placeholder:text-muted/70 hover:border-white/20 focus:border-white/40 focus:ring-4 focus:ring-white/8"
           />
           <p className="text-right text-[11px] tabular-nums text-muted">
             {note.length}/{MAX_NOTE}
@@ -608,10 +610,10 @@ export function ContentStudio() {
         )}
 
         <div className="space-y-2">
-          <ActionButton onClick={generate} loading={busy} disabled={!canRun} className="h-12 w-full">
+          <StudioButton onClick={generate} loading={busy} disabled={!canRun} className="h-12 w-full">
             {!busy && <Sparkles className="size-4" aria-hidden />}
             {busy ? "Writing…" : result ? `Write 3 new options · ${COST} credits` : `Write 3 options · ${COST} credits`}
-          </ActionButton>
+          </StudioButton>
           <p className="text-center text-[11px] text-muted">
             {needsPiece ? `Pick a piece first — a ${channel.label.toLowerCase()} ${channel.where.toLowerCase()} needs one.` : `${brand.aiCredits} credits available · nothing charged if writing fails`}
           </p>
@@ -619,7 +621,7 @@ export function ContentStudio() {
       </div>
 
       {/* ── Live preview ────────────────────────────────────── */}
-      <div className="space-y-4 lg:col-span-6 lg:sticky lg:top-24 xl:col-span-7">
+      <div className="space-y-4 border-t border-edge pt-8 lg:col-span-6 lg:sticky lg:top-4 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0 xl:col-span-7">
         {error && <Notice tone="error">{error}</Notice>}
 
         {busy ? (
@@ -630,7 +632,7 @@ export function ContentStudio() {
         ) : result && current ? (
           <>
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div role="tablist" aria-label="Options" className="glass-pill inline-flex rounded-full p-1">
+              <div role="tablist" aria-label="Options" className="seg-track inline-flex rounded-full border border-edge bg-field p-1">
                 {variants.map((v, i) => (
                   <button
                     key={v.id}
@@ -638,16 +640,16 @@ export function ContentStudio() {
                     role="tab"
                     aria-selected={i === option}
                     onClick={() => setOption(i)}
-                    className={cn("h-8 rounded-full px-4 text-xs transition-colors", i === option ? "chip-on font-medium" : "text-subtle hover:text-white")}
+                    className={cn("h-8 rounded-full px-4 text-xs font-medium transition-colors", i === option ? "seg-on" : "text-fg-2 hover:bg-field-hi hover:text-fg")}
                   >
                     Option {i + 1}
                   </button>
                 ))}
               </div>
-              <ActionButton variant="ghost" onClick={generate} disabled={!canRun} className="h-9 px-4 text-xs">
+              <StudioButton variant="secondary" onClick={generate} disabled={!canRun} className="h-9 px-4 text-xs">
                 <RefreshCw className="size-3.5" aria-hidden />
                 Try again
-              </ActionButton>
+              </StudioButton>
             </div>
 
             <ChannelPreview
@@ -662,14 +664,14 @@ export function ContentStudio() {
             />
 
             <div className="mx-auto flex w-full max-w-[400px] items-center gap-2">
-              <ActionButton onClick={copy} className="h-10 flex-1">
+              <StudioButton onClick={copy} className="h-10 flex-1">
                 {copied ? <Check className="size-4" aria-hidden /> : <Copy className="size-4" aria-hidden />}
                 {copied ? "Copied" : "Copy"}
-              </ActionButton>
-              <ActionButton variant="ghost" onClick={save} disabled={saved[current.id]} className="h-10 px-4">
+              </StudioButton>
+              <StudioButton variant="secondary" onClick={save} disabled={saved[current.id]} className="h-10 px-4">
                 {saved[current.id] ? <Check className="size-4 text-green" aria-hidden /> : <BookmarkPlus className="size-4" aria-hidden />}
                 {saved[current.id] ? "Saved" : "Save"}
-              </ActionButton>
+              </StudioButton>
             </div>
 
             {resultChannel.preview !== "google" && (
@@ -678,7 +680,7 @@ export function ContentStudio() {
               </p>
             )}
             <p className="mx-auto w-full max-w-[400px] text-[11px] leading-relaxed text-muted">
-              Tap any line in the preview to edit it. AI can make mistakes — check names, prices and claims before you publish.
+              Tap a line to edit. Check names and prices before you publish.
             </p>
           </>
         ) : (
@@ -700,7 +702,7 @@ export function ContentStudio() {
                 Your {channel.label} {channel.where.toLowerCase()}, as it will look
               </p>
               <p className="mt-1.5 text-xs leading-relaxed text-muted">
-                We write three options straight into this preview. Edit any line in place, then copy it across.
+                Three options appear here, ready to edit.
               </p>
             </div>
           </div>

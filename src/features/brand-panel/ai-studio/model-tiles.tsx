@@ -83,8 +83,8 @@ export function PresetTile({
       aria-label={label}
       onClick={onSelect}
       className={cn(
-        "tile-frame group relative overflow-hidden rounded-2xl text-left transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-bright",
-        selected ? "ring-2 ring-accent-bright" : "ring-1 ring-white/10 hover:ring-white/25",
+        "tile-frame group relative overflow-hidden rounded-2xl text-left transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white",
+        selected ? "ring-2 ring-white" : "ring-1 ring-white/10 hover:ring-white/25",
         className
       )}
     >
@@ -93,14 +93,14 @@ export function PresetTile({
         <span aria-hidden className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/55 to-transparent" />
       </span>
       {selected && (
-        <span aria-hidden className="absolute right-2 top-2 flex size-5 items-center justify-center rounded-full bg-white text-[#0b0b1e]">
+        <span aria-hidden className="absolute right-2 top-2 flex size-5 items-center justify-center rounded-full bg-white text-ink-strong">
           <Check className="size-3.5" strokeWidth={3} />
         </span>
       )}
       <span
         className={cn(
           "tile-label block px-2 py-1.5 transition-colors",
-          selected ? "bg-accent/20 text-white" : "bg-white/[0.03] text-subtle group-hover:text-white"
+          selected ? "bg-white/90 text-fg" : "bg-white/[0.03] text-subtle group-hover:text-white"
         )}
       >
         <span className="block truncate text-[11px] font-medium">{label}</span>
@@ -121,13 +121,13 @@ export function BackdropTile({ swatch, label, selected, onSelect }: { swatch: st
       title={label}
       onClick={onSelect}
       className={cn(
-        "relative flex size-14 items-center justify-center rounded-xl transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-bright",
-        selected ? "ring-2 ring-accent-bright ring-offset-2 ring-offset-[#0b0b1e]" : "ring-1 ring-white/15 hover:ring-white/35"
+        "relative flex size-14 items-center justify-center rounded-xl transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white",
+        selected ? "ring-2 ring-white ring-offset-2 ring-offset-panel" : "ring-1 ring-edge hover:ring-fg-3"
       )}
       style={{ background: swatch }}
     >
       {selected && (
-        <span aria-hidden className="flex size-5 items-center justify-center rounded-full bg-white/90 text-[#0b0b1e]">
+        <span aria-hidden className="flex size-5 items-center justify-center rounded-full bg-white text-ink-strong shadow-sm">
           <Check className="size-3.5" strokeWidth={3} />
         </span>
       )}

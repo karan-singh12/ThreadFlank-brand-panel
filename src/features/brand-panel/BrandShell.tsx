@@ -14,7 +14,8 @@ import { cn } from "@/lib/utils";
 import { BrandAvatar } from "./BrandAvatar";
 import { BrandSettings } from "./BrandSettings";
 import { useBrandPanel } from "./BrandPanelProvider";
-import { BRAND_MENU, BRAND_NAV, isNavActive } from "./nav";
+import { BRAND_MENU, BRAND_NAV, isFillRoute, isNavActive } from "./nav";
+import { ThemeToggle } from "@/features/theme/useTheme";
 
 /** Closes a popover on outside click or Escape. */
 function useDismiss(open: boolean, close: () => void) {
@@ -42,6 +43,8 @@ function useDismiss(open: boolean, close: () => void) {
 export function BrandShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const { status, error, reload, brand } = useBrandPanel();
+  // AI Studio is a workspace: one screen tall on phones as well, never scrolling the window.
+  const fill = isFillRoute(pathname);
 
   // The header floats over the page; once content scrolls under it, give it a backdrop.
   const [scrolled, setScrolled] = useState(false);
@@ -53,8 +56,9 @@ export function BrandShell({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <div data-app className="relative min-h-dvh">
-      <div aria-hidden className="pointer-events-none fixed inset-0 overflow-hidden">
+    // Desktop: exactly one screen tall and never scrolled; each page scrolls inside (BrandPage). Phones: an ordinary page.
+    <div data-app className={cn("relative flex flex-col", fill ? "h-dvh overflow-hidden" : "min-h-dvh md:h-dvh md:overflow-hidden")}>
+      <div aria-hidden className="dark-only pointer-events-none fixed inset-0 overflow-hidden">
         <div className="absolute left-1/2 top-[-280px] h-[460px] w-[900px] -translate-x-1/2 rounded-full bg-accent/20 blur-[150px]" />
         <div className="absolute -left-[12%] top-[18%] h-[50%] w-[40%] rounded-full bg-[#6645eb]/10 blur-[140px]" />
         <div className="absolute -right-[10%] bottom-[-18%] h-[55%] w-[40%] rounded-full bg-[#1f8fff]/8 blur-[150px]" />
@@ -62,7 +66,7 @@ export function BrandShell({ children }: { children: ReactNode }) {
 
       <header
         className={cn(
-          "sticky top-0 z-50 h-(--app-header) border-b border-white/8 pt-[env(safe-area-inset-top)] backdrop-blur-xl transition-colors",
+          "sticky top-0 z-50 h-(--app-header) shrink-0 border-b border-white/8 pt-[env(safe-area-inset-top)] backdrop-blur-xl transition-colors",
           scrolled ? "bg-canvas/85" : "bg-canvas/75"
         )}
       >
@@ -74,7 +78,7 @@ export function BrandShell({ children }: { children: ReactNode }) {
 
           <nav
             aria-label="Main"
-            className="absolute left-1/2 top-1/2 hidden h-11 -translate-x-1/2 -translate-y-1/2 items-center gap-1 rounded-full border border-white/15 bg-[#0b0b1e]/85 px-1.5 shadow-[0_8px_32px_rgba(0,0,0,0.5)] backdrop-blur-xl md:flex"
+            className="absolute left-1/2 top-1/2 hidden h-11 -translate-x-1/2 -translate-y-1/2 items-center gap-1 rounded-full border border-white/12 bg-surface/85 px-1.5 shadow-(--shadow-float) backdrop-blur-xl seg-track md:flex"
           >
             {BRAND_NAV.map((item) => {
               const active = isNavActive(pathname, item.href);
@@ -85,7 +89,7 @@ export function BrandShell({ children }: { children: ReactNode }) {
                   aria-current={active ? "page" : undefined}
                   className={cn(
                     "flex h-8 items-center gap-2 whitespace-nowrap rounded-full px-4 text-sm transition-colors",
-                    active ? "chip-on font-medium" : "text-subtle hover:bg-white/[0.06] hover:text-white"
+                    active ? "seg-on font-medium" : "text-subtle hover:bg-white/[0.06] hover:text-white"
                   )}
                 >
                   <item.icon className="size-4" strokeWidth={1.75} aria-hidden />
@@ -95,23 +99,28 @@ export function BrandShell({ children }: { children: ReactNode }) {
             })}
           </nav>
 
-          <ProfileMenu />
+          <div className="flex shrink-0 items-center gap-2">
+            <ThemeToggle />
+            <ProfileMenu />
+          </div>
         </div>
       </header>
 
-      <div className="relative pb-[calc(var(--app-tabbar)+1rem)] md:pb-0">
-        <main className="mx-auto max-w-[1280px] px-4 pb-10 pt-6 sm:px-8 sm:pt-10">
+      <div className={cn("relative flex flex-col md:min-h-0 md:flex-1 md:pb-0", fill ? "min-h-0 flex-1 pb-[calc(var(--app-tabbar)+0.75rem)]" : "pb-[calc(var(--app-tabbar)+1rem)]")}>
+        <main className={cn("mx-auto flex w-full max-w-[1280px] flex-col px-4 sm:px-8 md:min-h-0 md:flex-1", fill ? "min-h-0 flex-1 pt-3 md:pt-5" : "pt-6 md:pt-8")}>
           {status === "loading" ? (
             <PageSkeleton />
           ) : status === "error" || !brand ? (
             <ErrorState message={error || "We couldn't load your brand."} onRetry={reload} className="py-16" />
           ) : (
-            <div key={pathname} className="animate-fade-in space-y-6">
+            <div key={pathname} className={cn("animate-fade-in flex flex-col md:min-h-0 md:flex-1", fill ? "min-h-0 flex-1 gap-3" : "gap-6")}>
               {brand.status === "PENDING" && (
-                <Notice tone="info">
-                  Your email is verified and your brand is under review. You can set everything up now; your brand, catalog and drops
-                  become visible to shoppers once our team approves it.
-                </Notice>
+                <div className="shrink-0">
+                  <Notice tone="info">
+                    Your email is verified and your brand is under review. You can set everything up now; your brand, catalog and drops
+                    become visible to shoppers once our team approves it.
+                  </Notice>
+                </div>
               )}
               {children}
             </div>
@@ -165,7 +174,7 @@ function ProfileMenu() {
         aria-controls="brand-menu"
         onClick={() => setOpen((v) => !v)}
         className={cn(
-          "flex size-10 items-center justify-center rounded-full border border-white/15 bg-[#0b0b1e]/80 p-0.5 shadow-[0_4px_20px_rgba(0,0,0,0.3)] backdrop-blur-xl transition-all hover:scale-105 hover:border-white/30",
+          "flex size-10 items-center justify-center rounded-full border border-white/12 bg-surface/80 p-0.5 shadow-(--shadow-soft) backdrop-blur-xl transition-all hover:scale-105 hover:border-white/30",
           open && "border-accent-bright/60 ring-2 ring-accent-bright/30"
         )}
       >
@@ -175,9 +184,11 @@ function ProfileMenu() {
       {open && (
         <div
           id="brand-menu"
-          className="absolute right-0 top-[calc(100%+10px)] w-[264px] origin-top-right rounded-(--radius-panel) border border-white/10 bg-[#0b0b1e] p-2 shadow-[0_24px_60px_-12px_rgba(0,0,0,0.8)] backdrop-blur-xl"
+          // Never taller than the space under the header (and above the phone tab bar), so Sign out
+          // is always reachable: the name stays on top, Sign out at the bottom, and the middle scrolls.
+          className="absolute right-0 top-[calc(100%+10px)] flex max-h-[calc(100dvh-var(--app-header)-var(--app-tabbar)-1rem)] w-[264px] origin-top-right flex-col overflow-hidden rounded-(--radius-panel) border border-white/10 bg-surface p-2 shadow-(--shadow-pop) backdrop-blur-xl md:max-h-[calc(100dvh-var(--app-header)-1.5rem)]"
         >
-          <div className="flex items-center gap-3 px-3 pb-3 pt-2">
+          <div className="flex shrink-0 items-center gap-3 px-3 pb-3 pt-2">
             <BrandAvatar name={name || "?"} src={brand?.logo} className="size-10" />
             <div className="min-w-0">
               <p className="truncate text-sm font-medium text-white">{name}</p>
@@ -185,6 +196,7 @@ function ProfileMenu() {
             </div>
           </div>
 
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
           <Link
             href="/billing"
             onClick={close}
@@ -229,8 +241,9 @@ function ProfileMenu() {
               Store settings
             </button>
           </div>
+          </div>
 
-          <div className="mt-2 border-t border-white/8 pt-2">
+          <div className="mt-2 shrink-0 border-t border-white/8 pt-2">
             <button
               type="button"
               onClick={() => {

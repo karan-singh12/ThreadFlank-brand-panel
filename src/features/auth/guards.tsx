@@ -19,7 +19,7 @@ function FullScreenLoader() {
  * /login?next=… so they come back afterwards; a user who signs out while here
  * (logout, expired token, another tab) goes to a plain /login.
  */
-export function RequireAuth({ children }: { children: ReactNode }) {
+export function RequireAuth({ children, signedOutTo = "/login" }: { children: ReactNode; signedOutTo?: string }) {
   const { status } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
@@ -28,8 +28,8 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (status === "authenticated") wasAuthenticated.current = true;
     if (status !== "unauthenticated") return;
-    router.replace(wasAuthenticated.current ? "/login" : `/login?next=${encodeURIComponent(pathname)}`);
-  }, [status, router, pathname]);
+    router.replace(wasAuthenticated.current ? signedOutTo : `/login?next=${encodeURIComponent(pathname)}`);
+  }, [status, router, pathname, signedOutTo]);
 
   return status === "authenticated" ? <>{children}</> : <FullScreenLoader />;
 }

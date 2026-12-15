@@ -33,7 +33,7 @@ function Tile({ children, className, style }: { children: React.ReactNode; class
 }
 
 /** Instagram: the camera glyph in white on the app's own corner-to-corner gradient. */
-function InstagramMark({ className }: MarkProps) {
+export function InstagramMark({ className }: MarkProps) {
   return (
     <Tile className={className}>
       <svg viewBox="0 0 24 24" className="absolute inset-0 size-full">
@@ -71,7 +71,7 @@ function WhatsAppMark({ className }: MarkProps) {
 /** Google: the four-colour G on white, the way it sits in a search bar. */
 function GoogleMark({ className }: MarkProps) {
   return (
-    <Tile className={cn("bg-white", className)}>
+    <Tile className={cn("bg-snow", className)}>
       <svg viewBox="0 0 48 48" className="size-[62%]">
         <path fill="#4285f4" d="M45.12 24.5c0-1.56-.14-3.06-.4-4.5H24v8.51h11.84c-.51 2.75-2.06 5.08-4.39 6.64v5.52h7.11c4.16-3.83 6.56-9.47 6.56-16.17z" />
         <path fill="#34a853" d="M24 46c5.94 0 10.92-1.97 14.56-5.33l-7.11-5.52c-1.97 1.32-4.49 2.1-7.45 2.1-5.73 0-10.58-3.87-12.31-9.07H4.34v5.7C7.96 41.07 15.4 46 24 46z" />
@@ -89,11 +89,11 @@ function GoogleMark({ className }: MarkProps) {
  */
 function EmailMark({ className }: MarkProps) {
   return (
-    <Tile className={cn("bg-gradient-to-br from-[#8b6cff] to-[#3f20be]", className)}>
+    <Tile className={cn("bg-gradient-to-br from-[#4f8cff] to-[#1f5fd6]", className)}>
       <svg viewBox="0 0 24 24" className="size-[58%]">
         <rect x="1.5" y="4.5" width="21" height="15" rx="2.6" fill="#fff" />
-        <path d="M2.6 6.4 12 13.2l9.4-6.8" fill="none" stroke="#5b3df5" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M2.6 17.6 9 12.2M21.4 17.6 15 12.2" fill="none" stroke="#5b3df5" strokeWidth="1.5" strokeLinecap="round" opacity=".45" />
+        <path d="M2.6 6.4 12 13.2l9.4-6.8" fill="none" stroke="#1f5fd6" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M2.6 17.6 9 12.2M21.4 17.6 15 12.2" fill="none" stroke="#1f5fd6" strokeWidth="1.5" strokeLinecap="round" opacity=".45" />
       </svg>
     </Tile>
   );
@@ -134,10 +134,10 @@ function ProductTitleMark({ className }: MarkProps) {
 /** A drop announcement: the thing going up, not someone shouting about it. */
 function LaunchMark({ className }: MarkProps) {
   return (
-    <Tile className={cn("bg-gradient-to-br from-[#ff7ac6] to-[#7a28ff]", className)}>
+    <Tile className={cn("bg-gradient-to-br from-[#3a4566] to-[#0b1024]", className)}>
       <svg viewBox="0 0 24 24" className="size-[60%]">
         <path d="M12 1.8c3.4 2.5 5.2 6 5.2 10.1l-1.7 3.4H8.5l-1.7-3.4C6.8 7.8 8.6 4.3 12 1.8Z" fill="#fff" />
-        <circle cx="12" cy="9" r="2.3" fill="#7a28ff" />
+        <circle cx="12" cy="9" r="2.3" fill="#0b1024" />
         <path d="M8.5 13.1 5.1 15.3l1.4 2.9 2.4-1.6ZM15.5 13.1l3.4 2.2-1.4 2.9-2.4-1.6Z" fill="#fff" opacity=".82" />
         <path d="M10.4 17.4c.6 1.7 1.1 2.9 1.6 3.6.5-.7 1-1.9 1.6-3.6Z" fill="#ffd27a" />
       </svg>

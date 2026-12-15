@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Sparkles, Tag } from "lucide-react";
+import Link from "next/link";
+import { Check, FileText, Sparkles, Tag } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { Card, SectionHeader } from "@/components/ui/Card";
 import { ErrorState } from "@/components/ui/EmptyState";
@@ -11,6 +12,7 @@ import { useAuth } from "@/features/auth/AuthProvider";
 import { cn } from "@/lib/utils";
 import { brandApi } from "../api";
 import { BrandPageHeader } from "../BrandPageHeader";
+import { BrandPage } from "../BrandPage";
 import { useReadyPanel } from "../BrandPanelProvider";
 import type { BillingPlan, BillingQuote, PlanLimits } from "../types";
 import { errorMessage, useResource } from "../useResource";
@@ -97,18 +99,19 @@ export function BillingView() {
   };
 
   return (
-    <div className="space-y-8">
-      <BrandPageHeader
-        eyebrow="Billing"
-        title="Credits and billing"
-        blurb="AI credits pay for the writing tools in AI Studio. Buy a pack when you need more; credits never expire."
-        actions={
-          <p className="glass-pill flex h-11 items-center gap-2 rounded-full px-5 text-sm text-white tabular-nums">
-            Balance · <span className="font-medium">{data?.credits ?? brand.aiCredits} credits</span>
-          </p>
-        }
-      />
-
+    <BrandPage bodyClassName="space-y-8"
+      head={
+        <BrandPageHeader
+          eyebrow="Billing"
+          title="Credits and billing"
+          actions={
+            <p className="glass-pill flex h-11 items-center gap-2 rounded-full px-5 text-sm text-white tabular-nums">
+              Balance · <span className="font-medium">{data?.credits ?? brand.aiCredits} credits</span>
+            </p>
+          }
+        />
+      }
+    >
       {error && <Notice tone="error">{error}</Notice>}
       {notice && <Notice tone="success">{notice}</Notice>}
 
@@ -123,10 +126,13 @@ export function BillingView() {
       ) : (
         <>
           {!data.paymentsEnabled && <Notice tone="info">Online payments are being switched on. Packs can&apos;t be bought yet. Your free credits still work.</Notice>}
+          {data.paymentsMode === "sandbox" && (
+            <Notice tone="info">Test mode: online payments aren&apos;t connected yet, so buying opens a test checkout. No money moves, and the plan or credits are added straight away.</Notice>
+          )}
           {team.status === "ready" && !isOwner && <Notice tone="info">Only the brand owner can buy credits. You can see the packs and your balance.</Notice>}
 
           <section className="space-y-3">
-            <SectionHeader title="Your plan" hint="Plans are paid for 30 days at a time. When one ends, your account goes back to Free; nothing is deleted." />
+            <SectionHeader title="Your plan" hint="30 days at a time" />
             <Card className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-lg font-medium text-white">
@@ -172,6 +178,7 @@ export function BillingView() {
                       <li className="flex items-center gap-1.5"><Check className="size-3.5 text-green" aria-hidden /> Up to {p.limits.garments.toLocaleString("en-IN")} pieces in your catalog</li>
                       <li className="flex items-center gap-1.5"><Check className="size-3.5 text-green" aria-hidden /> {p.limits.drops} launch{p.limits.drops === 1 ? "" : "es"} at a time</li>
                       <li className="flex items-center gap-1.5"><Check className="size-3.5 text-green" aria-hidden /> {p.limits.team} team member{p.limits.team === 1 ? "" : "s"}</li>
+                      {Boolean(p.limits.collabs) && <li className="flex items-center gap-1.5"><Check className="size-3.5 text-green" aria-hidden /> Creator collabs ({p.limits.collabs} open at a time)</li>}
                       {p.credits > 0 && <li className="flex items-center gap-1.5"><Check className="size-3.5 text-green" aria-hidden /> {creditsOf(p)} AI credits every month</li>}
                     </ul>
                     {p.price === 0 ? (
@@ -188,7 +195,7 @@ export function BillingView() {
           </section>
 
           <section className="space-y-3">
-            <SectionHeader title="Promo code" hint="Have a code? Apply it to see the new prices on plans and credit packs." />
+            <SectionHeader title="Promo code" />
             <div className="flex max-w-md items-end gap-2">
               <div className="flex-1">
                 <Field label="Code" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="LAUNCH20" maxLength={32} />
@@ -208,7 +215,7 @@ export function BillingView() {
           </section>
 
           <div className="space-y-3">
-            <SectionHeader title="AI credit packs" hint="Need more AI credits than your plan includes? Packs never expire." />
+            <SectionHeader title="AI credit packs" hint="Never expire" />
           <section className="grid gap-4 md:grid-cols-3" aria-label="Credit packs">
             {data.packs.map((p) => (
               <Card key={p.id} strong={p.featured} className={cn("flex flex-col gap-4", p.featured && "ring-1 ring-accent-bright/50")}>
@@ -240,17 +247,20 @@ export function BillingView() {
           </div>
 
           <section className="space-y-3">
-            <SectionHeader title="Past purchases" hint="Receipts are emailed by Razorpay." />
+            <SectionHeader
+              title="Past purchases"
+              hint={data.gstin ? `Every paid purchase has a GST invoice made out to ${data.gstin}${data.gstVerified ? " (verified)" : ""}.` : "Every paid purchase has a GST invoice. Add your GST number in Store settings to have it on the invoice."}
+            />
             <Card className="overflow-x-auto p-0 sm:p-0">
               {history.status !== "ready" ? (
                 <Skeleton className="h-24" />
               ) : (history.data ?? []).length === 0 ? (
                 <p className="p-5 text-sm text-muted">No purchases yet.</p>
               ) : (
-                <table className="w-full min-w-[520px] text-left text-sm">
+                <table className="w-full min-w-[600px] text-left text-sm">
                   <thead className="text-[11px] uppercase tracking-wider text-muted">
                     <tr>
-                      {["Date", "Pack", "Credits", "Paid", "Status"].map((h, i) => (
+                      {["Date", "Pack", "Credits", "Paid", "Status", "Invoice"].map((h, i) => (
                         <th key={h} scope="col" className={cn("px-4 py-3 font-medium", i >= 2 && i <= 3 && "text-right")}>
                           {h}
                         </th>
@@ -267,7 +277,21 @@ export function BillingView() {
                         </td>
                         <td className="px-4 py-3 text-right tabular-nums">{p.credits}</td>
                         <td className="px-4 py-3 text-right tabular-nums">{formatRupee(p.amount)}</td>
-                        <td className="px-4 py-3">{p.status === "PAID" ? <Badge>Paid</Badge> : p.status === "FAILED" ? <Badge tone="warning">Failed</Badge> : <Badge tone="warning">Not completed</Badge>}</td>
+                        <td className="px-4 py-3">
+                          <span className="flex flex-wrap gap-1.5">
+                            {p.status === "PAID" ? <Badge>Paid</Badge> : p.status === "FAILED" ? <Badge tone="warning">Failed</Badge> : <Badge tone="warning">Not completed</Badge>}
+                            {p.sandbox && <Badge tone="warning">Test</Badge>}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3">
+                          {p.invoiceNo ? (
+                            <Link href={`/billing/invoice/${p.id}`} className="inline-flex items-center gap-1.5 text-accent-bright hover:underline">
+                              <FileText className="size-3.5" aria-hidden /> {p.invoiceNo}
+                            </Link>
+                          ) : (
+                            <span className="text-muted">—</span>
+                          )}
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -277,6 +301,6 @@ export function BillingView() {
           </section>
         </>
       )}
-    </div>
+    </BrandPage>
   );
 }

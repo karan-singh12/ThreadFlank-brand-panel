@@ -3,7 +3,7 @@
 import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { ChevronRight, Globe, ImagePlus, LogOut, MapPin, Save } from "lucide-react";
 import { Modal } from "@/components/ui/Modal";
-import { ActionButton, Field, Notice, Segmented, TextArea } from "@/components/ui/Controls";
+import { ActionButton, Field, Notice, Segmented, Tabs, TextArea } from "@/components/ui/Controls";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { useBrandPanel } from "./BrandPanelProvider";
 import { BrandAvatar } from "./BrandAvatar";
@@ -11,14 +11,15 @@ import { brandApi } from "./api";
 import { errorMessage } from "./useResource";
 import { SecurityPanel } from "./settings/SecurityPanel";
 import { TeamPanel } from "./settings/TeamPanel";
+import { NotificationsPanel } from "./settings/NotificationsPanel";
 import { WidgetPanel } from "./settings/WidgetPanel";
-import { cn } from "@/lib/utils";
 
 /** Profile and store settings (the old panel's right-hand drawer), in the app's shared Modal. */
 const TABS = [
   { id: "profile", label: "Profile" },
   { id: "widget", label: "Try-on widget" },
   { id: "team", label: "Team" },
+  { id: "notifications", label: "Notifications" },
   { id: "security", label: "Password" },
 ] as const;
 
@@ -26,23 +27,11 @@ export function BrandSettings({ open, onClose }: { open: boolean; onClose: () =>
   const [tab, setTab] = useState<(typeof TABS)[number]["id"]>("profile");
   return (
     <Modal open={open} onClose={onClose} title="Store settings" className="sm:max-w-[640px]">
-      <div role="tablist" aria-label="Settings" className="no-scrollbar -mt-1 mb-5 flex gap-1.5 overflow-x-auto">
-        {TABS.map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            role="tab"
-            aria-selected={tab === t.id}
-            onClick={() => setTab(t.id)}
-            className={cn("h-9 shrink-0 rounded-full px-4 text-sm transition-colors", tab === t.id ? "chip-on font-medium" : "glass-pill text-subtle hover:text-white")}
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
+      <Tabs label="Settings" value={tab} onChange={setTab} options={TABS} className="-mt-1 mb-5" />
       {tab === "profile" && <SettingsForm onClose={onClose} />}
       {tab === "widget" && <WidgetPanel />}
       {tab === "team" && <TeamPanel />}
+      {tab === "notifications" && <NotificationsPanel />}
       {tab === "security" && <SecurityPanel onDone={onClose} />}
     </Modal>
   );
@@ -149,7 +138,13 @@ function SettingsForm({ onClose }: { onClose: () => void }) {
         <h3 className="text-[11px] font-medium uppercase tracking-[0.14em] text-accent-bright">Brand identity</h3>
         <Field label="Brand name" value={name} onChange={(e) => setName(e.target.value)} required />
         <TextArea label="Brand story" value={story} onChange={(e) => setStory(e.target.value)} />
-        <Field label="GST number (optional)" hint="Shoppers see a GST registered badge on your store." value={gstin} onChange={(e) => setGstin(e.target.value.toUpperCase())} maxLength={15} placeholder="27AAPFU0939F1ZV" />
+        <Field label="GST number (optional)" hint={
+            brand?.gstin && gstin.trim() === brand.gstin
+              ? brand.gstVerified
+                ? "Verified by Threadflank. Shoppers see a GST verified badge on your store."
+                : "Waiting for Threadflank to check it. Shoppers see GST registered until then, and GST verified after."
+              : "Shoppers see a GST registered badge, and GST verified once we have checked it. Changing the number means it is checked again."
+          } value={gstin} onChange={(e) => setGstin(e.target.value.toUpperCase())} maxLength={15} placeholder="27AAPFU0939F1ZV" />
         <Field label="Banner image link" value={banner} onChange={(e) => setBanner(e.target.value)} placeholder="https://…" />
       </section>
 

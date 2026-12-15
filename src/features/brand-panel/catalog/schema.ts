@@ -19,6 +19,11 @@ export const garmentSchema = z
     status: z.enum(["PUBLISHED", "DRAFT"]),
     featured: z.boolean(),
     collection: z.string().trim().max(80, "Keep the collection name under 80 characters"),
+    fabric: z.string().trim().max(40, "Keep the fabric under 40 characters"),
+    pattern: z.string().trim().max(40, "Keep the pattern under 40 characters"),
+    tags: z.string().max(500, "Keep the tags under 500 characters").refine((v) => splitList(v).length <= 12, "Use up to 12 tags"),
+    seoKeywords: z.string().max(500, "Keep the keywords under 500 characters").refine((v) => splitList(v).length <= 10, "Use up to 10 keywords"),
+    fitNotes: z.string().trim().max(300, "Keep the fit notes under 300 characters"),
   })
   .refine((v) => v.originalPrice === "" || Number(v.originalPrice) > Number(v.price), { path: ["originalPrice"], message: "The original price should be higher than the price" });
 

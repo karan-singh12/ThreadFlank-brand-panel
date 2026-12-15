@@ -17,3 +17,6 @@ export const SITE_DESCRIPTION =
 
 /** Same organization id as the consumer site, so search engines link the two properties. */
 export const ORGANIZATION_ID = `${CONSUMER_SITE_URL}/#organization`;
+
+/** The shopper app, for links a brand shares (store, launch pages). */
+export const SHOPPER_APP_URL = (process.env.NEXT_PUBLIC_USER_APP_URL || "https://threadflank.com").replace(/\/+$/, "");

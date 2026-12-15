@@ -9,6 +9,8 @@ import type { NextConfig } from "next";
 const proxyTarget = process.env.DEV_API_PROXY_TARGET?.replace(/\/+$/, "");
 
 const nextConfig: NextConfig = {
+  // Dev only: open the panel from a phone or another PC on the local network (http://192.168.x.x:3000).
+  allowedDevOrigins: ["192.168.*.*", "10.*.*.*"],
   images: {
     unoptimized: true,
   },

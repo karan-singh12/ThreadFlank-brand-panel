@@ -2,205 +2,188 @@
 
 import { useCallback, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Award, BarChart3, Layers, Rocket, Shirt, ShieldCheck, Video } from "lucide-react";
-import { Badge } from "@/components/ui/Badge";
-import { Card, SectionHeader, StatCard } from "@/components/ui/Card";
+import { ArrowDownRight, ArrowRight, ArrowUpRight, BarChart3, ChevronRight, Plus, ShieldCheck, Shirt, Sparkles, Trophy, Users } from "lucide-react";
+import { Card, SectionHeader } from "@/components/ui/Card";
 import { EmptyState, ErrorState } from "@/components/ui/EmptyState";
-import { Skeleton } from "@/components/ui/Skeleton";
+import { FilterMenu } from "@/components/ui/FilterMenu";
 import { Photo } from "@/components/ui/Photo";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { Button } from "@/components/ui/Button";
-import { Segmented } from "@/components/ui/Controls";
 import { cn, formatCompactNumber, formatRupee } from "@/lib/utils";
 import { brandApi } from "../api";
 import { BrandAvatar } from "../BrandAvatar";
-import { BrandPageHeader } from "../BrandPageHeader";
+import { BrandPage } from "../BrandPage";
 import { useReadyPanel } from "../BrandPanelProvider";
-import type { Metric, ProductItem } from "../types";
+import { PERIODS } from "../periods";
+import type { Metric, ProductItem, SeriesDay } from "../types";
 import { useResource } from "../useResource";
+import { AlertsCard, MissedCard, RankCard } from "./RankAndAlerts";
+import { TrendChart } from "./TrendChart";
 
-const loadTop = (token: string, signal: AbortSignal) => brandApi.catalogPage(token, { sort: "popular" }, { limit: 4, signal }).then((p) => p.items);
+const loadTop = (token: string, signal: AbortSignal) => brandApi.catalogPage(token, { sort: "popular" }, { limit: 5, signal }).then((p) => p.items);
 
-const ACTIONS = [
-  { href: "/catalog", label: "Add a garment", hint: "Grow your try-on catalog", icon: Layers },
-  { href: "/drops", label: "Schedule a drop", hint: "Launch a collection", icon: Rocket },
-  { href: "/ai-studio", label: "Make an AI video", hint: "Motion clips of your pieces", icon: Video },
-  { href: "/bidding", label: "Bid for a slot", hint: "Be featured on Discover", icon: Award },
-];
+/** The measures the chart can show; each tile is also the chart's switch. */
+const MEASURES = [
+  { id: "views", label: "Store views", metric: "storeViews" },
+  { id: "drapes", label: "Try-ons", metric: "totalDrapes" },
+  { id: "saves", label: "Saves", metric: "saves" },
+  { id: "clicks", label: "Buy clicks", metric: "clickOuts" },
+] as const;
+type Measure = (typeof MEASURES)[number]["id"];
 
-const total = (m?: Metric) => m?.total ?? null;
-const show = (n: number | null, fmt: (v: number) => string = (v) => v.toLocaleString("en-IN")) => (n == null ? "—" : fmt(n));
+const greeting = () => {
+  const h = new Date().getHours();
+  return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
+};
 
 export function DashboardView() {
   const { brand, products, facets } = useReadyPanel();
   const [days, setDays] = useState(30);
-  const loadMetrics = useCallback((token: string, signal: AbortSignal) => brandApi.metrics(token, days, signal), [days]);
-  const metrics = useResource(loadMetrics);
-  const m = metrics.data;
-
-  const views = total(m?.storeViews);
-  const drapes = total(m?.totalDrapes);
-  const saves = total(m?.saves);
-  const clicks = total(m?.clickOuts);
-  const conversion = total(m?.conversionRate);
-  const hasActivity = [views, drapes, saves, clicks].some((n) => (n ?? 0) > 0);
-
   const totalPieces = facets?.total ?? products.length;
-  const ready = facets ? facets.total - facets.notReady : products.filter((p) => p.isDrapeReady).length;
   const hasRank = brand.currentRank > 0 && brand.totalBrands > 0;
 
   return (
-    <div className="space-y-8">
-      <BrandPageHeader eyebrow="Dashboard" title="Overview" blurb="Your try-on performance, catalog and credits at a glance." />
-
-      <Card strong className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex min-w-0 items-center gap-4">
-          <BrandAvatar name={brand.name} src={brand.logo} className="size-14 text-lg" />
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <h2 className="chrome-soft truncate text-2xl font-medium tracking-tight">{brand.name}</h2>
-              {brand.verified && (
-                <Badge tone="accent">
-                  <ShieldCheck className="size-3" aria-hidden /> Verified
-                </Badge>
-              )}
+    <BrandPage
+      head={
+        <header className="relative flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+          <div aria-hidden className="dark-only pointer-events-none absolute -top-24 left-1/4 h-64 w-[min(720px,100%)] -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(214,31,255,0.14),rgba(102,69,235,0.12)_45%,transparent_70%)] blur-2xl" />
+          <div className="relative flex min-w-0 items-center gap-4">
+            <BrandAvatar name={brand.name} src={brand.logo} className="size-16 text-xl ring-2 ring-white/10" />
+            <div className="min-w-0">
+              <p className="text-sm text-muted">{greeting()}</p>
+              <h1 className="chrome flex items-center gap-2 truncate text-[28px] font-medium leading-tight tracking-[-0.02em] sm:text-[34px]">
+                <span className="truncate">{brand.name}</span>
+                {brand.verified && <ShieldCheck className="size-5 shrink-0 text-lavender-soft" aria-label="Verified" />}
+              </h1>
+              <div className="mt-2 flex flex-wrap gap-1.5 text-xs">
+                {hasRank && <Chip icon={Trophy} tone="text-gold">#{brand.currentRank} of {brand.totalBrands}</Chip>}
+                <Chip>{totalPieces.toLocaleString("en-IN")} garments</Chip>
+                <Chip icon={Sparkles} tone="text-accent-bright">{brand.aiCredits} AI credits</Chip>
+                <Chip icon={Users} tone="text-cyan">{formatCompactNumber(brand.followersCount)} followers</Chip>
+              </div>
             </div>
-            <p className="mt-1 text-sm text-muted">
-              {hasRank ? (
-                <>
-                  Rank <span className="text-white">#{brand.currentRank}</span> of {brand.totalBrands} brands
-                </>
-              ) : (
-                "Your try-on performance at a glance"
-              )}
-            </p>
           </div>
-        </div>
-        <div className="flex gap-6 sm:text-right">
-          {[
-            ["Garments", totalPieces],
-            ["Try-on ready", ready],
-            ["AI credits", brand.aiCredits],
-          ].map(([label, value]) => (
-            <div key={label}>
-              <p className="text-[11px] uppercase tracking-[0.12em] text-muted">{label}</p>
-              <p className="mt-0.5 text-xl font-medium tabular-nums text-white">{value}</p>
-            </div>
-          ))}
-        </div>
-      </Card>
-
-      <section aria-label="Quick actions" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {ACTIONS.map((a) => (
-          <Link
-            key={a.href}
-            href={a.href}
-            className="card-violet group flex flex-col gap-3 rounded-(--radius-card) p-4 transition-transform duration-300 hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-bright"
-          >
-            <span className="keycap flex size-10 items-center justify-center rounded-xl">
-              <a.icon className="size-[18px] text-lavender-soft" strokeWidth={1.75} aria-hidden />
-            </span>
-            <span>
-              <span className="flex items-center gap-1 text-sm text-white">
-                {a.label}
-                <ArrowRight className="size-3.5 text-accent-bright transition-transform group-hover:translate-x-0.5" aria-hidden />
-              </span>
-              <span className="mt-0.5 block text-xs text-muted">{a.hint}</span>
-            </span>
-          </Link>
-        ))}
-      </section>
-
-      <section aria-label="Performance" className="space-y-4">
-        <SectionHeader
-          title="Performance"
-          hint={`Last ${days} days. Change is versus the ${days} days before.`}
-          action={
-            <Segmented
-              label="Period"
-              value={String(days)}
-              onChange={(v) => setDays(Number(v))}
-              options={[
-                { id: "7", label: "7 days" },
-                { id: "30", label: "30 days" },
-                { id: "90", label: "90 days" },
-              ]}
-            />
-          }
-        />
-        {metrics.status === "loading" ? (
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5" aria-busy>
-            {Array.from({ length: 5 }, (_, i) => (
-              <Skeleton key={i} className="h-28" />
-            ))}
+          <div className="relative flex flex-wrap items-center gap-2">
+            <FilterMenu label="Period" value={String(days)} onChange={(v) => setDays(Number(v))} options={PERIODS} />
+            <Button href="/catalog" size="sm" className="h-11 gap-1.5 text-sm">
+              <Plus className="size-4" aria-hidden /> Add garment
+            </Button>
           </div>
-        ) : metrics.status === "error" || !m ? (
-          <ErrorState message={metrics.error} onRetry={metrics.reload} className="py-8" />
-        ) : hasActivity ? (
-          <>
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
-              <StatCard label="Store views" value={show(views, formatCompactNumber)} change={m.storeViews?.changePct} hint="Showroom visits" />
-              <StatCard label="Try-ons" value={show(drapes, formatCompactNumber)} change={m.totalDrapes?.changePct} hint="Draped on shoppers" />
-              <StatCard label="Saves" value={show(saves, formatCompactNumber)} change={m.saves?.changePct} hint="Added to closets" />
-              <StatCard label="Buy clicks" value={show(clicks, formatCompactNumber)} change={m.clickOuts?.changePct} hint="To your website" />
-              <StatCard label="Conversion" value={show(conversion, (v) => `${v}%`)} change={m.conversionRate?.changePct} hint="Try-on to buy click" />
-              <StatCard label="New followers" value={show(total(m?.newFollowers), formatCompactNumber)} change={m.newFollowers?.changePct} hint="Hear about your drops" />
-            </div>
-            <Funnel
-              stages={[
-                { label: "Store views", value: views },
-                { label: "Try-ons", value: drapes },
-                { label: "Saves", value: saves },
-                { label: "Buy clicks", value: clicks },
-              ]}
-            />
-          </>
-        ) : (
-          <EmptyState
-            icon={BarChart3}
-            title="No activity yet"
-            description="Once shoppers open your store and try on your pieces, views, try-ons and buy clicks show up here."
-            action={<Button href="/catalog" size="sm">Add your first garment</Button>}
-          />
-        )}
-      </section>
+        </header>
+      }
+    >
+      <Performance days={days} />
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_1.4fr]">
+      <div className="grid gap-4 lg:grid-cols-3">
+        <RankCard />
+        <AlertsCard />
         <Occasions products={products} />
-        <TopGarments total={totalPieces} days={days} />
       </div>
-    </div>
+
+      <TopGarments total={totalPieces} days={days} />
+      <MissedCard />
+    </BrandPage>
   );
 }
 
-/** Four stages side by side; each bar is sized against the largest and shows the step-over-step rate. */
-function Funnel({ stages }: { stages: { label: string; value: number | null }[] }) {
-  const max = Math.max(...stages.map((s) => s.value ?? 0), 1);
+function Chip({ icon: Icon, tone, children }: { icon?: typeof Trophy; tone?: string; children: React.ReactNode }) {
   return (
-    <Card>
-      <h3 className="text-sm font-medium text-white">From view to buy click</h3>
-      <ol className="mt-5 grid gap-5 sm:grid-cols-4">
-        {stages.map((s, i) => {
-          const prev = i > 0 ? stages[i - 1].value : null;
-          const rate = prev && s.value != null ? (s.value / prev) * 100 : null;
+    <span className="glass-pill inline-flex h-7 items-center gap-1.5 rounded-full px-2.5 text-subtle">
+      {Icon && <Icon className={cn("size-3.5", tone)} aria-hidden />}
+      <span className="tabular-nums">{children}</span>
+    </span>
+  );
+}
+
+function Change({ pct }: { pct?: number | null }) {
+  if (pct == null) return <span className="text-[11px] text-dim">—</span>;
+  const up = pct >= 0;
+  return (
+    <span className={cn("inline-flex items-center gap-0.5 text-[11px] font-medium tabular-nums", up ? "text-green" : "text-red-400")}>
+      {up ? <ArrowUpRight className="size-3" aria-hidden /> : <ArrowDownRight className="size-3" aria-hidden />}
+      {Math.abs(pct).toFixed(1)}%
+    </span>
+  );
+}
+
+/** Four measures that double as the chart's switch, the trend for the chosen one, and the funnel between them. */
+function Performance({ days }: { days: number }) {
+  const [measure, setMeasure] = useState<Measure>("drapes");
+  const loadMetrics = useCallback((token: string, signal: AbortSignal) => brandApi.metrics(token, days, signal), [days]);
+  const loadSeries = useCallback((token: string, signal: AbortSignal) => brandApi.series(token, days, signal), [days]);
+  const metrics = useResource(loadMetrics);
+  const series = useResource(loadSeries);
+  const m = metrics.data;
+
+  if (metrics.status === "loading") return <Skeleton className="h-[380px]" />;
+  if (metrics.status === "error" || !m) return <ErrorState message={metrics.error} onRetry={metrics.reload} className="py-10" />;
+
+  const value = (k: (typeof MEASURES)[number]["metric"]) => (m[k] as Metric | undefined)?.total ?? 0;
+  if (MEASURES.every((x) => value(x.metric) === 0)) {
+    return (
+      <EmptyState
+        icon={BarChart3}
+        title="No shopper activity yet"
+        description="Views, try-ons and buy clicks show up once shoppers open your store."
+        action={<Button href="/catalog" size="sm">Add your first garment</Button>}
+        className="py-14"
+      />
+    );
+  }
+
+  const chosen = MEASURES.find((x) => x.id === measure)!;
+  const points = (series.data ?? []).map((d: SeriesDay) => ({ date: d.date, value: d[measure] }));
+
+  return (
+    <Card strong className="space-y-6 p-4 sm:p-6">
+      <div role="tablist" aria-label="Measure" className="grid grid-cols-2 gap-2 md:grid-cols-4">
+        {MEASURES.map((x, i) => {
+          const on = x.id === measure;
+          const prev = i > 0 ? value(MEASURES[i - 1].metric) : null;
+          const rate = prev ? (value(x.metric) / prev) * 100 : null;
           return (
-            <li key={s.label}>
-              <div className="flex items-baseline justify-between gap-2">
-                <span className="text-xs text-muted">{s.label}</span>
-                {rate != null && <span className="text-[11px] tabular-nums text-accent-bright">{rate.toFixed(1)}%</span>}
-              </div>
-              <p className="mt-1 text-xl font-medium tabular-nums text-white">{show(s.value, formatCompactNumber)}</p>
-              <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/[0.06]" role="presentation">
-                <div className="h-full rounded-full bg-gradient-to-r from-accent to-accent-bright" style={{ width: `${Math.max(4, ((s.value ?? 0) / max) * 100)}%` }} />
-              </div>
-            </li>
+            <button
+              key={x.id}
+              type="button"
+              role="tab"
+              aria-selected={on}
+              onClick={() => setMeasure(x.id)}
+              className={cn(
+                "relative rounded-2xl p-3.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-bright sm:p-4",
+                on ? "bg-white/[0.07] ring-1 ring-accent-bright/50 in-data-[theme=light]:bg-accent/[0.05]" : "ring-1 ring-white/6 hover:bg-white/[0.03]"
+              )}
+            >
+              <span className="flex items-center justify-between gap-2 text-xs text-muted">
+                {x.label}
+                {rate != null && <span className="hidden text-[10px] tabular-nums text-dim sm:inline" title={`${rate.toFixed(1)}% of ${MEASURES[i - 1].label.toLowerCase()}`}>{rate.toFixed(1)}%</span>}
+              </span>
+              <span className="mt-1.5 block text-[26px] font-medium leading-none tabular-nums text-white sm:text-[30px]">{formatCompactNumber(value(x.metric))}</span>
+              <span className="mt-2 block">
+                <Change pct={(m[x.metric] as Metric | undefined)?.changePct} />
+              </span>
+            </button>
           );
         })}
-      </ol>
+      </div>
+
+      {series.status === "loading" ? <Skeleton className="h-[200px]" /> : points.length > 1 ? <TrendChart points={points} label={chosen.label} /> : null}
+
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/8 pt-4 text-xs">
+        <p className="text-muted">
+          <span className="font-medium text-white tabular-nums">{m.conversionRate?.total ?? 0}%</span> of try-ons lead to a buy click
+          <span className="ml-2 inline-block align-middle">
+            <Change pct={m.conversionRate?.changePct} />
+          </span>
+        </p>
+        <Link href="/insights" className="inline-flex items-center gap-1 text-accent-bright hover:text-white">
+          Full insights <ArrowRight className="size-3.5" aria-hidden />
+        </Link>
+      </div>
     </Card>
   );
 }
 
-/** Occasion mix from the brand's own catalog tags, weighted by try-ons (or by garment count until there are any). */
+/** Occasion mix from the catalog's own tags, weighted by try-ons (or by garment count until there are any). */
 function Occasions({ products }: { products: ProductItem[] }) {
   const byDrapes = products.some((p) => (p.drapesCount ?? 0) > 0);
   const counts = new Map<string, number>();
@@ -211,11 +194,11 @@ function Occasions({ products }: { products: ProductItem[] }) {
 
   return (
     <Card className="space-y-4">
-      <SectionHeader title="By occasion" hint={byDrapes ? "Share of try-ons" : "Share of your garments"} />
+      <SectionHeader title="Occasions" hint={byDrapes ? "By try-ons" : "By garments"} />
       {rows.length === 0 || sum === 0 ? (
-        <EmptyState icon={Shirt} title="No occasion tags yet" description="Tag garments with occasions like Sangeet or Office to see the mix." className="py-8" />
+        <p className="text-sm text-muted">Tag garments with occasions to see the mix.</p>
       ) : (
-        <ul className="space-y-4">
+        <ul className="space-y-3">
           {rows.map(([name, n]) => {
             const pct = Math.round((n / sum) * 100);
             return (
@@ -224,8 +207,8 @@ function Occasions({ products }: { products: ProductItem[] }) {
                   <span className="text-white">{name}</span>
                   <span className="tabular-nums text-muted">{pct}%</span>
                 </div>
-                <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/[0.06]" role="presentation">
-                  <div className="h-full rounded-full bg-gradient-to-r from-accent to-accent-bright" style={{ width: `${pct}%` }} />
+                <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/6" role="presentation">
+                  <div className="h-full rounded-full bg-linear-to-r from-accent to-[#a48dff]" style={{ width: `${pct}%` }} />
                 </div>
               </li>
             );
@@ -243,33 +226,44 @@ function TopGarments({ total, days }: { total: number; days: number }) {
   const active = useResource(loadActive);
   const fallback = useResource(loadTop);
   const hasActive = (active.data?.length ?? 0) > 0;
-  const top = hasActive
-    ? active.data!.map((p) => ({ id: p.id, title: p.title, price: p.price, image: p.image, tryOns: p.drapes, saves: p.saves }))
-    : (fallback.data ?? []).map((p) => ({ id: p.id, title: p.title, price: p.price, image: p.images?.[0] ?? "", tryOns: p.drapesCount ?? 0, saves: 0 }));
+  const top = (
+    hasActive
+      ? active.data!.map((p) => ({ id: p.id, title: p.title, price: p.price, image: p.image, tryOns: p.drapes, saves: p.saves }))
+      : (fallback.data ?? []).map((p) => ({ id: p.id, title: p.title, price: p.price, image: p.images?.[0] ?? "", tryOns: p.drapesCount ?? 0, saves: 0 }))
+  ).slice(0, 5);
+
   return (
-    <Card className="space-y-4">
+    <section className="space-y-3">
       <SectionHeader
         title="Top garments"
-        hint={hasActive ? `Last ${days} days · try-ons, saves, shares and buy clicks` : "Most tried on"}
+        hint={hasActive ? `Last ${days} days` : "Most tried on"}
         action={
           total > 0 ? (
             <Link href="/catalog" className="flex h-9 items-center gap-1 text-xs text-accent-bright hover:text-white">
-              All {total.toLocaleString("en-IN")} <ArrowRight className="size-3.5" aria-hidden />
+              All {total.toLocaleString("en-IN")} <ChevronRight className="size-3.5" aria-hidden />
             </Link>
           ) : undefined
         }
       />
       {top.length === 0 ? (
-        <EmptyState icon={Layers} title="Your catalog is empty" description="Add garments so shoppers can try them on." action={<Button href="/catalog" size="sm">Add a garment</Button>} className="py-8" />
+        <EmptyState icon={Shirt} title="Your catalog is empty" description="Add garments so shoppers can try them on." action={<Button href="/catalog" size="sm">Add a garment</Button>} className="py-10" />
       ) : (
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {top.map((p) => (
-            <li key={p.id}>
+        <ul className="no-scrollbar -mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 sm:mx-0 sm:grid sm:grid-cols-5 sm:overflow-visible sm:px-0">
+          {top.map((p, i) => (
+            <li key={p.id} className="w-[42%] shrink-0 snap-start sm:w-auto">
               <Link href="/catalog" className="group block focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-bright">
-                <span className={cn("relative block aspect-[3/4] overflow-hidden rounded-(--radius-card) bg-[#0b0c22] ring-1 ring-white/10 transition-transform duration-300 group-hover:-translate-y-1")}>
-                  {p.image ? <Photo src={p.image} alt={p.title} className="object-top" /> : <Shirt className="absolute left-1/2 top-1/2 size-6 -translate-x-1/2 -translate-y-1/2 text-muted" aria-hidden />}
-                  <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-[#010214]/90 via-transparent to-transparent" />
-                  <span className="absolute inset-x-2 bottom-2 text-[11px] tabular-nums text-white">{formatCompactNumber(p.tryOns)} try-ons{p.saves > 0 ? ` · ${formatCompactNumber(p.saves)} saves` : ""}</span>
+                <span className="relative block aspect-3/4 overflow-hidden rounded-(--radius-card) bg-white/5 ring-1 ring-white/10">
+                  {p.image ? (
+                    <Photo src={p.image} alt={p.title} className="object-top transition-transform duration-500 group-hover:scale-[1.04]" />
+                  ) : (
+                    <Shirt className="absolute left-1/2 top-1/2 size-6 -translate-x-1/2 -translate-y-1/2 text-muted" aria-hidden />
+                  )}
+                  <span aria-hidden className="absolute inset-0 bg-linear-to-t from-canvas/95 via-canvas/10 to-transparent" />
+                  <span className={cn("absolute left-2.5 top-2.5 flex size-7 items-center justify-center rounded-full text-xs font-semibold backdrop-blur", i === 0 ? "bg-[#f6d77a] text-onyx" : "bg-black/50 text-white ring-1 ring-white/20")}>{i + 1}</span>
+                  <span className="absolute inset-x-3 bottom-3">
+                    <span className="block text-lg font-medium leading-none tabular-nums text-white">{formatCompactNumber(p.tryOns)}</span>
+                    <span className="text-[11px] text-subtle">try-ons{p.saves > 0 ? ` · ${formatCompactNumber(p.saves)} saves` : ""}</span>
+                  </span>
                 </span>
                 <span className="mt-2 block truncate text-sm text-white">{p.title}</span>
                 <span className="block text-xs text-muted">{p.price ? formatRupee(p.price) : "Price not set"}</span>
@@ -278,6 +272,6 @@ function TopGarments({ total, days }: { total: number; days: number }) {
           ))}
         </ul>
       )}
-    </Card>
+    </section>
   );
 }

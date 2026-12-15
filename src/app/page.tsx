@@ -11,12 +11,13 @@ import { Empower } from "@/components/sections/empower/Empower";
 import { Pricing } from "@/components/sections/Pricing";
 import { FeatureDetails } from "@/components/sections/FeatureDetails";
 import { FinalCta } from "@/components/sections/FinalCta";
+import { SignedInRedirect } from "@/components/layout/SignedInRedirect";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default function Home() {
   return (
-    <>
+    <SignedInRedirect>
       <Navbar />
       <main>
         <Hero />
@@ -31,6 +32,6 @@ export default function Home() {
         <FinalCta />
       </main>
       <Footer />
-    </>
+    </SignedInRedirect>
   );
 }

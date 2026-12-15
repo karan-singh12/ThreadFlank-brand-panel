@@ -87,7 +87,7 @@ export function ImportDialog({ open, onClose, categories, occasions, onFinished 
       {phase === "pick" && (
         <div className="space-y-5">
           <p className="text-sm text-muted">
-            Add hundreds of garments at once. Download the template, fill one row per garment, then upload it. Image links must be https, and several can be separated with <span className="text-white">|</span>.
+            One row per garment. Image links must be https; separate several with <span className="text-white">|</span>.
           </p>
           <div className="flex flex-wrap gap-2">
             <ActionButton variant="ghost" onClick={() => download("threadflank-catalog-template.csv", TEMPLATE)}>
@@ -194,7 +194,7 @@ export function ImportDialog({ open, onClose, categories, occasions, onFinished 
               </div>
             ))}
           </div>
-          {totals.skipped > 0 && <p className="text-xs text-muted">Skipped garments already exist with the same SKU. Turn on “Update garments whose SKU already exists” to change them from a file.</p>}
+          {totals.skipped > 0 && <p className="text-xs text-muted">Skipped: SKU already exists. Turn on updates to change them.</p>}
           {totals.failed === 0 && !error ? (
             <p className="flex items-center gap-2 text-sm text-green">
               <CheckCircle2 className="size-4" aria-hidden /> Every row was processed.
@@ -202,7 +202,7 @@ export function ImportDialog({ open, onClose, categories, occasions, onFinished 
           ) : (
             totals.errors.length > 0 && (
               <div className="space-y-2">
-                <p className="flex items-center gap-2 text-sm text-[#f6c453]">
+                <p className="flex items-center gap-2 text-sm text-gold">
                   <TriangleAlert className="size-4" aria-hidden /> {totals.failed} {totals.failed === 1 ? "row needs" : "rows need"} fixing
                 </p>
                 <ul className="max-h-48 space-y-1 overflow-y-auto rounded-xl bg-white/[0.03] p-3 text-xs text-subtle ring-1 ring-white/10">
