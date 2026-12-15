@@ -127,7 +127,7 @@ export function VariantsEditor({ value, onChange, price }: { value: Variant[]; o
                         aria-label={`Stock, row ${i + 1}`}
                         value={Number.isFinite(v.stock) ? v.stock : ""}
                         onChange={(e) => set(i, { stock: e.target.value === "" ? 0 : Math.max(0, Math.floor(Number(e.target.value))) })}
-                        className={cn(cellClass, "tabular-nums", v.stock === 0 && "text-red-300", low && "text-[#f6c453]")}
+                        className={cn(cellClass, "tabular-nums", v.stock === 0 && "text-red-300", low && "text-gold")}
                       />
                     </td>
                     <td className="px-1">

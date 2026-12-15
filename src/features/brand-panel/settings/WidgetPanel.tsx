@@ -89,7 +89,7 @@ export function WidgetPanel() {
       <section className="space-y-2.5">
         <h3 className="text-[11px] font-medium uppercase tracking-[0.14em] text-accent-bright">1. Add this to your product pages</h3>
         <pre className="overflow-x-auto rounded-xl bg-black/30 p-3 text-xs leading-relaxed text-white/90 ring-1 ring-white/8">{snippet}</pre>
-        {WIDGET_ORIGIN.includes("YOUR-APP-DOMAIN") && <p className="text-[11px] text-[#f6c453]">Replace YOUR-APP-DOMAIN with your Threadflank app address (or set NEXT_PUBLIC_WIDGET_ORIGIN).</p>}
+        {WIDGET_ORIGIN.includes("YOUR-APP-DOMAIN") && <p className="text-[11px] text-gold">Replace YOUR-APP-DOMAIN with your Threadflank app address (or set NEXT_PUBLIC_WIDGET_ORIGIN).</p>}
         <div className="flex gap-2">
           <ActionButton variant="ghost" onClick={copy}>
             {copied ? <Check className="size-4 text-green" aria-hidden /> : <Copy className="size-4" aria-hidden />}

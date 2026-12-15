@@ -12,6 +12,7 @@ import { Photo } from "@/components/ui/Photo";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { BrandPageHeader } from "../BrandPageHeader";
+import { BrandPage } from "../BrandPage";
 import { useReadyPanel } from "../BrandPanelProvider";
 import { formatCompactNumber } from "@/lib/utils";
 import { SHOPPER_APP_URL } from "@/lib/seo";
@@ -47,7 +48,7 @@ const schema = z.object({
 type Values = z.infer<typeof schema>;
 
 const input =
-  "h-11 w-full rounded-xl border border-white/10 bg-white/[0.04] px-3.5 text-sm text-white outline-none transition placeholder:text-muted/70 hover:border-white/20 focus:border-accent-bright/70 focus:ring-4 focus:ring-accent/20";
+  "h-11 w-full rounded-xl border border-white/10 bg-control px-3.5 text-sm text-white shadow-(--shadow-control) outline-none transition placeholder:text-muted/70 hover:border-white/20 focus:border-accent-bright/70 focus:ring-4 focus:ring-accent/20";
 
 const localDate = (iso: string) => {
   const d = new Date(iso);
@@ -88,23 +89,25 @@ export function DropsView() {
   };
 
   return (
-    <div className="space-y-6">
-      <BrandPageHeader
-        eyebrow="Drops"
-        title="Launch drops"
-        blurb={
-          <>
-            <span className="text-white">{list.length}</span> {list.length === 1 ? "collection" : "collections"}. Schedule a capsule to open a waitlist before it goes live.
-          </>
-        }
-        actions={
-          <ActionButton onClick={() => setOpen(true)} disabled={drops.status !== "ready"}>
-            <Plus className="size-4" aria-hidden />
-            Schedule new drop
-          </ActionButton>
-        }
-      />
-
+    <BrandPage
+      head={
+        <BrandPageHeader
+          eyebrow="Drops"
+          title="Launch drops"
+          blurb={
+            <>
+              <span className="text-white">{list.length}</span> {list.length === 1 ? "collection" : "collections"}
+            </>
+          }
+          actions={
+            <ActionButton onClick={() => setOpen(true)} disabled={drops.status !== "ready"}>
+              <Plus className="size-4" aria-hidden />
+              Schedule new drop
+            </ActionButton>
+          }
+        />
+      }
+    >
       {drops.status === "loading" ? (
         <div className="grid gap-6 lg:grid-cols-2" aria-busy>
           <Skeleton className="h-72" />
@@ -160,7 +163,7 @@ export function DropsView() {
           </div>
         </div>
       </Modal>
-    </div>
+    </BrandPage>
   );
 }
 
@@ -179,9 +182,9 @@ function DropCard({ drop, now, onEdit, onDelete, onReport }: { drop: LaunchDrop;
   const days = Math.max(0, Math.ceil((new Date(drop.launchDate).getTime() - now) / 86_400_000));
   return (
     <article className="card-violet flex flex-col overflow-hidden rounded-(--radius-panel)">
-      <div className="relative h-56 w-full bg-[#0b0c22]">
+      <div className="relative h-56 w-full bg-white/5">
         {drop.bannerUrl ? <Photo src={drop.bannerUrl} alt={drop.title} /> : <CalendarClock className="absolute left-1/2 top-1/2 size-8 -translate-x-1/2 -translate-y-1/2 text-muted" aria-hidden />}
-        <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-[#0b0b1e] via-transparent to-black/30" />
+        <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-surface via-transparent to-black/30" />
         <div className="absolute left-3 top-3">
           {drop.status === "live" ? (
             <span className="inline-flex items-center gap-1.5 rounded-full bg-green/20 px-2.5 py-1 text-[11px] font-medium text-green ring-1 ring-green/40 backdrop-blur-md">
@@ -208,7 +211,7 @@ function DropCard({ drop, now, onEdit, onDelete, onReport }: { drop: LaunchDrop;
             <span className="tabular-nums text-white/90">{formatCompactNumber(drop.waitlistCount)}</span> on waitlist
           </span>
           {drop.livePieces !== undefined ? (
-            <span className={drop.livePieces === 0 ? "text-[#f6c453]" : undefined}>{drop.livePieces === 0 ? "No live pieces in this collection yet" : `${drop.livePieces} live pieces`}</span>
+            <span className={drop.livePieces === 0 ? "text-gold" : undefined}>{drop.livePieces === 0 ? "No live pieces in this collection yet" : `${drop.livePieces} live pieces`}</span>
           ) : (
             <span>{drop.productsCount} garments</span>
           )}

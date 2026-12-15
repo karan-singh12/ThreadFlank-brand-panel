@@ -1,8 +1,9 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import { Check, Copy, ExternalLink, Handshake, Search, UserRound } from "lucide-react";
-import { ActionButton, Field, Notice, Segmented, SelectField, TextArea } from "@/components/ui/Controls";
+import { Check, Copy, ExternalLink, Handshake, UserRound } from "lucide-react";
+import { ActionButton, Field, Notice, SearchField, Segmented, SelectField, TextArea } from "@/components/ui/Controls";
+import { FilterMenu } from "@/components/ui/FilterMenu";
 import { Modal } from "@/components/ui/Modal";
 import { Photo } from "@/components/ui/Photo";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -12,10 +13,10 @@ import { SHOPPER_APP_URL } from "@/lib/seo";
 import { cn, formatCompactNumber, formatDate, formatRupee } from "@/lib/utils";
 import { brandApi } from "../api";
 import { BrandPageHeader } from "../BrandPageHeader";
+import { BrandPage } from "../BrandPage";
 import { errorMessage, useResource } from "../useResource";
 import type { Collab, CollabKind, CollabStatus, CreatorCard } from "../types";
 import { PinnedPicker } from "../store/PinnedPicker";
-import { fieldClass } from "../catalog/styles";
 
 const loadCollabs = brandApi.collabs;
 const loadDrops = brandApi.drops;
@@ -39,13 +40,15 @@ export function CreatorsView() {
   const [asking, setAsking] = useState<CreatorCard | null>(null);
 
   return (
-    <div className="space-y-8 pb-16">
-      <BrandPageHeader
-        eyebrow="Creators"
-        title="Creator collabs"
-        blurb="Work with stylists ThreadFlank has verified: ask for a styled look, an unboxing or a launch post. Each collab gets its own link, so you can see the visits, try-ons, follows and buy clicks it brings. Fees are agreed and paid between you and the creator. Sending requests needs the Pro plan."
-      />
-
+    <BrandPage bodyClassName="space-y-8"
+      head={
+        <BrandPageHeader
+          eyebrow="Creators"
+          title="Creator collabs"
+          blurb="Sending requests needs the Pro plan."
+        />
+      }
+    >
       <section aria-label="Your collabs" className="space-y-3">
         <h2 className="text-base font-medium text-white">Your collabs</h2>
         {collabs.status === "loading" ? (
@@ -67,13 +70,12 @@ export function CreatorsView() {
 
       <section aria-label="Find creators" className="space-y-4">
         <h2 className="text-base font-medium text-white">Find creators</h2>
-        <div className="relative max-w-md">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by name, handle or bio" aria-label="Search creators" className={cn(fieldClass, "h-11 w-full pl-10")} />
+        <div className="flex flex-wrap items-center gap-2">
+          <SearchField value={q} onChange={setQ} label="Search creators" placeholder="Search by name, handle or bio" className="w-full sm:w-80" />
+          {(found.data?.niches.length ?? 0) > 0 && (
+            <FilterMenu label="Niche" allLabel="All niches" value={niche} onChange={setNiche} options={found.data!.niches.map((n) => ({ value: n, label: n }))} />
+          )}
         </div>
-        {(found.data?.niches.length ?? 0) > 0 && (
-          <Segmented label="Niche" value={niche} onChange={setNiche} options={[{ id: "", label: "All" }, ...found.data!.niches.map((n) => ({ id: n, label: n }))]} />
-        )}
         {found.status === "loading" && !found.data ? (
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             <Skeleton className="h-44" />
@@ -108,7 +110,7 @@ export function CreatorsView() {
           />
         )}
       </Modal>
-    </div>
+    </BrandPage>
   );
 }
 

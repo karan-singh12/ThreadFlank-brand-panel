@@ -9,6 +9,7 @@ import { ActionButton, Field } from "@/components/ui/Controls";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { brandApi } from "../api";
 import { useReadyPanel } from "../BrandPanelProvider";
+import { BrandPage } from "../BrandPage";
 import { useResource } from "../useResource";
 
 /**
@@ -29,19 +30,23 @@ export function LookbookView() {
   for (let i = 0; i < looks.length; i += 2) pages.push(looks.slice(i, i + 2));
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-3 print:hidden">
-        <Link href="/library" className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-white">
-          <ArrowLeft className="size-4" aria-hidden /> Content library
-        </Link>
-        <div className="flex flex-wrap items-end gap-3">
-          <Field label="Title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={60} />
-          <Field label="Season" value={season} onChange={(e) => setSeason(e.target.value)} maxLength={40} />
-          <ActionButton onClick={() => window.print()} disabled={looks.length === 0}>
-            <Printer className="size-4" aria-hidden /> Print or save as PDF
-          </ActionButton>
+    <BrandPage
+      bodyClassName="space-y-5"
+      head={
+        <div className="flex flex-wrap items-end justify-between gap-3 print:hidden">
+          <Link href="/library" className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-white">
+            <ArrowLeft className="size-4" aria-hidden /> Content library
+          </Link>
+          <div className="flex flex-wrap items-end gap-3">
+            <Field label="Title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={60} />
+            <Field label="Season" value={season} onChange={(e) => setSeason(e.target.value)} maxLength={40} />
+            <ActionButton onClick={() => window.print()} disabled={looks.length === 0}>
+              <Printer className="size-4" aria-hidden /> Print or save as PDF
+            </ActionButton>
+          </div>
         </div>
-      </div>
+      }
+    >
 
       {lib.status === "loading" ? (
         <Skeleton className="h-[600px]" />
@@ -51,7 +56,7 @@ export function LookbookView() {
         <p className="text-sm text-muted">Pick photos in the Content library first.</p>
       ) : (
         <div className="print-invoice mx-auto max-w-3xl space-y-6 print:space-y-0">
-          <section className="flex aspect-[1/1.414] flex-col justify-between rounded-2xl bg-white p-10 text-[#1b1a2e] shadow-xl print:break-after-page print:rounded-none print:shadow-none">
+          <section className="flex aspect-[1/1.414] flex-col justify-between rounded-2xl bg-snow p-10 text-[#1b1a2e] shadow-xl print:break-after-page print:rounded-none print:shadow-none">
             <div className="flex items-center gap-3">
               {brand.logo ? (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -67,7 +72,7 @@ export function LookbookView() {
             </div>
           </section>
           {pages.map((pair, n) => (
-            <section key={n} className="grid aspect-[1/1.414] grid-cols-2 gap-6 rounded-2xl bg-white p-10 text-[#1b1a2e] shadow-xl print:break-after-page print:rounded-none print:shadow-none">
+            <section key={n} className="grid aspect-[1/1.414] grid-cols-2 gap-6 rounded-2xl bg-snow p-10 text-[#1b1a2e] shadow-xl print:break-after-page print:rounded-none print:shadow-none">
               {pair.map((look, i) => (
                 <figure key={look.id} className="flex flex-col">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -82,6 +87,6 @@ export function LookbookView() {
           ))}
         </div>
       )}
-    </div>
+    </BrandPage>
   );
 }

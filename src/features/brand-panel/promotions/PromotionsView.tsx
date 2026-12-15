@@ -11,6 +11,7 @@ import { useAuth } from "@/features/auth/AuthProvider";
 import { cn, formatCompactNumber, formatDate, formatRupee } from "@/lib/utils";
 import { brandApi } from "../api";
 import { BrandPageHeader } from "../BrandPageHeader";
+import { BrandPage } from "../BrandPage";
 import { errorMessage, useResource } from "../useResource";
 import type { Offer, OfferInput, OfferKind, PromotionReport } from "../types";
 import { PinnedPicker } from "../store/PinnedPicker";
@@ -36,13 +37,14 @@ export function PromotionsView() {
   };
 
   return (
-    <div className="space-y-8 pb-16">
-      <BrandPageHeader
-        eyebrow="Promotions"
-        title="Offers and sponsored slots"
-        blurb="Discount codes and flash sales show on your store and on the pieces they cover. Shoppers copy the code and use it on your site. Sponsored runway slots are won in Bidding; they are labelled Sponsored and never change your monthly ranking."
-      />
-
+    <BrandPage bodyClassName="space-y-8"
+      head={
+        <BrandPageHeader
+          eyebrow="Promotions"
+          title="Offers and sponsored slots"
+        />
+      }
+    >
       <section aria-label="Offers" className="space-y-4">
         <div className="flex items-center justify-between gap-3">
           <h2 className="flex items-center gap-2 text-base font-medium text-white">
@@ -91,7 +93,7 @@ export function PromotionsView() {
           />
         )}
       </Modal>
-    </div>
+    </BrandPage>
   );
 }
 
@@ -201,7 +203,7 @@ function OfferForm({ offer, onDone }: { offer: Offer | null; onDone: () => void 
         ]}
       />
       <p className="text-xs text-muted">
-        {kind === "COUPON" ? "Shoppers copy the code from your store and use it at checkout on your site." : "Shows a countdown on your store and the pieces it covers. A discount is optional."}
+        {kind === "COUPON" ? "Shoppers use it at checkout on your site." : "Shows a countdown on your store. Discount optional."}
       </p>
       <Field label="Title" placeholder="Diwali sale" value={title} maxLength={80} onChange={(e) => setTitle(e.target.value)} />
       {kind === "COUPON" && <Field label="Code" placeholder="DIWALI20" value={code} maxLength={20} onChange={(e) => setCode(e.target.value.toUpperCase())} hint="It must already work at checkout on your own site." />}
@@ -309,7 +311,7 @@ function ReportView({ r }: { r: PromotionReport }) {
             ))}
           </ReportTable>
         )}
-        <p className="text-xs text-muted">Counts are your whole store for the 30 days after each auction closed, so they include visits the slot didn’t bring.</p>
+        <p className="text-xs text-muted">Whole-store counts, 30 days after each round.</p>
       </div>
 
       <div className="space-y-2">

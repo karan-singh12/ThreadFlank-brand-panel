@@ -3,7 +3,8 @@
 import { useCallback, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Check, MessageSquare, Star, Trash2, Users, X } from "lucide-react";
-import { ActionButton, Notice, Segmented } from "@/components/ui/Controls";
+import { ActionButton, Notice, Tabs } from "@/components/ui/Controls";
+import { FilterMenu } from "@/components/ui/FilterMenu";
 import { Card } from "@/components/ui/Card";
 import { Photo } from "@/components/ui/Photo";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -12,6 +13,7 @@ import { useAuth } from "@/features/auth/AuthProvider";
 import { cn, formatRelative } from "@/lib/utils";
 import { brandApi } from "../api";
 import { BrandPageHeader } from "../BrandPageHeader";
+import { BrandPage } from "../BrandPage";
 import { errorMessage, useResource } from "../useResource";
 import type { BrandUpdatePost, ShopperLook } from "../types";
 import { fieldClass } from "../catalog/styles";
@@ -31,17 +33,20 @@ export function CommunityView() {
   const asked = useSearchParams().get("tab");
   const [tab, setTab] = useState<Tab>(TABS.find((t) => t.id === asked)?.id ?? "followers");
   return (
-    <div className="space-y-6 pb-16">
-      <BrandPageHeader eyebrow="Community" title="Your shoppers" blurb="Post to followers, answer questions and reviews, and feature looks shoppers send you. You only ever see what shoppers choose to share." />
-      <div className="no-scrollbar -mx-4 overflow-x-auto px-4">
-        <Segmented label="Community section" value={tab} onChange={setTab} options={TABS} className="flex-nowrap" />
-      </div>
+    <BrandPage
+      head={
+        <>
+          <BrandPageHeader eyebrow="Community" title="Your shoppers" />
+          <Tabs label="Section" value={tab} onChange={setTab} options={TABS} />
+        </>
+      }
+    >
       {tab === "followers" && <Followers />}
       {tab === "updates" && <Updates />}
       {tab === "inbox" && <Inbox />}
       {tab === "reviews" && <Reviews />}
       {tab === "looks" && <Looks />}
-    </div>
+    </BrandPage>
   );
 }
 
@@ -72,9 +77,10 @@ function Followers() {
       </Card>
       <Card>
         <p className="text-sm font-medium text-white">New followers by week</p>
-        <div className="mt-4 flex h-32 items-end gap-1.5" role="img" aria-label="New followers per week over the last 12 weeks">
+        <div className="mt-4 flex h-32 gap-1.5" role="img" aria-label="New followers per week over the last 12 weeks">
           {f.weeks.map((w) => (
-            <div key={w.weekOf} className="flex flex-1 flex-col items-center gap-1">
+            // Full height, bottom-aligned, so each bar's percentage height has something to measure against.
+            <div key={w.weekOf} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
               <span className="text-[10px] tabular-nums text-muted">{w.gained || ""}</span>
               <div className="w-full rounded-t bg-gradient-to-t from-accent to-accent-bright" style={{ height: `${Math.max(2, (w.gained / max) * 100)}%` }} />
             </div>
@@ -206,13 +212,13 @@ function Inbox() {
   return (
     <div className="grid gap-4 lg:grid-cols-[360px_1fr]">
       <div className="space-y-3">
-        <Segmented
-          label="Conversations"
+        <FilterMenu
+          label="Show"
           value={status}
           onChange={setStatus}
           options={[
-            { id: "OPEN", label: "Open" },
-            { id: "CLOSED", label: "Closed" },
+            { value: "OPEN", label: "Open conversations" },
+            { value: "CLOSED", label: "Closed conversations" },
           ]}
         />
         {list.status === "loading" ? (
@@ -220,13 +226,13 @@ function Inbox() {
         ) : (list.data ?? []).length === 0 ? (
           <p className="text-sm text-muted">{status === "OPEN" ? "No open questions. Shoppers can ask from your store page." : "No closed conversations."}</p>
         ) : (
-          <ul className="divide-y divide-white/5 rounded-2xl border border-white/10">
+          <ul className="divide-y divide-white/5 scroll-area max-h-[min(30rem,60vh)] overflow-y-auto rounded-2xl border border-white/10 bg-well">
             {list.data!.map((t) => (
               <li key={t.id}>
                 <button type="button" onClick={() => setOpenId(t.id)} className={cn("block w-full px-4 py-3 text-left hover:bg-white/[0.03]", openId === t.id && "bg-white/[0.05]")}>
                   <span className="flex items-center justify-between gap-2">
                     <span className="truncate text-sm text-white">{t.shopper}</span>
-                    {t.unread > 0 && <span className="rounded-full bg-accent px-1.5 text-[10px] text-white">{t.unread}</span>}
+                    {t.unread > 0 && <span className="rounded-full bg-accent px-1.5 text-[10px] text-snow">{t.unread}</span>}
                   </span>
                   {t.product && <span className="block truncate text-[11px] text-accent-bright">{t.product}</span>}
                   <span className="block truncate text-xs text-muted">{t.last ? `${t.last.fromBrand ? "You: " : ""}${t.last.body}` : ""}</span>
@@ -289,9 +295,9 @@ function Thread({ id, saved, onChanged }: { id: string; saved: { id: string; tit
           {t.status === "OPEN" ? "Mark done" : "Reopen"}
         </ActionButton>
       </div>
-      <ol className="flex max-h-96 flex-col gap-2 overflow-y-auto">
+      <ol className="scroll-area flex max-h-96 flex-col gap-2 overflow-y-auto">
         {t.messages.map((m) => (
-          <li key={m.id} className={cn("max-w-[85%] rounded-2xl px-3 py-2 text-sm", m.fromBrand ? "self-end bg-accent text-white" : "self-start bg-white/[0.06] text-white")}>
+          <li key={m.id} className={cn("max-w-[85%] rounded-2xl px-3 py-2 text-sm", m.fromBrand ? "self-end bg-accent text-snow" : "self-start bg-white/[0.06] text-white")}>
             <p className="whitespace-pre-line">{m.body}</p>
             <p className="mt-0.5 text-[10px] opacity-70">{formatRelative(m.at)}</p>
           </li>
@@ -362,7 +368,7 @@ function SavedReplies({ token, list, onChange }: { token: string | null; list: {
 const Stars = ({ n }: { n: number }) => (
   <span aria-label={`${n} out of 5`} className="inline-flex">
     {[1, 2, 3, 4, 5].map((i) => (
-      <Star key={i} className={cn("size-3.5", i <= n ? "fill-[#f6c453] text-[#f6c453]" : "text-white/20")} aria-hidden />
+      <Star key={i} className={cn("size-3.5", i <= n ? "fill-gold text-gold" : "text-white/20")} aria-hidden />
     ))}
   </span>
 );
@@ -392,22 +398,22 @@ function Reviews() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-3">
-        <Segmented
-          label="Reviews or questions"
+        <FilterMenu
+          label="Type"
           value={kind}
           onChange={setKind}
           options={[
-            { id: "reviews", label: "Reviews" },
-            { id: "questions", label: "Questions" },
+            { value: "reviews", label: "Reviews" },
+            { value: "questions", label: "Questions" },
           ]}
         />
-        <Segmented
-          label="Filter"
+        <FilterMenu
+          label="Show"
           value={filter}
           onChange={setFilter}
           options={[
-            { id: "unanswered", label: "Needs a reply" },
-            { id: "all", label: "All" },
+            { value: "unanswered", label: "Needs a reply" },
+            { value: "all", label: "All" },
           ]}
         />
         {kind === "reviews" && reviews.data?.average != null && (
@@ -470,14 +476,14 @@ function Looks() {
   };
   return (
     <div className="space-y-4">
-      <Segmented
-        label="Looks"
+      <FilterMenu
+        label="Status"
         value={status}
         onChange={setStatus}
         options={[
-          { id: "PENDING", label: "Waiting" },
-          { id: "APPROVED", label: "On your store" },
-          { id: "DECLINED", label: "Declined" },
+          { value: "PENDING", label: "Waiting" },
+          { value: "APPROVED", label: "On your store" },
+          { value: "DECLINED", label: "Declined" },
         ]}
       />
       {r.status === "loading" ? (

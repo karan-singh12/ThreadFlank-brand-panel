@@ -1,4 +1,4 @@
-import { Award, BadgePercent, BarChart3, Handshake, BookmarkCheck, Layers, Megaphone, MessagesSquare, LayoutDashboard, Rocket, Store, Video, type LucideIcon } from "lucide-react";
+import { Award, BadgePercent, BarChart3, Handshake, BookmarkCheck, Layers, Megaphone, MessagesSquare, LayoutDashboard, Rocket, Store, Video, Film, type LucideIcon } from "lucide-react";
 
 export type BrandNavItem = { id: string; label: string; title: string; href: string; icon: LucideIcon };
 
@@ -23,6 +23,14 @@ export const BRAND_MENU: readonly BrandNavItem[] = [
   { id: "community", label: "Community", title: "Community", href: "/community", icon: MessagesSquare },
   { id: "insights", label: "Insights", title: "Insights", href: "/insights", icon: BarChart3 },
   { id: "library", label: "Content library", title: "Content library", href: "/library", icon: BookmarkCheck },
+  { id: "reels", label: "My reels", title: "My reels", href: "/reels", icon: Film },
 ];
 
 export const isNavActive = (pathname: string, href: string) => pathname === href || pathname.startsWith(`${href}/`);
+
+/**
+ * Workspaces rather than documents: exactly one screen tall on phones too, with their panes
+ * scrolling inside. Every other page scrolls normally on phones.
+ */
+const FILL_ROUTES = ["/ai-studio"];
+export const isFillRoute = (pathname: string) => FILL_ROUTES.some((href) => isNavActive(pathname, href));

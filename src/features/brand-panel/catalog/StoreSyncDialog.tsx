@@ -79,7 +79,7 @@ export function StoreSyncDialog({ open, onClose, categories, defaultUrl, onFinis
               ))}
             </div>
           )}
-          <p className="text-xs text-muted">Stores share whether a piece is available, not how many are left, so available pieces show as in stock. Set exact stock in the catalog if you want &quot;only a few left&quot; badges.</p>
+          <p className="text-xs text-muted">Available pieces show as in stock. Set exact counts in the catalog for low-stock badges.</p>
           <div className="flex justify-end gap-2">
             <ActionButton variant="ghost" onClick={() => setResult(null)}>
               Sync again
@@ -89,7 +89,7 @@ export function StoreSyncDialog({ open, onClose, categories, defaultUrl, onFinis
         </div>
       ) : (
         <form onSubmit={run} className="space-y-4">
-          <p className="text-sm text-subtle">Paste your store address. We read its public product list (titles, prices, photos, sizes, colours, availability) and add each piece, or update it if you synced before. Nothing is changed on your store.</p>
+          <p className="text-sm text-subtle">We copy your public product list. Your store isn&apos;t changed.</p>
           <Field label="Store address" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="yourbrand.com or yourbrand.myshopify.com" />
           <SelectField
             label="Category for pieces we can't match"
@@ -107,7 +107,7 @@ export function StoreSyncDialog({ open, onClose, categories, defaultUrl, onFinis
               <Store className="size-4" aria-hidden /> Sync products
             </ActionButton>
           </div>
-          <p className="text-xs text-muted">Works with Shopify and WooCommerce. Up to 500 products per sync, within your plan&apos;s catalog limit.</p>
+          <p className="text-xs text-muted">Shopify or WooCommerce · up to 500 products</p>
         </form>
       )}
     </Modal>

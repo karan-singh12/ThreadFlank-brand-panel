@@ -55,7 +55,8 @@ export const viewport: Viewport = { themeColor: "#010214" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-scroll-behavior="smooth" className={`${familjen.variable} h-full antialiased`}>
+    // The brand panel's theme script sets data-theme on <html> before React hydrates.
+    <html lang="en" data-scroll-behavior="smooth" className={`${familjen.variable} h-full antialiased`} suppressHydrationWarning>
       <body className="min-h-full overflow-x-clip bg-canvas text-ink">
         <JsonLd data={structuredData} />
         <BackendWarmup />

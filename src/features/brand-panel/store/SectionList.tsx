@@ -79,7 +79,7 @@ export function SectionList({ sections, onChange, choices }: { sections: StoreSe
                     {s.type !== "launches" && s.type !== "videos" && s.type !== "pinned" && (
                       <label className="inline-flex items-center gap-2 text-xs text-muted">
                         Show
-                        <select aria-label={`How many pieces in section ${i + 1}`} value={s.limit ?? 8} onChange={(e) => set(i, { limit: Number(e.target.value) })} className={cn(cellClass, "w-auto appearance-none pr-6 [&>option]:bg-[#0b0b1e]")}>
+                        <select aria-label={`How many pieces in section ${i + 1}`} value={s.limit ?? 8} onChange={(e) => set(i, { limit: Number(e.target.value) })} className={cn(cellClass, "w-auto appearance-none pr-6 [&>option]:bg-surface")}>
                           {LIMITS.map((n) => (
                             <option key={n} value={n}>
                               {n}
@@ -89,7 +89,7 @@ export function SectionList({ sections, onChange, choices }: { sections: StoreSe
                       </label>
                     )}
                   </div>
-                  {problem && <p className="text-xs text-[#f6c453]">{problem}</p>}
+                  {problem && <p className="text-xs text-gold">{problem}</p>}
                 </div>
                 <div className="flex shrink-0 flex-col gap-1 sm:flex-row">
                   <IconButton label={`Move section ${i + 1} up`} disabled={i === 0} onClick={() => onChange(moveItem(sections, i, i - 1))}>
@@ -148,7 +148,7 @@ function Select({ label, value, options, empty, onChange }: { label: string; val
   const list = value && !options.includes(value) ? [value, ...options] : options;
   if (list.length === 0) return <p className="text-xs text-muted">{empty}</p>;
   return (
-    <select aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} className={cn(cellClass, "w-auto min-w-40 appearance-none [&>option]:bg-[#0b0b1e]")}>
+    <select aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} className={cn(cellClass, "w-auto min-w-40 appearance-none [&>option]:bg-surface")}>
       {!value && <option value="">Choose…</option>}
       {list.map((o) => (
         <option key={o} value={o}>
@@ -172,7 +172,7 @@ function VideoPicker({ videos, value, onChange }: { videos: StoreVideo[]; value:
             <li key={v.id}>
               <button type="button" aria-pressed={on} onClick={() => toggle(v.id)} className={cn("relative block h-20 w-14 overflow-hidden rounded-lg ring-1", on ? "ring-2 ring-accent-bright" : "ring-white/15 opacity-70 hover:opacity-100")} title={v.title}>
                 <video src={v.url} poster={v.poster} muted playsInline preload="metadata" className="size-full object-cover" />
-                {on && <span className="absolute right-1 top-1 flex size-4 items-center justify-center rounded-full bg-accent text-[10px] text-white">{value.indexOf(v.id) + 1}</span>}
+                {on && <span className="absolute right-1 top-1 flex size-4 items-center justify-center rounded-full bg-accent text-[10px] text-snow">{value.indexOf(v.id) + 1}</span>}
               </button>
             </li>
           );

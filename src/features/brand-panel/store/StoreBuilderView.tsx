@@ -8,6 +8,7 @@ import { useAuth } from "@/features/auth/AuthProvider";
 import { cn, formatRelative } from "@/lib/utils";
 import { brandApi } from "../api";
 import { BrandPageHeader } from "../BrandPageHeader";
+import { BrandPage } from "../BrandPage";
 import { BrandSettings } from "../BrandSettings";
 import { useBrandPanel } from "../BrandPanelProvider";
 import { errorMessage, useResource } from "../useResource";
@@ -113,13 +114,12 @@ export function StoreBuilderView() {
 
   if (state.status === "error" && !state.data) {
     return (
-      <div className="space-y-6">
-        <BrandPageHeader eyebrow="Store" title="Your store page" />
+      <BrandPage head={<BrandPageHeader eyebrow="Store" title="Your store page" />}>
         <Notice tone="error">{state.error}</Notice>
         <ActionButton variant="ghost" onClick={state.reload}>
           Try again
         </ActionButton>
-      </div>
+      </BrandPage>
     );
   }
 
@@ -128,34 +128,39 @@ export function StoreBuilderView() {
   const status = !s ? "" : s.publishedAt ? (unpublished ? "Unpublished changes" : `Published ${formatRelative(s.publishedAt)}`) : "Not published yet: shoppers see the standard store page";
 
   return (
-    <div className="space-y-6 pb-24">
-      <BrandPageHeader
-        eyebrow="Store"
-        title="Your store page"
-        blurb="Arrange what shoppers see first. Changes save as a draft; shoppers see them when you publish."
-        actions={
-          <>
-            <ActionButton variant="ghost" disabled={!s?.hasUnpublishedChanges || Boolean(busy)} onClick={() => setConfirmDiscard(true)}>
-              Discard changes
-            </ActionButton>
-            <ActionButton loading={busy === "publish"} disabled={!s || saving || Boolean(busy) || (Boolean(s.publishedAt) && !unpublished)} onClick={() => void act("publish")}>
-              Publish
-            </ActionButton>
-          </>
-        }
-      />
+    <BrandPage
+      // Wide screens: the editor and the preview scroll side by side, each in its own column.
+      bodyClassName="xl:flex xl:flex-col xl:space-y-0 xl:overflow-hidden xl:pb-0"
+      head={
+        <>
+          <BrandPageHeader
+            eyebrow="Store"
+            title="Your store page"
+            actions={
+              <>
+                <ActionButton variant="ghost" disabled={!s?.hasUnpublishedChanges || Boolean(busy)} onClick={() => setConfirmDiscard(true)}>
+                  Discard changes
+                </ActionButton>
+                <ActionButton loading={busy === "publish"} disabled={!s || saving || Boolean(busy) || (Boolean(s.publishedAt) && !unpublished)} onClick={() => void act("publish")}>
+                  Publish
+                </ActionButton>
+              </>
+            }
+          />
 
-      <p className="flex items-center gap-2 text-xs text-muted" role="status">
-        {saving ? <LoaderCircle className="size-3.5 animate-spin" aria-hidden /> : unpublished ? <span className="size-2 rounded-full bg-[#f6c453]" aria-hidden /> : <Check className="size-3.5 text-green" aria-hidden />}
-        {saving ? "Saving draft…" : status}
-      </p>
-      {error && <Notice tone="error">{error}</Notice>}
-
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_440px]">
-        <div className="min-w-0 space-y-6">
+          <p className="flex items-center gap-2 text-xs text-muted" role="status">
+            {saving ? <LoaderCircle className="size-3.5 animate-spin" aria-hidden /> : unpublished ? <span className="size-2 rounded-full bg-gold" aria-hidden /> : <Check className="size-3.5 text-green" aria-hidden />}
+            {saving ? "Saving draft…" : status}
+          </p>
+          {error && <Notice tone="error">{error}</Notice>}
+        </>
+      }
+    >
+      <div className="grid gap-6 xl:min-h-0 xl:flex-1 xl:grid-cols-[minmax(0,1fr)_440px]">
+        <div data-page-scroll className="scroll-area min-w-0 space-y-6 xl:-ml-3 xl:min-h-0 xl:overflow-y-auto xl:pb-10 xl:pl-3 xl:pr-2">
           {s && <StoreUrlCard state={s} onChanged={(next) => setState(() => next)} />}
 
-          <Panel title="Look" hint="Banner, logo, colour and the announcement bar come from your store settings.">
+          <Panel title="Look" hint="From store settings">
             <div className="flex flex-wrap items-center gap-3">
               <ActionButton variant="ghost" onClick={() => setSettingsOpen(true)}>
                 <Palette className="size-4" aria-hidden /> Edit banner, colour and announcement
@@ -171,7 +176,7 @@ export function StoreBuilderView() {
 
           <Panel title="Pinned pieces" hint="Up to 8, shown first.">{layout ? <PinnedPicker value={layout.pinned} onChange={(pinned) => edit({ ...layout, pinned })} /> : <div className="shimmer h-24 rounded-xl" />}</Panel>
 
-          <Panel title="Sections" hint="Drag to reorder. Hidden sections stay in your layout but aren't shown.">
+          <Panel title="Sections" hint="Drag to reorder">
             {layout ? (
               <SectionList
                 sections={layout.sections}
@@ -189,7 +194,7 @@ export function StoreBuilderView() {
           </Panel>
         </div>
 
-        <div className="xl:sticky xl:top-[calc(var(--app-header)+1rem)] xl:self-start">
+        <div className="scroll-area xl:min-h-0 xl:overflow-y-auto xl:pb-10">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <Segmented
               label="Which version"
@@ -234,7 +239,7 @@ export function StoreBuilderView() {
         </div>
       </Modal>
       <BrandSettings open={settingsOpen} onClose={() => setSettingsOpen(false)} />
-    </div>
+    </BrandPage>
   );
 }
 
@@ -306,7 +311,7 @@ function StoreUrlCard({ state, onChanged }: { state: StoreBuilderState; onChange
       {editing ? (
         <div className="space-y-2">
           <div className="flex flex-col gap-2 sm:flex-row">
-            <label className="flex min-w-0 flex-1 items-center gap-0 overflow-hidden rounded-xl border border-white/10 bg-white/[0.04] focus-within:border-accent-bright/70">
+            <label className="flex min-w-0 flex-1 items-center gap-0 overflow-hidden rounded-xl border border-white/10 bg-control focus-within:border-accent-bright/70">
               <span className="pl-3.5 text-sm text-muted">{short.replace(new RegExp(`${state.slug}$`), "")}</span>
               <input autoFocus value={slug} maxLength={40} aria-label="Store link" onChange={(e) => setSlug(e.target.value)} className={cn(fieldClass, "border-0 bg-transparent pl-0 focus:ring-0")} />
             </label>

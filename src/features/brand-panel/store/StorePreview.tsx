@@ -15,7 +15,8 @@ export function StorePreview({ brand, data, device }: { brand: BrandProfile; dat
   const accent = brand.themeAccent || "#6645eb";
   const phone = device === "phone";
   return (
-    <div className={cn("mx-auto overflow-hidden rounded-[28px] border border-white/10 bg-[#05061a] shadow-2xl", phone ? "w-full max-w-[390px]" : "w-full")} style={{ ["--brand" as string]: accent }}>
+    // The shopper app is dark-only, so its preview stays dark in the light theme.
+    <div data-theme="dark" className={cn("mx-auto overflow-hidden rounded-[28px] border border-white/10 bg-[#05061a] shadow-2xl", phone ? "w-full max-w-[390px]" : "w-full")} style={{ ["--brand" as string]: accent }}>
       <div className={cn("overflow-y-auto", phone ? "h-[680px]" : "h-[620px]")}>
         <header className="relative">
           <div className={cn("relative w-full overflow-hidden bg-black/50", phone ? "aspect-[4/3]" : "aspect-[16/6]")}>
@@ -71,7 +72,7 @@ function PreviewSection({ section, phone }: { section: ResolvedSection; phone: b
             <EyeOff className="size-3" aria-hidden /> Hidden
           </span>
         ) : section.empty ? (
-          <span className="text-[10px] text-[#f6c453]">Nothing to show yet: shoppers won’t see this</span>
+          <span className="text-[10px] text-gold">Nothing to show yet: shoppers won’t see this</span>
         ) : null}
       </div>
       {section.products && section.products.length > 0 && (
@@ -116,7 +117,7 @@ function PieceTile({ piece }: { piece: PublicPiece }) {
     <li className="overflow-hidden rounded-xl border border-white/[0.07] bg-[#0b0d22]">
       <span className="relative block aspect-[3/4] bg-black/50">
         {piece.images[0] ? <Photo src={piece.images[0]} alt="" className="object-top" /> : <Shirt className="absolute inset-0 m-auto size-6 text-muted" aria-hidden />}
-        {(low || out) && <span className="absolute left-1.5 top-1.5 rounded-md bg-black/75 px-1.5 py-0.5 text-[9px] text-[#f6c453]">{out ? "Out of stock" : `Only ${piece.stockLeft ?? "a few"} left`}</span>}
+        {(low || out) && <span className="absolute left-1.5 top-1.5 rounded-md bg-black/75 px-1.5 py-0.5 text-[9px] text-gold">{out ? "Out of stock" : `Only ${piece.stockLeft ?? "a few"} left`}</span>}
       </span>
       <span className="block p-2">
         <span className="block truncate text-[11px] text-white">{piece.title}</span>

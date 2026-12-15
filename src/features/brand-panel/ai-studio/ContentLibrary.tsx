@@ -5,8 +5,8 @@ import { BookmarkPlus, Check, Copy, Trash2 } from "lucide-react";
 import { EmptyState, ErrorState } from "@/components/ui/EmptyState";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Notice } from "@/components/ui/Controls";
+import { FilterMenu } from "@/components/ui/FilterMenu";
 import { useAuth } from "@/features/auth/AuthProvider";
-import { cn } from "@/lib/utils";
 import { brandApi } from "../api";
 import type { ContentType, SavedContent } from "../types";
 import { errorMessage, useResource } from "../useResource";
@@ -27,13 +27,13 @@ const load = (token: string, signal: AbortSignal) => brandApi.library(token, sig
 export function ContentLibrary() {
   const { token } = useAuth();
   const items = useResource(load);
-  const [kind, setKind] = useState<ContentType | "all">("all");
+  const [kind, setKind] = useState<ContentType | "">("");
   const [copied, setCopied] = useState<string | null>(null);
   const [error, setError] = useState("");
 
   const list = useMemo(() => items.data ?? [], [items.data]);
   const kinds = useMemo(() => [...new Set(list.map((i) => i.contentType))], [list]);
-  const shown = kind === "all" ? list : list.filter((i) => i.contentType === kind);
+  const shown = !kind ? list : list.filter((i) => i.contentType === kind);
 
   const copy = async (item: SavedContent) => {
     try {
@@ -65,20 +65,13 @@ export function ContentLibrary() {
   return (
     <div className="space-y-4">
       {error && <Notice tone="error">{error}</Notice>}
-      <div role="tablist" aria-label="Saved copy" className="no-scrollbar flex gap-2 overflow-x-auto">
-        {(["all", ...kinds] as const).map((k) => (
-          <button
-            key={k}
-            type="button"
-            role="tab"
-            aria-selected={kind === k}
-            onClick={() => setKind(k)}
-            className={cn("h-9 flex-none rounded-full px-4 text-sm transition-colors", kind === k ? "chip-on" : "glass-pill text-subtle hover:text-white")}
-          >
-            {k === "all" ? `All ${list.length}` : LABEL[k]}
-          </button>
-        ))}
-      </div>
+      <FilterMenu
+        label="Type"
+        allLabel={`All copy (${list.length})`}
+        value={kind}
+        onChange={setKind}
+        options={kinds.map((k) => ({ value: k, label: LABEL[k] ?? k, count: list.filter((i) => i.contentType === k).length }))}
+      />
       <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {shown.map((item) => (
           <li key={item.id} className="card-violet flex flex-col gap-3 rounded-(--radius-panel) p-4 sm:p-5">

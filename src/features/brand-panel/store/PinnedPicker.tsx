@@ -88,7 +88,7 @@ export function PinnedPicker({ value, onChange, max = MAX_PINNED, emptyText = "N
                   {p && (
                     <span className="block text-xs text-muted">
                       {formatRupee(p.price)}
-                      {p.status !== "PUBLISHED" && <span className="text-[#f6c453]"> · Draft: hidden from shoppers</span>}
+                      {p.status !== "PUBLISHED" && <span className="text-gold"> · Draft: hidden from shoppers</span>}
                     </span>
                   )}
                 </span>
@@ -122,7 +122,7 @@ export function PinnedPicker({ value, onChange, max = MAX_PINNED, emptyText = "N
                 <button type="button" disabled={on || full} onClick={() => pick(p.id)} className="group block w-full text-left disabled:cursor-default" aria-label={on ? `${p.title} is pinned` : `Pin ${p.title}`}>
                   <span className={cn("relative block aspect-[3/4] overflow-hidden rounded-xl bg-white/[0.04] ring-1", on ? "ring-2 ring-accent-bright" : "ring-white/10 group-hover:ring-white/30")}>
                     {p.images[0] ? <Photo src={p.images[0]} alt="" className="object-top" /> : <Shirt className="absolute inset-0 m-auto size-5 text-muted" aria-hidden />}
-                    <span className={cn("absolute right-1.5 top-1.5 flex size-6 items-center justify-center rounded-full", on ? "bg-accent text-white" : "bg-canvas/80 text-white opacity-0 group-hover:opacity-100")}>
+                    <span className={cn("absolute right-1.5 top-1.5 flex size-6 items-center justify-center rounded-full", on ? "bg-accent text-snow" : "bg-canvas/80 text-white opacity-0 group-hover:opacity-100")}>
                       <Pin className="size-3.5" aria-hidden />
                     </span>
                   </span>

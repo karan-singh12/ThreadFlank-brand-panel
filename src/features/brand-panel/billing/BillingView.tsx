@@ -12,6 +12,7 @@ import { useAuth } from "@/features/auth/AuthProvider";
 import { cn } from "@/lib/utils";
 import { brandApi } from "../api";
 import { BrandPageHeader } from "../BrandPageHeader";
+import { BrandPage } from "../BrandPage";
 import { useReadyPanel } from "../BrandPanelProvider";
 import type { BillingPlan, BillingQuote, PlanLimits } from "../types";
 import { errorMessage, useResource } from "../useResource";
@@ -98,18 +99,19 @@ export function BillingView() {
   };
 
   return (
-    <div className="space-y-8">
-      <BrandPageHeader
-        eyebrow="Billing"
-        title="Credits and billing"
-        blurb="AI credits pay for the writing tools in AI Studio. Buy a pack when you need more; credits never expire."
-        actions={
-          <p className="glass-pill flex h-11 items-center gap-2 rounded-full px-5 text-sm text-white tabular-nums">
-            Balance · <span className="font-medium">{data?.credits ?? brand.aiCredits} credits</span>
-          </p>
-        }
-      />
-
+    <BrandPage bodyClassName="space-y-8"
+      head={
+        <BrandPageHeader
+          eyebrow="Billing"
+          title="Credits and billing"
+          actions={
+            <p className="glass-pill flex h-11 items-center gap-2 rounded-full px-5 text-sm text-white tabular-nums">
+              Balance · <span className="font-medium">{data?.credits ?? brand.aiCredits} credits</span>
+            </p>
+          }
+        />
+      }
+    >
       {error && <Notice tone="error">{error}</Notice>}
       {notice && <Notice tone="success">{notice}</Notice>}
 
@@ -130,7 +132,7 @@ export function BillingView() {
           {team.status === "ready" && !isOwner && <Notice tone="info">Only the brand owner can buy credits. You can see the packs and your balance.</Notice>}
 
           <section className="space-y-3">
-            <SectionHeader title="Your plan" hint="Plans are paid for 30 days at a time. When one ends, your account goes back to Free; nothing is deleted." />
+            <SectionHeader title="Your plan" hint="30 days at a time" />
             <Card className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-lg font-medium text-white">
@@ -193,7 +195,7 @@ export function BillingView() {
           </section>
 
           <section className="space-y-3">
-            <SectionHeader title="Promo code" hint="Have a code? Apply it to see the new prices on plans and credit packs." />
+            <SectionHeader title="Promo code" />
             <div className="flex max-w-md items-end gap-2">
               <div className="flex-1">
                 <Field label="Code" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="LAUNCH20" maxLength={32} />
@@ -213,7 +215,7 @@ export function BillingView() {
           </section>
 
           <div className="space-y-3">
-            <SectionHeader title="AI credit packs" hint="Need more AI credits than your plan includes? Packs never expire." />
+            <SectionHeader title="AI credit packs" hint="Never expire" />
           <section className="grid gap-4 md:grid-cols-3" aria-label="Credit packs">
             {data.packs.map((p) => (
               <Card key={p.id} strong={p.featured} className={cn("flex flex-col gap-4", p.featured && "ring-1 ring-accent-bright/50")}>
@@ -299,6 +301,6 @@ export function BillingView() {
           </section>
         </>
       )}
-    </div>
+    </BrandPage>
   );
 }

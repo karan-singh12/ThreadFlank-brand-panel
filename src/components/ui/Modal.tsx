@@ -46,7 +46,7 @@ export function Modal({
   // Portalled to <body> so a modal opened inside a blurred or transformed container still covers the screen.
   return createPortal(
     <div className="fixed inset-0 z-[60] flex items-end justify-center sm:items-center sm:p-6">
-      <button type="button" aria-label="Close" onClick={onClose} className="absolute inset-0 bg-black/60 backdrop-blur-sm" tabIndex={-1} />
+      <button type="button" aria-label="Close" onClick={onClose} className="absolute inset-0 bg-black/60 backdrop-blur-sm in-data-[theme=light]:bg-[#0f1222]/30" tabIndex={-1} />
       <div
         ref={panelRef}
         role="dialog"
@@ -54,7 +54,7 @@ export function Modal({
         aria-labelledby={titleId}
         tabIndex={-1}
         className={cn(
-          "relative max-h-[92dvh] w-full overflow-y-auto rounded-t-(--radius-frame) border border-white/10 bg-[#0b0b1e] p-6 shadow-2xl outline-none sm:max-w-[520px] sm:rounded-(--radius-frame)",
+          "relative max-h-[92dvh] w-full overflow-y-auto rounded-t-(--radius-frame) border border-white/10 bg-surface p-6 shadow-(--shadow-pop) outline-none sm:max-w-[520px] sm:rounded-(--radius-frame)",
           className
         )}
       >

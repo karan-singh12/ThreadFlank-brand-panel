@@ -169,6 +169,13 @@ export type LibraryPage = { items: LibraryItem[]; counts: Record<LibraryKind, nu
 /** A runway slot the brand won; amount in rupees. */
 export type BidWin = { id: string; rank: number; title: string; category: string; amount: number | null; period: string; endedAt: string; paid: boolean };
 
+/** This month's spotlight: each position of the last closed round, its winning brand (null if unsold) and amount. */
+export type SpotlightWinners = {
+  period: string | null;
+  closedAt: string | null;
+  slots: { rank: number; title: string; category: string; amount: number | null; brand: { name: string; slug: string; logoUrl: string | null } | null; you: boolean }[];
+};
+
 export type Invoice = {
   invoiceNo: string;
   sandbox: boolean;
@@ -322,6 +329,8 @@ export type ReelStatus = {
   minShots: number;
   maxShots: number;
   shotSeconds: number;
+  /** Lengths a brand can ask for, in seconds. Older servers leave it out. */
+  lengths?: number[];
   cost: number;
 };
 
@@ -359,7 +368,7 @@ export type BrandReel = {
 
 /** `presetId` pins the move for this one shot; left out, the reel style picks it. */
 export type ReelShotInput = { garmentId?: string; customImageUrl?: string; label?: string; caption?: string; presetId?: string };
-export type ReelInput = { title?: string; styleId: string; shots: ReelShotInput[]; prompt?: string };
+export type ReelInput = { title?: string; styleId: string; shots: ReelShotInput[]; prompt?: string; lengthSec?: number };
 
 export type BrandVideo = {
   id: string;
@@ -395,7 +404,36 @@ export type ModelPresets = {
   backdrops: BackdropPreset[];
   framings: FramingPreset[];
   cost: number;
+  /** The choices a brand builds its own model from. */
+  avatar?: AvatarOptions;
 };
+
+export type AvatarOption = { id: string; label: string };
+export type AvatarOptions = {
+  genders: AvatarOption[];
+  skinTones: (AvatarOption & { swatch: string })[];
+  ages: AvatarOption[];
+  hair: (AvatarOption & { genders: string[] })[];
+  max: number;
+};
+
+/** One of the brand's own models: a fixed look reused on every shoot. */
+export type BrandAvatar = {
+  id: string;
+  name: string;
+  gender: string;
+  bodyId: string;
+  bodyLabel: string;
+  skinTone: string;
+  ageRange: string;
+  hair: string;
+  notes: string | null;
+  /** The rendered reference portrait; null until one is rendered. */
+  portraitUrl: string | null;
+  createdAt: string;
+};
+
+export type AvatarInput = { name: string; gender: string; bodyId: string; skinTone: string; ageRange: string; hair: string; notes?: string; renderPortrait?: boolean };
 
 export type PhotoToolId = "background" | "ghost" | "ad";
 export type PhotoTools = { tools: { id: PhotoToolId; label: string; blurb: string }[]; cost: number; available: boolean };
@@ -407,7 +445,9 @@ export type ModelShootStatus = { available: boolean; cost: number };
 export type ModelShotInput = {
   garmentId?: string;
   customImageUrl?: string;
-  modelId: string;
+  /** One of the brand's own models; takes the place of modelId. */
+  avatarId?: string;
+  modelId?: string;
   poseId: string;
   backdropId: string;
   framingId?: string;
@@ -419,6 +459,8 @@ export type ModelShot = {
   id: string;
   garmentId: string | null;
   modelId: string;
+  /** Set when the shot was taken on one of the brand's own models. */
+  avatarId?: string | null;
   modelLabel: string;
   poseId: string;
   poseLabel: string;

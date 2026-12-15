@@ -11,6 +11,7 @@ import { useAuth } from "@/features/auth/AuthProvider";
 import { cn, formatCompactNumber, formatDate } from "@/lib/utils";
 import { brandApi } from "../api";
 import { BrandPageHeader } from "../BrandPageHeader";
+import { BrandPage } from "../BrandPage";
 import { errorMessage, useResource } from "../useResource";
 import type { CalendarItem, Campaign } from "../types";
 import { PinnedPicker } from "../store/PinnedPicker";
@@ -33,9 +34,11 @@ export function CampaignsView() {
   const [reporting, setReporting] = useState<Campaign | null>(null);
 
   return (
-    <div className="space-y-8 pb-16">
-      <BrandPageHeader eyebrow="Campaigns" title="Occasions and campaigns" blurb="Join ThreadFlank's festive and wedding edits with your pieces, and plan ahead with the calendar. Pieces tagged with an occasion also show in shoppers' occasion planning." />
-
+    <BrandPage bodyClassName="space-y-8"
+      head={
+        <BrandPageHeader eyebrow="Campaigns" title="Occasions and campaigns" />
+      }
+    >
       <section aria-label="Campaigns" className="space-y-4">
         {campaigns.status === "loading" ? (
           <div className="grid gap-4 md:grid-cols-2">
@@ -78,7 +81,7 @@ export function CampaignsView() {
       <Modal open={Boolean(reporting)} onClose={() => setReporting(null)} title={reporting ? `${reporting.name}: your pieces` : ""}>
         {reporting && <CampaignReportView id={reporting.id} />}
       </Modal>
-    </div>
+    </BrandPage>
   );
 }
 
@@ -86,9 +89,9 @@ function CampaignCard({ c, onEdit, onReport }: { c: Campaign; onEdit: () => void
   const st = STATUS[c.status];
   return (
     <article className="card-violet flex h-full flex-col overflow-hidden rounded-(--radius-panel)">
-      <div className="relative h-32 bg-[#0b0c22]">
+      <div className="relative h-32 bg-white/5">
         {c.bannerUrl ? <Photo src={c.bannerUrl} alt="" /> : <PartyPopper className="absolute inset-0 m-auto size-8 text-muted" aria-hidden />}
-        <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-[#0b0b1e] to-transparent" />
+        <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-surface to-transparent" />
         <span className={cn("absolute left-3 top-3 rounded-full bg-black/70 px-2.5 py-1 text-[11px] font-medium backdrop-blur-md", st.cls)}>{st.label}</span>
       </div>
       <div className="flex flex-1 flex-col gap-3 p-5">

@@ -28,7 +28,7 @@ export function PhotoCheckPanel({ productId, initial, photoChanged }: { productI
   const [note, setNote] = useState("");
 
   if (!productId) {
-    return <p className="text-xs text-muted">After you save, we check the main photo for try-on: a front view of the whole piece on a plain background works best.</p>;
+    return <p className="text-xs text-muted">Best for try-on: front view, whole piece, plain background.</p>;
   }
   if (photoChanged) {
     return <p className="text-xs text-muted">The main photo changed. It will be checked for try-on when you save.</p>;
@@ -53,11 +53,11 @@ export function PhotoCheckPanel({ productId, initial, photoChanged }: { productI
   const status = check?.status ?? "unchecked";
   const good = status === "good";
   return (
-    <div className={cn("rounded-2xl border p-4", good ? "border-green/25 bg-green/[0.05]" : status === "needs_work" ? "border-[#f6c453]/25 bg-[#f6c453]/[0.05]" : "border-white/10 bg-white/[0.02]")}>
+    <div className={cn("rounded-2xl border p-4", good ? "border-green/25 bg-green/[0.05]" : status === "needs_work" ? "border-gold/25 bg-gold/[0.05]" : "border-white/10 bg-white/[0.02]")}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
           <p className="flex items-center gap-2 text-sm font-medium text-white">
-            {good ? <CheckCircle2 className="size-4 text-green" aria-hidden /> : status === "needs_work" ? <CircleAlert className="size-4 text-[#f6c453]" aria-hidden /> : <Camera className="size-4 text-muted" aria-hidden />}
+            {good ? <CheckCircle2 className="size-4 text-green" aria-hidden /> : status === "needs_work" ? <CircleAlert className="size-4 text-gold" aria-hidden /> : <Camera className="size-4 text-muted" aria-hidden />}
             {LABEL[status]}
             {check?.checkedAt && (status === "good" || status === "needs_work") && <span className="text-xs font-normal tabular-nums text-muted">{check.score}/100</span>}
           </p>

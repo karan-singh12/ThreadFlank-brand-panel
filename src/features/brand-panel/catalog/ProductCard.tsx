@@ -40,7 +40,7 @@ export function ProductCard({ product, selected, onToggleSelect, onEdit, onDelet
 
   return (
     <article className="group flex flex-col">
-      <div className={cn("relative aspect-[3/4] overflow-hidden rounded-[18px] bg-[radial-gradient(ellipse_at_50%_30%,#1c1840_0%,#0b0c22_75%)] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08),0_20px_50px_-30px_rgba(0,0,0,0.9)] transition-[transform,box-shadow] duration-300 md:group-hover:-translate-y-1.5 md:group-hover:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.22),0_30px_60px_-24px_rgba(0,0,0,0.95)]", selected && "ring-2 ring-accent-bright")}>
+      <div className={cn("relative aspect-[3/4] overflow-hidden photo-tile rounded-[18px] transition-[transform,box-shadow] duration-300 md:group-hover:-translate-y-1.5", selected && "ring-2 ring-accent-bright")}>
         {image ? (
           <Photo src={image} alt={product.title} className="object-top transition-transform duration-500 md:group-hover:scale-[1.04]" />
         ) : (
@@ -55,7 +55,7 @@ export function ProductCard({ product, selected, onToggleSelect, onEdit, onDelet
           aria-checked={selected}
           aria-label={`Select ${product.title}`}
           onClick={onToggleSelect}
-          className={cn("absolute left-2.5 top-2.5 z-10 flex size-6 items-center justify-center rounded-md border backdrop-blur-md transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-bright", selected ? "border-transparent bg-accent text-white" : "border-white/40 bg-canvas/70 text-transparent hover:border-white")}
+          className={cn("absolute left-2.5 top-2.5 z-10 flex size-6 items-center justify-center rounded-md border backdrop-blur-md transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-bright", selected ? "border-transparent bg-accent text-snow" : "border-white/40 bg-canvas/70 text-transparent hover:border-white")}
         >
           <Check className="size-4" aria-hidden />
         </button>
@@ -69,7 +69,7 @@ export function ProductCard({ product, selected, onToggleSelect, onEdit, onDelet
             </Badge>
           )}
         </div>
-        <p className="absolute inset-x-3 bottom-2.5 flex items-center justify-between text-[11px] tabular-nums text-white">
+        <p className="absolute inset-x-3 bottom-2.5 flex items-center justify-between text-[11px] tabular-nums text-snow">
           <span>{formatCompactNumber(product.drapesCount ?? 0)} try-ons</span>
           <span>{formatCompactNumber(product.clicksCount ?? 0)} buy clicks</span>
         </p>
@@ -98,7 +98,7 @@ export function ProductCard({ product, selected, onToggleSelect, onEdit, onDelet
               <ExternalLink className="size-3.5 shrink-0 text-accent-bright" aria-hidden />
             </a>
           ) : (
-            <span className="flex h-10 flex-1 items-center rounded-full bg-[#f6c453]/10 px-4 text-xs text-[#f6c453] ring-1 ring-[#f6c453]/25">No buy link set</span>
+            <span className="flex h-10 flex-1 items-center rounded-full bg-gold/10 px-4 text-xs text-gold ring-1 ring-gold/25">No buy link set</span>
           )}
           <button
             type="button"

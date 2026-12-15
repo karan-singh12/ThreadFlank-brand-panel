@@ -13,7 +13,7 @@ import type { RankPart } from "../types";
 const PART_LABEL: Record<RankPart, string> = { drapes: "Try-ons ×4", saves: "Saves ×3", shares: "Shares ×3", clicks: "Buy clicks ×2", views: "Views ×0.1", launches: "New launches ×5" };
 const loadRanking = brandApi.ranking;
 
-const Growth = ({ v }: { v: number | null }) => (v == null ? <span className="text-muted">new</span> : <span className={v >= 0 ? "text-green" : "text-[#f6c453]"}>{v >= 0 ? `+${v}%` : `${v}%`}</span>);
+const Growth = ({ v }: { v: number | null }) => (v == null ? <span className="text-muted">new</span> : <span className={v >= 0 ? "text-green" : "text-gold"}>{v >= 0 ? `+${v}%` : `${v}%`}</span>);
 
 function Bars({ rows }: { rows: { label: string; share: number }[] }) {
   return (
@@ -66,7 +66,7 @@ export function RankingBreakdown() {
             </tr>
           </tbody>
         </table>
-        <p className="text-[11px] text-muted">A shopper&apos;s repeat actions on the same piece count once a day, and new or signed-out accounts count half, so the score can&apos;t be inflated.</p>
+        <p className="text-[11px] text-muted">Repeat actions count once a day.</p>
         {r.data.tips.length > 0 && (
           <ul className="list-disc space-y-1 pl-5 text-xs text-subtle">
             {r.data.tips.map((t) => (
@@ -90,7 +90,7 @@ export function DeepInsights({ days }: { days: number }) {
   return (
     <div className="space-y-10">
       <section aria-label="Try-on to buy click" className="space-y-4">
-        <SectionHeader title="Try-on vs buy click, by piece" hint="Lots of try-ons but few clicks usually means price, sizes or the first photo." />
+        <SectionHeader title="Try-on vs buy click, by piece" hint="Low clicks? Check price, sizes, first photo" />
         <Card className="overflow-x-auto p-0">
           {d.conversion.length === 0 ? (
             <p className="p-5 text-sm text-muted">No try-ons in this period yet.</p>
@@ -117,7 +117,7 @@ export function DeepInsights({ days }: { days: number }) {
                     <td className="px-4 py-2 text-right tabular-nums text-subtle">{formatCompactNumber(p.views)}</td>
                     <td className="px-4 py-2 text-right tabular-nums text-white">{formatCompactNumber(p.drapes)}</td>
                     <td className="px-4 py-2 text-right tabular-nums text-white">{formatCompactNumber(p.clicks)}</td>
-                    <td className={cn("px-4 py-2 text-right tabular-nums", p.clickRate != null && p.clickRate < 3 && p.drapes >= 10 ? "text-[#f6c453]" : "text-subtle")}>{p.clickRate == null ? "—" : `${p.clickRate}%`}</td>
+                    <td className={cn("px-4 py-2 text-right tabular-nums", p.clickRate != null && p.clickRate < 3 && p.drapes >= 10 ? "text-gold" : "text-subtle")}>{p.clickRate == null ? "—" : `${p.clickRate}%`}</td>
                   </tr>
                 ))}
               </tbody>
@@ -128,7 +128,7 @@ export function DeepInsights({ days }: { days: number }) {
 
       <div className="grid gap-6 lg:grid-cols-2">
         <section aria-label="Occasion demand" className="space-y-4">
-          <SectionHeader title="Occasion demand" hint="Across ThreadFlank: try-ons and saves this week against last" />
+          <SectionHeader title="Occasion demand" hint="This week vs last" />
           <Card>
             {d.occasions.length === 0 ? (
               <p className="text-sm text-muted">Not enough occasion-tagged activity yet.</p>
@@ -151,7 +151,7 @@ export function DeepInsights({ days }: { days: number }) {
         </section>
 
         <section aria-label="Wardrobe gaps" className="space-y-4">
-          <SectionHeader title="What wardrobes are missing" hint="From shoppers' occasion planning, anonymous, last 30 days" />
+          <SectionHeader title="What wardrobes are missing" hint="Last 30 days" />
           <Card>
             {d.gaps.length === 0 ? (
               <p className="text-sm text-muted">Not enough planning data yet. This fills in as shoppers plan their occasions.</p>
@@ -171,7 +171,7 @@ export function DeepInsights({ days }: { days: number }) {
         </section>
 
         <section aria-label="Trends" className="space-y-4">
-          <SectionHeader title="Trending this week" hint="Across ThreadFlank: what shoppers try on, against last week" />
+          <SectionHeader title="Trending this week" hint="This week vs last" />
           <Card className="grid gap-6 sm:grid-cols-2">
             {(["colours", "categories"] as const).map((k) => (
               <div key={k}>
@@ -196,7 +196,7 @@ export function DeepInsights({ days }: { days: number }) {
         </section>
 
         <section aria-label="Audience" className="space-y-4">
-          <SectionHeader title="Your audience" hint="Shoppers who tried on, saved, shared or followed, last 90 days. Aggregate only." />
+          <SectionHeader title="Your audience" hint="Last 90 days" />
           <Card>
             {!d.audience.enough ? (
               <p className="text-sm text-muted">
@@ -222,7 +222,7 @@ export function DeepInsights({ days }: { days: number }) {
         </section>
 
         <section aria-label="Category benchmark" className="space-y-4">
-          <SectionHeader title="Against your category" hint="Try-ons per live piece, last 30 days, versus other brands" />
+          <SectionHeader title="Against your category" hint="Try-ons per piece · 30 days" />
           <Card>
             {d.benchmark.length === 0 ? (
               <p className="text-sm text-muted">Add live pieces to compare.</p>
@@ -248,7 +248,7 @@ export function DeepInsights({ days }: { days: number }) {
         </section>
 
         <section aria-label="Search terms" className="space-y-4">
-          <SectionHeader title="Searches that led to you" hint="What shoppers typed before opening your store" />
+          <SectionHeader title="Searches that led to you" />
           <Card>
             {d.searches.length === 0 ? (
               <p className="text-sm text-muted">No repeat searches yet.</p>

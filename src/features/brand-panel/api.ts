@@ -18,6 +18,8 @@ import type {
   ModelPresets,
   ModelShootStatus,
   ModelShot,
+  BrandAvatar,
+  AvatarInput,
   ModelShotInput,
   MotionPreset,
   ProductItem,
@@ -39,6 +41,7 @@ import type {
   Invoice,
   NotifySettings,
   BidWin,
+  SpotlightWinners,
   StoreSyncResult,
   LibraryKind,
   LibraryPage,
@@ -228,6 +231,9 @@ export const brandApi = {
   async bidWins(token: string, signal?: AbortSignal) {
     return (await apiRequest<BidWin[]>(b.bidding.wins, { token, signal })).data;
   },
+  async bidWinners(token: string, signal?: AbortSignal) {
+    return (await apiRequest<SpotlightWinners>(b.bidding.winners, { token, signal })).data;
+  },
   async placeBid(token: string, rank: number, bidAmount: number) {
     const res = await apiRequest<BidSlot>(b.bidding.bid(rank), { method: "POST", token, body: { bidAmount } });
     return { slot: res.data, message: res.message };
@@ -269,6 +275,10 @@ export const brandApi = {
   async deleteReel(token: string, id: string) {
     return (await apiRequest<{ success: boolean }>(b.aiStudio.reel(id), { method: "DELETE", token })).data;
   },
+  /** Puts a finished reel on the brand's ThreadFlank story for 24 hours. */
+  async shareReelToStory(token: string, id: string) {
+    return (await apiRequest<{ storyId: string; expiresAt: string; alreadyLive: boolean }>(b.aiStudio.reelStory(id), { method: "POST", token })).data;
+  },
 
   async modelPresets(token: string, signal?: AbortSignal) {
     return (await apiRequest<ModelPresets>(b.aiStudio.modelPresets, { token, signal })).data;
@@ -291,6 +301,19 @@ export const brandApi = {
   },
   async deleteModelShot(token: string, id: string) {
     return (await apiRequest<{ success: boolean }>(b.aiStudio.modelShoot(id), { method: "DELETE", token })).data;
+  },
+  async avatars(token: string, signal?: AbortSignal) {
+    return (await apiRequest<BrandAvatar[]>(b.aiStudio.avatars, { token, signal })).data;
+  },
+  /** Saving is free; with renderPortrait it also renders the portrait (credits, refunded on failure). */
+  async createAvatar(token: string, input: AvatarInput) {
+    return (await apiRequest<{ avatar: BrandAvatar; remainingCredits: number | null; portraitError?: string }>(b.aiStudio.avatars, { method: "POST", token, body: input, timeoutMs: 180_000 })).data;
+  },
+  async renderAvatarPortrait(token: string, id: string) {
+    return (await apiRequest<{ avatar: BrandAvatar; remainingCredits: number }>(`${b.aiStudio.avatar(id)}/portrait`, { method: "POST", token, timeoutMs: 180_000 })).data;
+  },
+  async deleteAvatar(token: string, id: string) {
+    return (await apiRequest<{ success: boolean }>(b.aiStudio.avatar(id), { method: "DELETE", token })).data;
   },
 
   async generateContent(token: string, input: ContentRequest) {

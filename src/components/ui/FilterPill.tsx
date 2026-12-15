@@ -6,7 +6,7 @@ export function FilterPill({ children, className }: { children: ReactNode; class
   return (
     <span
       className={cn(
-        "flex h-7 items-center gap-1.5 rounded-full border border-[#7c5cff]/80 bg-[#6645eb]/12 px-3 text-[11.5px] text-white",
+        "flex h-7 items-center gap-1.5 rounded-full border border-lavender/80 bg-accent/12 px-3 text-[11.5px] text-white",
         className
       )}
     >

@@ -242,7 +242,7 @@ export function GarmentForm({
 
       <div className="flex flex-col gap-2">
         <Label>{`Photos (${images.length}/${MAX_IMAGES})`}</Label>
-        <p className="text-xs text-muted">The first photo is the main one and is used for try-on. Use a clear, front-facing shot of the whole piece.</p>
+        <p className="text-xs text-muted">First photo is used for try-on.</p>
         {(images.length > 0 || uploading > 0) && (
           <ul className="grid grid-cols-4 gap-2 sm:grid-cols-5">
             {images.map((src, i) => (
@@ -315,7 +315,7 @@ export function GarmentForm({
       />
 
       <Row label="Category" error={errors.category?.message}>
-        <select className={cn(input, "appearance-none [&>option]:bg-[#0b0b1e]")} {...register("category")}>
+        <select className={cn(input, "appearance-none [&>option]:bg-surface")} {...register("category")}>
           {categoryOptions.map((c) => (
             <option key={c} value={c}>
               {c}

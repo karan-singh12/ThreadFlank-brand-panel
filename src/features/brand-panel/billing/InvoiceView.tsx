@@ -8,6 +8,7 @@ import { ActionButton } from "@/components/ui/Controls";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { brandApi } from "../api";
 import type { Invoice } from "../types";
+import { BrandPage } from "../BrandPage";
 import { useResource } from "../useResource";
 
 const money = (n: number) => `₹${n.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -22,17 +23,21 @@ export function InvoiceView({ paymentId }: { paymentId: string }) {
   const invoice = useResource(load);
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
-        <Link href="/billing" className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-white">
-          <ArrowLeft className="size-4" aria-hidden /> Billing
-        </Link>
-        {invoice.status === "ready" && (
-          <ActionButton onClick={() => window.print()}>
-            <Printer className="size-4" aria-hidden /> Print or save as PDF
-          </ActionButton>
-        )}
-      </div>
+    <BrandPage
+      bodyClassName="space-y-5"
+      head={
+        <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
+          <Link href="/billing" className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-white">
+            <ArrowLeft className="size-4" aria-hidden /> Billing
+          </Link>
+          {invoice.status === "ready" && (
+            <ActionButton onClick={() => window.print()}>
+              <Printer className="size-4" aria-hidden /> Print or save as PDF
+            </ActionButton>
+          )}
+        </div>
+      }
+    >
       {invoice.status === "loading" ? (
         <Skeleton className="h-[560px]" />
       ) : invoice.status === "error" || !invoice.data ? (
@@ -40,7 +45,7 @@ export function InvoiceView({ paymentId }: { paymentId: string }) {
       ) : (
         <Paper inv={invoice.data} />
       )}
-    </div>
+    </BrandPage>
   );
 }
 
@@ -48,7 +53,7 @@ function Paper({ inv }: { inv: Invoice }) {
   const a = inv.amounts;
   const half = a.rate / 2;
   return (
-    <article className="print-invoice mx-auto max-w-3xl rounded-2xl bg-white p-6 text-[#1b1a2e] shadow-xl sm:p-10" aria-label={`Invoice ${inv.invoiceNo}`}>
+    <article className="print-invoice mx-auto max-w-3xl rounded-2xl bg-snow p-6 text-[#1b1a2e] shadow-xl sm:p-10" aria-label={`Invoice ${inv.invoiceNo}`}>
       {inv.sandbox && (
         <p className="mb-6 rounded-lg border border-amber-300 bg-amber-50 px-4 py-2.5 text-sm text-amber-900">
           Test purchase made while online payments were not connected. No money was charged, and this is not a tax invoice.

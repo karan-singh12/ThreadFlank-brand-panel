@@ -63,7 +63,8 @@ export function MotionStage({ preset, className }: { preset: MotionPreset; class
   const kind = cameraKind(`${preset.cameraMovement} ${preset.name}`);
   const theme = lightingTheme(preset.lighting);
   return (
-    <div className={cn("relative overflow-hidden", className)} style={{ background: `radial-gradient(ellipse at 50% 18%, ${theme.wash} 0%, ${theme.base} 72%)` }}>
+    // A lit set at night or by tungsten is dark in either theme, so the figure on it stays light.
+    <div data-theme="dark" className={cn("relative overflow-hidden", className)} style={{ background: `radial-gradient(ellipse at 50% 18%, ${theme.wash} 0%, ${theme.base} 72%)` }}>
       {/* The key light named in the preset. */}
       <span aria-hidden className="absolute left-1/2 top-[-18%] size-[70%] -translate-x-1/2 rounded-full blur-2xl opacity-45" style={{ background: theme.key }} />
 
@@ -123,7 +124,7 @@ export function MotionTile({ preset, selected, onSelect }: { preset: MotionPrese
       <MotionStage preset={preset} className="aspect-[4/3]" />
       <span className="absolute left-2 top-2 rounded-full bg-black/45 px-2 py-0.5 text-[9px] font-medium uppercase tracking-[0.1em] text-white/80 backdrop-blur">{preset.badge}</span>
       {selected && (
-        <span className="absolute right-2 top-2 flex size-5 items-center justify-center rounded-full bg-white text-[#0b0b1e]">
+        <span className="absolute right-2 top-2 flex size-5 items-center justify-center rounded-full bg-white text-ink-strong">
           <CheckCircle2 className="size-3.5" aria-hidden />
         </span>
       )}

@@ -2,20 +2,21 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { BookOpen, Copy, Check, Download, FolderOpen, Search, Tag, X } from "lucide-react";
+import { BookOpen, Copy, Check, Download, FolderOpen, Tag, X } from "lucide-react";
 import { EmptyState, ErrorState } from "@/components/ui/EmptyState";
-import { ActionButton, Field, Notice, Segmented } from "@/components/ui/Controls";
+import { ActionButton, Field, Notice, SearchField } from "@/components/ui/Controls";
+import { FilterMenu } from "@/components/ui/FilterMenu";
 import { Modal } from "@/components/ui/Modal";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { cn } from "@/lib/utils";
 import { brandApi } from "../api";
 import { BrandPageHeader } from "../BrandPageHeader";
+import { BrandPage } from "../BrandPage";
 import type { LibraryItem, LibraryKind } from "../types";
 import { errorMessage, useResource } from "../useResource";
 
-const KINDS: { id: "" | LibraryKind; label: string }[] = [
-  { id: "", label: "Everything" },
+const KINDS: { id: LibraryKind; label: string }[] = [
   { id: "photo", label: "Photos" },
   { id: "video", label: "Videos" },
   { id: "reel", label: "Reels" },
@@ -50,49 +51,46 @@ export function LibraryView() {
   const data = lib.data;
 
   return (
-    <div className="space-y-6 pb-16">
-      <BrandPageHeader eyebrow="AI Studio" title="Content library" blurb="Everything you made in AI Studio: model shots, videos, reels and saved copy. File things into folders and tag them so the team can find them again." />
+    <BrandPage
+      head={
+        <>
+          <BrandPageHeader eyebrow="AI Studio" title="Content library" />
 
-      <div className="flex flex-wrap items-center gap-3">
-        <Segmented label="Type" value={kind} onChange={setKind} options={KINDS.map((k) => ({ ...k, label: data && k.id ? `${k.label} ${data.counts[k.id]}` : k.label }))} />
-        <div className="relative min-w-[200px] flex-1">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden />
-          <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Search titles, prompts and tags" aria-label="Search the library" className="h-11 w-full rounded-full border border-white/10 bg-white/[0.04] pl-10 pr-4 text-sm text-white outline-none placeholder:text-muted focus:border-accent-bright/60" />
-        </div>
-        {picking ? (
-          <div className="flex items-center gap-2">
-            <ActionButton disabled={picked.length === 0} onClick={() => router.push(`/library/lookbook?ids=${picked.join(",")}`)}>
-              <BookOpen className="size-4" aria-hidden /> Make lookbook ({picked.length})
-            </ActionButton>
-            <ActionButton variant="ghost" onClick={() => (setPicking(false), setPicked([]))}>
-              Cancel
-            </ActionButton>
+          <div className="flex flex-wrap items-center gap-3">
+            <SearchField value={text} onChange={setText} label="Search the library" placeholder="Search titles, prompts and tags" className="w-full sm:w-80" />
+            <FilterMenu label="Type" allLabel="Everything" value={kind} onChange={setKind} options={KINDS.map((k) => ({ value: k.id, label: k.label, count: data?.counts[k.id] }))} />
+            {data && data.folders.length > 0 && (
+              <FilterMenu
+                label="Folder"
+                allLabel="All folders"
+                value={folder}
+                onChange={setFolder}
+                options={[...data.folders.map((f) => ({ value: f.name, label: f.name, count: f.count })), { value: "__none", label: "Not filed" }]}
+              />
+            )}
+            {data && data.tags.length > 0 && (
+              <FilterMenu label="Tag" allLabel="All tags" value={tag} onChange={setTag} options={data.tags.map((t) => ({ value: t.name, label: `#${t.name}`, count: t.count }))} />
+            )}
+            <div className="flex-1" />
+            {picking ? (
+              <div className="flex items-center gap-2">
+                <ActionButton disabled={picked.length === 0} onClick={() => router.push(`/library/lookbook?ids=${picked.join(",")}`)}>
+                  <BookOpen className="size-4" aria-hidden /> Make lookbook ({picked.length})
+                </ActionButton>
+                <ActionButton variant="ghost" onClick={() => (setPicking(false), setPicked([]))}>
+                  Cancel
+                </ActionButton>
+              </div>
+            ) : (
+              <ActionButton variant="ghost" onClick={() => (setPicking(true), setKind("photo"))}>
+                <BookOpen className="size-4" aria-hidden /> Lookbook
+              </ActionButton>
+            )}
           </div>
-        ) : (
-          <ActionButton variant="ghost" onClick={() => (setPicking(true), setKind("photo"))}>
-            <BookOpen className="size-4" aria-hidden /> Lookbook
-          </ActionButton>
-        )}
-      </div>
-      {picking && <Notice tone="info">Tap photos in the order you want them in the lookbook (up to 24).</Notice>}
-
-      {data && (data.folders.length > 0 || data.tags.length > 0) && (
-        <div className="flex flex-wrap items-center gap-2">
-          {data.folders.length > 0 && (
-            <>
-              <FilterChip on={folder === ""} onClick={() => setFolder("")} label="All folders" />
-              {data.folders.map((f) => (
-                <FilterChip key={f.name} on={folder === f.name} onClick={() => setFolder(folder === f.name ? "" : f.name)} label={`${f.name} ${f.count}`} icon={<FolderOpen className="size-3.5" aria-hidden />} />
-              ))}
-              <FilterChip on={folder === "__none"} onClick={() => setFolder(folder === "__none" ? "" : "__none")} label="Not filed" />
-            </>
-          )}
-          {data.tags.map((t) => (
-            <FilterChip key={t.name} on={tag === t.name} onClick={() => setTag(tag === t.name ? "" : t.name)} label={`#${t.name}`} />
-          ))}
-        </div>
-      )}
-
+          {picking && <Notice tone="info">Tap photos in the order you want them in the lookbook (up to 24).</Notice>}
+        </>
+      }
+    >
       {lib.status === "loading" ? (
         <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
           {Array.from({ length: 8 }, (_, i) => (
@@ -114,16 +112,7 @@ export function LibraryView() {
       )}
 
       <MetaDialog item={editing} folders={data?.folders.map((f) => f.name) ?? []} onClose={() => setEditing(null)} onSaved={lib.reload} />
-    </div>
-  );
-}
-
-function FilterChip({ on, onClick, label, icon }: { on: boolean; onClick: () => void; label: string; icon?: React.ReactNode }) {
-  return (
-    <button type="button" aria-pressed={on} onClick={onClick} className={cn("inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-xs", on ? "chip-on font-medium" : "glass-pill text-subtle hover:text-white")}>
-      {icon}
-      {label}
-    </button>
+    </BrandPage>
   );
 }
 
@@ -142,7 +131,7 @@ function LibraryCard({ item, onEdit, pickOrder, onPick }: { item: LibraryItem; o
     <article className={cn("relative flex h-full flex-col overflow-hidden rounded-2xl border bg-surface", pickOrder ? "border-accent-bright" : "border-white/[0.08]")}>
       {onPick && (
         <button type="button" onClick={onPick} aria-pressed={Boolean(pickOrder)} aria-label={pickOrder ? `Remove from lookbook (number ${pickOrder})` : "Add to lookbook"} className="absolute inset-0 z-10">
-          <span className={cn("absolute right-2 top-2 flex size-7 items-center justify-center rounded-full text-xs font-semibold", pickOrder ? "bg-accent text-white" : "border border-white/40 bg-black/50 text-transparent")}>{pickOrder || ""}</span>
+          <span className={cn("absolute right-2 top-2 flex size-7 items-center justify-center rounded-full text-xs font-semibold", pickOrder ? "bg-accent text-snow" : "border border-white/40 bg-black/50 text-transparent")}>{pickOrder || ""}</span>
         </button>
       )}
       {item.kind === "copy" ? (
@@ -181,7 +170,7 @@ function LibraryCard({ item, onEdit, pickOrder, onPick }: { item: LibraryItem; o
             </span>
           )}
           {item.tags.map((t) => (
-            <span key={t} className="rounded-full bg-accent/15 px-2 py-0.5 text-[11px] text-[#c9bcff]">
+            <span key={t} className="rounded-full bg-accent/15 px-2 py-0.5 text-[11px] text-lavender-soft">
               #{t}
             </span>
           ))}
@@ -266,7 +255,7 @@ function MetaDialog({ item, folders, onClose, onSaved }: { item: LibraryItem | n
           {tags.length > 0 && (
             <div className="flex flex-wrap gap-1.5">
               {tags.map((t) => (
-                <span key={t} className="inline-flex items-center gap-1 rounded-full bg-accent/15 px-2.5 py-1 text-xs text-[#c9bcff]">
+                <span key={t} className="inline-flex items-center gap-1 rounded-full bg-accent/15 px-2.5 py-1 text-xs text-lavender-soft">
                   #{t}
                   <button type="button" onClick={() => setTags(tags.filter((x) => x !== t))} aria-label={`Remove ${t}`} className="hover:text-white">
                     <X className="size-3" />

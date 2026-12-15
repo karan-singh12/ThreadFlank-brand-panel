@@ -1,9 +1,8 @@
 @import "tailwindcss";
 
-/* Design tokens measured from the reference at 1440px. */
-@theme inline {
-  --font-sans: var(--font-familjen), ui-sans-serif, system-ui, sans-serif;
-
+/* Colours are emitted as variables (not inlined) so the light theme below can swap them.
+   These are the dark values; html[data-theme="light"] replaces them. */
+@theme {
   --color-canvas: #010214;
   --color-ink: #ffffff;
   --color-ink-soft: #f2f3f4;
@@ -18,9 +17,41 @@
   --color-lavender-soft: #ded6ff;
   --color-cyan: #1fc5db;
   --color-green: #28e69d;
+  /* Ratings, warnings, the winner's medal. */
+  --color-gold: #f6c453;
   --color-line: rgba(255, 255, 255, 0.1);
   --color-line-strong: rgba(255, 255, 255, 0.16);
   --color-glass: rgba(255, 255, 255, 0.06);
+  /* Solid panel behind menus and popovers (same as the shopper app). */
+  --color-surface: #0b0b1e;
+  /* AI Studio workspace: one navy panel on the page, recessed fields, hairline edges, white for "selected". */
+  --color-panel: #0a1024;
+  --color-field: #111936;
+  --color-field-hi: #18213f;
+  --color-edge: #1e2747;
+  --color-fg: #ffffff;
+  --color-fg-2: #a6aec4;
+  --color-fg-3: #6f7896;
+  --color-ink-strong: #0b1024;
+  /* "Picked": the ring on a chosen tile and its badge. White here, the main button's indigo in light. */
+  --color-pick: #ffffff;
+  /* Form controls (fields, search, filter menus, ghost buttons): a glass tint here, white in light. */
+  --color-control: rgba(255, 255, 255, 0.04);
+  --color-control-hi: rgba(255, 255, 255, 0.08);
+  --color-ghost: transparent;
+  --color-well: rgba(255, 255, 255, 0.02);
+  /* Never change with the theme: white type on photos and on the accent, and paper (invoice, lookbook). */
+  --color-snow: #ffffff;
+  --color-onyx: #0b0b1e;
+  /* Top three on the runway and the dashboard: gold, silver, bronze. */
+  --color-medal-1: #f6d77a;
+  --color-medal-2: #dfe2ee;
+  --color-medal-3: #e2a273;
+}
+
+/* Design tokens measured from the reference at 1440px. */
+@theme inline {
+  --font-sans: var(--font-familjen), ui-sans-serif, system-ui, sans-serif;
 
   /* 139px @1440 → 64px @390 */
   --text-display: clamp(3.5rem, 2.26rem + 7.14vw, 8.6875rem);
@@ -76,6 +107,213 @@
   --app-tabbar: calc(4rem + env(safe-area-inset-bottom));
 }
 
+/* ── Themes ─────────────────────────────────────────────────────────────────
+   The brand panel switches between these with html[data-theme] (see features/theme). The rest of
+   the site stays dark. Inside a light page, data-theme="dark" on an element makes a dark island
+   (phone previews, the shopper store preview) that keeps the original look.
+
+   In this UI "white" means "foreground": text-white, bg-white/6, border-white/10 are all ink at some
+   strength. So the light theme turns --color-white into ink and the whole panel follows. Anything
+   that must stay white whatever the theme uses snow / onyx instead. */
+:root,
+[data-theme="dark"],
+html[data-theme="light"] :is([class*="bg-black/"], [class*="from-black/"]) {
+  color-scheme: dark;
+  --shadow-pop: 0 24px 60px -12px rgba(0, 0, 0, 0.8);
+  --shadow-float: 0 8px 32px rgba(0, 0, 0, 0.5);
+  --shadow-soft: 0 4px 20px rgba(0, 0, 0, 0.3);
+  --shadow-control: 0 0 #0000;
+
+  --chrome-fill: linear-gradient(180deg, #ffffff 25%, #85849a 100%);
+  --chrome-soft-fill: linear-gradient(180deg, #ffffff 0%, #b9b8c9 100%);
+  --chrome-dim-fill: linear-gradient(180deg, #c3c2d2 0%, #6c6a80 100%);
+  --btn-primary-bg: linear-gradient(180deg, #3f20be 0%, #190c4d 100%);
+  --btn-primary-ring: var(--shadow-btn-primary), inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 0 0 1px rgba(127, 98, 246, 0.45);
+  --btn-primary-fg: #ded6ff;
+  --btn-light-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.8) 0%, rgba(255, 255, 255, 0.7) 100%);
+  --btn-light-ring: var(--shadow-btn-light), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  --btn-light-fg: rgba(1, 2, 20, 0.72);
+  --glass-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.15) 0%, rgba(171, 171, 171, 0.05) 100%);
+  --glass-ring: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  --card-bg:
+    linear-gradient(90deg, transparent 10%, rgba(255, 255, 255, 0.26) 50%, transparent 90%),
+    linear-gradient(180deg, rgba(124, 92, 255, 0.045) 0%, rgba(14, 15, 27, 0.6) 100%);
+  --card-ring: inset 0 0 0 1px rgba(255, 255, 255, 0.09), 0 24px 60px -36px rgba(0, 0, 0, 0.9);
+  --card-strong-bg:
+    linear-gradient(90deg, transparent 10%, rgba(222, 214, 255, 0.4) 50%, transparent 90%),
+    linear-gradient(180deg, rgba(124, 92, 255, 0.07) 0%, rgba(18, 19, 32, 0.62) 100%);
+  --card-strong-ring: inset 0 0 0 1px rgba(255, 255, 255, 0.12), 0 24px 60px -36px rgba(0, 0, 0, 0.9);
+  --chip-gloss-bg: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.1) 70%);
+  --chip-gloss-ring: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 10px 30px -10px rgba(0, 0, 0, 0.6);
+  --keycap-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.03) 100%);
+  --keycap-ring: inset 0 0 0 1px rgba(222, 214, 255, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 12px 30px -12px rgba(0, 0, 0, 0.8);
+  --chip-on-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(228, 227, 240, 0.9) 100%);
+  --chip-on-ring: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --chip-on-fg: #0b0b1e;
+  /* Dark: the selected option in a segmented track looks exactly like chip-on. */
+  --seg-on-bg: var(--chip-on-bg);
+  --seg-on-ring: var(--chip-on-ring);
+  --seg-on-fg: var(--chip-on-fg);
+  --shimmer-bg: rgba(255, 255, 255, 0.05);
+  --shimmer-ring: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  --shimmer-sweep: rgba(171, 154, 255, 0.14);
+  --icon-silver: #e9e9f2;
+}
+
+/* A dark island inside a light page puts every swapped colour back. A translucent black scrim
+   (bg-black/60, from-black/80…) only ever sits on a photo or video, so it is one too: badges, captions
+   and buttons on media keep their light-on-dark colours. */
+[data-theme="dark"],
+html[data-theme="light"] :is([class*="bg-black/"], [class*="from-black/"]) {
+  --color-white: #ffffff;
+  --color-canvas: #010214;
+  --color-ink: #ffffff;
+  --color-ink-soft: #f2f3f4;
+  --color-subtle: #babbc4;
+  --color-muted: #8d90a5;
+  --color-dim: #585463;
+  --color-accent-bright: #7f62f6;
+  --color-lavender: #7c5cff;
+  --color-lavender-soft: #ded6ff;
+  --color-cyan: #1fc5db;
+  --color-green: #28e69d;
+  --color-gold: #f6c453;
+  --color-line: rgba(255, 255, 255, 0.1);
+  --color-line-strong: rgba(255, 255, 255, 0.16);
+  --color-glass: rgba(255, 255, 255, 0.06);
+  --color-surface: #0b0b1e;
+  --color-panel: #0a1024;
+  --color-field: #111936;
+  --color-field-hi: #18213f;
+  --color-edge: #1e2747;
+  --color-fg: #ffffff;
+  --color-fg-2: #a6aec4;
+  --color-fg-3: #6f7896;
+  --color-ink-strong: #0b1024;
+  --color-pick: #ffffff;
+  --color-control: rgba(255, 255, 255, 0.04);
+  --color-control-hi: rgba(255, 255, 255, 0.08);
+  --color-ghost: transparent;
+  --color-well: rgba(255, 255, 255, 0.02);
+  --color-red-200: oklch(88.5% 0.062 18.334);
+  --color-red-300: oklch(80.8% 0.114 19.571);
+  --color-red-400: oklch(70.4% 0.191 22.216);
+  --color-emerald-300: oklch(84.5% 0.143 164.978);
+  --color-amber-300: oklch(87.9% 0.169 91.605);
+  --color-medal-1: #f6d77a;
+  --color-medal-2: #dfe2ee;
+  --color-medal-3: #e2a273;
+  --tile-hi: #1c1840;
+  --tile-lo: #0b0c22;
+  --tile-ring: inset 0 0 0 1px rgba(255, 255, 255, 0.08), 0 20px 50px -30px rgba(0, 0, 0, 0.9);
+  --tile-ring-hover: inset 0 0 0 1px rgba(255, 255, 255, 0.22), 0 30px 60px -24px rgba(0, 0, 0, 0.95);
+}
+@layer base {
+  html[data-theme] [data-theme="dark"],
+  html[data-theme="light"] :is([class*="bg-black/"], [class*="from-black/"]) {
+    color: var(--color-ink);
+  }
+}
+
+/* Light: a barely-grey page with white cards raised on it, ink type, hairline edges, ink for
+   "selected", and the same deep-indigo main button as the dark theme. */
+html[data-theme="light"] {
+  color-scheme: light;
+  --color-white: #1c1c1e;
+  --color-canvas: #f4f4f2;
+  --color-ink: #1c1c1e;
+  --color-ink-soft: #2c2c2e;
+  --color-subtle: #4a4a4e;
+  --color-muted: #6e6e73;
+  --color-dim: #a1a1a5;
+  --color-accent-bright: #5b3de0;
+  --color-lavender: #6a4cf0;
+  --color-lavender-soft: #4f35c9;
+  --color-cyan: #0a8597;
+  --color-green: #0d8a5f;
+  --color-gold: #a86500;
+  --color-line: rgba(28, 28, 30, 0.08);
+  --color-line-strong: rgba(28, 28, 30, 0.14);
+  --color-glass: rgba(28, 28, 30, 0.04);
+  --color-surface: #ffffff;
+  --color-panel: #ffffff;
+  --color-field: #f4f4f2;
+  --color-field-hi: #ebebe8;
+  --color-edge: #e5e5e1;
+  --color-fg: #1c1c1e;
+  --color-fg-2: #5c5c60;
+  --color-fg-3: #8e8e92;
+  --color-ink-strong: #ffffff;
+  --color-pick: #3f20be;
+  --color-control: #ffffff;
+  --color-control-hi: #fafaf9;
+  --color-ghost: #ffffff;
+  --color-well: #ffffff;
+  /* The pale reds, greens and ambers written for a dark page, darkened so they read on white. */
+  --color-red-200: #b91c1c;
+  --color-red-300: #d42323;
+  --color-red-400: #dc2626;
+  --color-emerald-300: #047857;
+  --color-amber-300: #b45309;
+  --color-medal-1: #a87908;
+  --color-medal-2: #707074;
+  --color-medal-3: #a35a26;
+  --tile-hi: #f3f3f1;
+  --tile-lo: #e8e8e5;
+  --tile-ring: inset 0 0 0 1px rgba(28, 28, 30, 0.06);
+  --tile-ring-hover: inset 0 0 0 1px rgba(28, 28, 30, 0.1), 0 18px 36px -22px rgba(0, 0, 0, 0.35);
+
+  --shadow-pop: 0 20px 48px -16px rgba(0, 0, 0, 0.22), 0 0 0 1px rgba(28, 28, 30, 0.04), 0 2px 6px rgba(0, 0, 0, 0.05);
+  --shadow-float: 0 1px 2px rgba(0, 0, 0, 0.05), 0 8px 24px -10px rgba(0, 0, 0, 0.14);
+  --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.06), 0 2px 8px -2px rgba(0, 0, 0, 0.08);
+  --shadow-control: 0 1px 2px rgba(0, 0, 0, 0.05);
+
+  --chrome-fill: linear-gradient(180deg, #1c1c1e 30%, #48484c 100%);
+  --chrome-soft-fill: linear-gradient(180deg, #1c1c1e 0%, #3a3a3d 100%);
+  --chrome-dim-fill: linear-gradient(180deg, #5c5c60 0%, #8e8e92 100%);
+  /* The main button is the dark theme's deep indigo in both themes (not a brighter violet). */
+  --btn-primary-bg: linear-gradient(180deg, #3f20be 0%, #190c4d 100%);
+  --btn-primary-ring: 0 1px 2px rgba(25, 12, 77, 0.2), 0 6px 16px -6px rgba(25, 12, 77, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 0 0 1px rgba(127, 98, 246, 0.45);
+  --btn-primary-fg: #ded6ff;
+  --btn-light-bg: linear-gradient(#ffffff, #ffffff);
+  --btn-light-ring: 0 1px 2px rgba(0, 0, 0, 0.06), inset 0 0 0 1px rgba(28, 28, 30, 0.12);
+  --btn-light-fg: #1c1c1e;
+  --glass-bg: linear-gradient(#ffffff, #ffffff);
+  --glass-ring: inset 0 0 0 1px rgba(28, 28, 30, 0.09), 0 1px 2px rgba(0, 0, 0, 0.04);
+  /* White cards raised on the grey page: a hairline edge and a soft drop, like the dark cards' rim and depth. */
+  --card-bg: linear-gradient(transparent, transparent), linear-gradient(#ffffff, #ffffff);
+  --card-ring: inset 0 0 0 1px #e6e6e2, 0 1px 2px rgba(0, 0, 0, 0.04), 0 12px 32px -20px rgba(0, 0, 0, 0.14);
+  --card-strong-bg:
+    linear-gradient(90deg, transparent 10%, rgba(102, 69, 235, 0.45) 50%, transparent 90%),
+    linear-gradient(180deg, #fcfbfe 0%, #ffffff 120px);
+  --card-strong-ring: inset 0 0 0 1px #e2e0ef, 0 1px 2px rgba(0, 0, 0, 0.05), 0 16px 40px -22px rgba(40, 24, 120, 0.2);
+  --chip-gloss-bg: linear-gradient(#ffffff, #ffffff);
+  --chip-gloss-ring: inset 0 0 0 1px rgba(28, 28, 30, 0.08), 0 6px 16px -8px rgba(0, 0, 0, 0.2);
+  --keycap-bg: linear-gradient(180deg, #f7f5ff 0%, #efebfe 100%);
+  --keycap-ring: inset 0 0 0 1px rgba(102, 69, 235, 0.16), 0 1px 2px rgba(0, 0, 0, 0.05);
+  /* Selected, light: a chip on its own gets a soft tint of the indigo button; an option inside a
+     segmented track (.seg-track) is a raised white pill. Never a black fill. */
+  --chip-on-bg: linear-gradient(#efebfe, #efebfe);
+  --chip-on-ring: inset 0 0 0 1px rgba(63, 32, 190, 0.22);
+  --chip-on-fg: #3a1fb0;
+  --seg-on-bg: linear-gradient(#ffffff, #ffffff);
+  --seg-on-ring: 0 1px 2px rgba(0, 0, 0, 0.1), 0 0 0 1px rgba(0, 0, 0, 0.04);
+  --seg-on-fg: #1c1c1e;
+  --color-track: #e8e8e5;
+  --shimmer-bg: rgba(28, 28, 30, 0.05);
+  --shimmer-ring: inset 0 0 0 1px rgba(28, 28, 30, 0.04);
+  --shimmer-sweep: rgba(255, 255, 255, 0.7);
+  --icon-silver: #48484c;
+}
+
+/* Decoration that only makes sense on a dark page (glows, starfield haze). */
+html[data-theme="light"] .dark-only {
+  display: none;
+}
+html:not([data-theme="light"]) .light-only {
+  display: none;
+}
+
 html {
   background: var(--color-canvas);
   scroll-behavior: smooth;
@@ -99,42 +337,41 @@ body {
 
 /* Chrome heading fill: white at the cap line fading to grey at the baseline. */
 .chrome {
-  background-image: linear-gradient(180deg, #ffffff 25%, #85849a 100%);
+  background-image: var(--chrome-fill);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
 .chrome-soft {
-  background-image: linear-gradient(180deg, #ffffff 0%, #b9b8c9 100%);
+  background-image: var(--chrome-soft-fill);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
 .chrome-dim {
-  background-image: linear-gradient(180deg, #c3c2d2 0%, #6c6a80 100%);
+  background-image: var(--chrome-dim-fill);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
 .btn-primary {
-  background-image: linear-gradient(180deg, #3f20be 0%, #190c4d 100%);
-  box-shadow: var(--shadow-btn-primary), inset 0 1px 0 rgba(255, 255, 255, 0.22),
-    inset 0 0 0 1px rgba(127, 98, 246, 0.45);
-  color: #ded6ff;
+  background-image: var(--btn-primary-bg);
+  box-shadow: var(--btn-primary-ring);
+  color: var(--btn-primary-fg);
 }
 
 .btn-light {
-  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.8) 0%, rgba(255, 255, 255, 0.7) 100%);
-  box-shadow: var(--shadow-btn-light), inset 0 1px 0 rgba(255, 255, 255, 0.6);
-  color: rgba(1, 2, 20, 0.72);
+  background-image: var(--btn-light-bg);
+  box-shadow: var(--btn-light-ring);
+  color: var(--btn-light-fg);
 }
 
 .glass-pill {
-  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.15) 0%, rgba(171, 171, 171, 0.05) 100%);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  background-image: var(--glass-bg);
+  box-shadow: var(--glass-ring);
   backdrop-filter: blur(10px);
 }
 
@@ -142,35 +379,97 @@ body {
    and a neutral dark fill. Only a whisper of the wordmark's lavender is left, so the rim reads as
    white at a glance instead of tinting every panel purple. */
 .card-violet {
-  background-image:
-    linear-gradient(90deg, transparent 10%, rgba(255, 255, 255, 0.26) 50%, transparent 90%),
-    linear-gradient(180deg, rgba(124, 92, 255, 0.045) 0%, rgba(14, 15, 27, 0.6) 100%);
+  background-image: var(--card-bg);
   background-size: 100% 1px, 100% 100%;
   background-repeat: no-repeat;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.09), 0 24px 60px -36px rgba(0, 0, 0, 0.9);
+  box-shadow: var(--card-ring);
 }
 
 .card-violet-strong {
-  background-image:
-    linear-gradient(90deg, transparent 10%, rgba(222, 214, 255, 0.4) 50%, transparent 90%),
-    linear-gradient(180deg, rgba(124, 92, 255, 0.07) 0%, rgba(18, 19, 32, 0.62) 100%);
+  background-image: var(--card-strong-bg);
   background-size: 100% 1px, 100% 100%;
   background-repeat: no-repeat;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), 0 24px 60px -36px rgba(0, 0, 0, 0.9);
+  box-shadow: var(--card-strong-ring);
+}
+
+/* Product photo frame: a soft spotlight behind the garment while the photo loads or when there is none. */
+.photo-tile {
+  background-image: radial-gradient(ellipse at 50% 30%, var(--tile-hi) 0%, var(--tile-lo) 75%);
+  box-shadow: var(--tile-ring);
+}
+@media (hover: hover) and (min-width: 48rem) {
+  .group:hover .photo-tile {
+    box-shadow: var(--tile-ring-hover);
+  }
 }
 
 /* Glossy grey chip used for app icons orbiting in integration visuals. */
 .chip-gloss {
-  background-image: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.1) 70%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 10px 30px -10px rgba(0, 0, 0, 0.6);
+  background-image: var(--chip-gloss-bg);
+  box-shadow: var(--chip-gloss-ring);
   backdrop-filter: blur(8px);
 }
 
-/* Dark keycap with a pale rim, used for shortcut / tool icons. */
+/* Dark keycap with a pale rim (a pale violet tile in light), used for shortcut / tool icons. */
 .keycap {
-  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.03) 100%);
-  box-shadow: inset 0 0 0 1px rgba(222, 214, 255, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.14),
-    0 12px 30px -12px rgba(0, 0, 0, 0.8);
+  background-image: var(--keycap-bg);
+  box-shadow: var(--keycap-ring);
+}
+
+/* ── Reel preview: each outfit drifts in like a real clip, cards fade in ── */
+@keyframes reel-drift {
+  from { transform: scale(1.02) translateY(0); }
+  to { transform: scale(1.14) translateY(-2.5%); }
+}
+@keyframes reel-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes reel-rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.reel-drift { animation: reel-drift var(--reel-sec, 6s) ease-out forwards; }
+.reel-fade { animation: reel-fade 0.45s ease-out both; }
+.reel-rise { animation: reel-rise 0.6s 0.25s ease-out both; }
+.reel-paused .reel-drift,
+.reel-paused .reel-fade,
+.reel-paused .reel-rise { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .reel-drift, .reel-fade, .reel-rise { animation: none; }
+}
+
+/* Each outfit's camera move, played on its photo: in the reel preview (once, over the clip) and on
+   the move tiles (back and forth while hovered or chosen). */
+@keyframes move-push {
+  from { transform: scale(1.02); }
+  to { transform: scale(1.2); }
+}
+@keyframes move-pull {
+  from { transform: scale(1.2); }
+  to { transform: scale(1.03); }
+}
+@keyframes move-rise {
+  from { transform: scale(1.1) translateY(3%); }
+  to { transform: scale(1.17) translateY(-3%); }
+}
+@keyframes move-orbit {
+  from { transform: scale(1.15) translateX(-4.5%); }
+  to { transform: scale(1.15) translateX(4.5%); }
+}
+.reel-drift[data-move="push"] { animation-name: move-push; }
+.reel-drift[data-move="pull"] { animation-name: move-pull; }
+.reel-drift[data-move="rise"] { animation-name: move-rise; }
+.reel-drift[data-move="orbit"] { animation-name: move-orbit; }
+.move-demo {
+  animation: var(--move, reel-drift) 2.6s ease-in-out infinite alternate;
+  animation-play-state: paused;
+}
+.group:hover .move-demo,
+.group:focus-visible .move-demo,
+.move-on .move-demo { animation-play-state: running; }
+@media (prefers-reduced-motion: reduce) {
+  .move-demo { animation: none; }
 }
 
 /* ── Motion-look tiles: the camera move each preset describes, shown instead of written out ──
@@ -234,8 +533,42 @@ body {
   mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent);
 }
 
+/* A region that scrolls on its own inside a fixed page (the brand panel never scrolls the window on
+   desktop): a slim, quiet bar. */
+.scroll-area {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line) transparent;
+  overscroll-behavior: contain;
+}
+.scroll-area:hover,
+.scroll-area:focus-within {
+  scrollbar-color: var(--color-line-strong) transparent;
+}
+/* A page body that has scrolled shows a hairline under the page's header and lets content fade
+   into it (BrandPage sets data-scrolled). A sticky first box, so nothing moves and modals inside
+   the page are untouched (a mask would fade them too). --fade-from is the colour behind it. */
+@media (width >= 48rem) {
+  .scroll-fade::before {
+    content: "";
+    position: sticky;
+    top: 0;
+    z-index: 15;
+    display: block;
+    height: 18px;
+    margin-bottom: -18px;
+    border-top: 1px solid var(--color-line);
+    background: linear-gradient(180deg, var(--fade-from, var(--color-canvas)), transparent);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .scroll-fade[data-scrolled]::before {
+    opacity: 1;
+  }
+}
+
 .icon-silver {
-  color: #e9e9f2;
+  color: var(--icon-silver);
   filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.25));
 }
 
@@ -345,98 +678,133 @@ body {
 
 /* ── App surfaces: the landing page's glass, reused inside the app ───────── */
 
-/* Selected chip, tab or segment: off-white like the light button, with dark text. */
+/* Selected chip or option on its own: off-white with dark text (a soft indigo tint in light). */
 .chip-on {
-  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(228, 227, 240, 0.9) 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
-  color: #0b0b1e;
+  background-image: var(--chip-on-bg);
+  box-shadow: var(--chip-on-ring);
+  color: var(--chip-on-fg);
+}
+/* The selected option inside a segmented track (nav, tabs, switchers): off-white in dark, a raised
+   white pill on the grey .seg-track in light. */
+.seg-on {
+  background-image: var(--seg-on-bg);
+  box-shadow: var(--seg-on-ring);
+  color: var(--seg-on-fg);
+}
+/* Light only: the segmented track itself is a recessed grey groove (it keeps its own look in dark). */
+html[data-theme="light"] .seg-track {
+  background: var(--color-track);
+  border-color: transparent;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05);
+  backdrop-filter: none;
 }
 
-/* ── Paper form: a light set-up column inside a dark panel ────────────────
-   The AI Studio's preview stays dark because it is a video; the form beside it is printed on
-   paper. The ink tokens are re-coloured here rather than at every call site, since the controls
-   inside are shared with dark screens. Picture tiles keep a dark stage (photos and model figures
-   need it) with a light rim and a light label strip: `.tile-frame`, `.tile-stage`, `.tile-label`
-   are the hooks for that, and they do nothing outside this card. */
-.form-light {
-  background-image: linear-gradient(180deg, #ffffff 0%, #edecf7 100%);
-  box-shadow:
-    inset 0 0 0 1px rgba(11, 11, 30, 0.08),
-    0 24px 60px -40px rgba(0, 0, 0, 0.9);
-  color: #0b0b1e;
+/* AI Studio main button: white in dark (above), the indigo .btn-primary in light. */
+@layer components {
+  .studio-primary {
+    background-image: var(--btn-primary-bg);
+    box-shadow: var(--btn-primary-ring);
+    color: var(--btn-primary-fg);
+  }
+  .studio-primary:hover:not(:disabled) {
+    filter: brightness(1.12);
+  }
+  .studio-primary:disabled {
+    background-image: none;
+    box-shadow: none;
+  }
+}
+:is(html:not([data-theme="light"]), [data-theme="dark"]) .studio-primary:not(:disabled) {
+  background: var(--color-fg);
+  box-shadow: none;
+  color: var(--color-ink-strong);
+}
+:is(html:not([data-theme="light"]), [data-theme="dark"]) .studio-primary:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--color-fg) 85%, transparent);
+  filter: none;
 }
 
-/* Ink. `text-white` is the strongest text on dark, so here it is the darkest. */
-.form-light .text-white,
-.form-light .hover\:text-white:hover,
-.form-light .group:hover .group-hover\:text-white {
-  color: #0b0b1e;
+/* ── Desk: the AI Studio workspace ──────────────────────────────────────
+   One navy panel. Inside it, the panel's shared (purple-first) controls are re-inked to the
+   workspace's colours instead of being forked: fields for cards and pills, white for "on". */
+.desk {
+  background-color: var(--color-panel);
+  color: var(--color-fg);
 }
-.form-light .text-subtle {
-  color: #44425c;
+.desk :is(.card-violet, .card-violet-strong, .glass-pill) {
+  background: var(--color-field);
+  box-shadow: inset 0 0 0 1px var(--color-edge);
+  backdrop-filter: none;
 }
-.form-light .text-muted,
-.form-light label {
-  color: #5f5d78;
+/* Dark only: "selected" and the main button are plain white in the studio. Light keeps the site-wide
+   indigo tint, white segment and indigo button, so the studio matches every other page. */
+:is(html:not([data-theme="light"]), [data-theme="dark"]) .desk :is(.chip-on, .seg-on, .btn-primary) {
+  background: var(--color-fg);
+  box-shadow: none;
+  color: var(--color-ink-strong);
 }
-.form-light .text-dim {
-  color: #8b89a0;
-}
-.form-light .text-accent-bright {
-  color: #5433cf;
-}
-
-/* Text fields, the catalog search among them (a glass pill on dark). White on near-white paper
-   reads as nothing, so a field is a recessed grey well instead, and comes up to white when it
-   has focus — the page's own way of saying "this one is yours to type in". */
-.form-light :is(input, textarea) {
-  background-color: #e6e5f0;
+.desk :is(.text-accent, .text-accent-bright) { color: var(--color-fg); }
+.desk .text-muted { color: var(--color-fg-2); }
+.desk .text-dim { color: var(--color-fg-3); }
+.desk :is(input, textarea, select):not([type="checkbox"], [type="radio"]) {
+  background-color: var(--color-field);
   background-image: none;
-  border-color: transparent;
-  box-shadow:
-    inset 0 1px 2px rgba(11, 11, 30, 0.07),
-    inset 0 0 0 1px rgba(11, 11, 30, 0.06);
-  color: #0b0b1e;
+  border-color: var(--color-edge);
+  color: var(--color-fg);
 }
-.form-light :is(input, textarea):hover {
-  background-color: #e0dfec;
-  border-color: transparent;
+.desk :is(input, textarea)::placeholder { color: var(--color-fg-3); }
+.desk :is(input, textarea, select):focus {
+  border-color: color-mix(in oklab, var(--color-fg) 40%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-fg) 8%, transparent);
 }
-.form-light :is(input, textarea):focus {
-  background-color: #ffffff;
-  border-color: rgba(84, 51, 207, 0.7);
-  box-shadow: inset 0 0 0 1px rgba(84, 51, 207, 0.35);
+.desk .shimmer {
+  background: var(--color-field);
+  box-shadow: none;
 }
-.form-light :is(input, textarea)::placeholder {
-  color: rgba(11, 11, 30, 0.42);
+.desk .shimmer::after { background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--color-fg) 5%, transparent), transparent); }
+
+/* ── AI Studio editors ──────────────────────────────────────────────────
+   Each tool is one screen: its panes scroll inside, the page never does. A phone stacks the preview
+   (or the models and the shoot), a tab row, one pane and the action bar. A tablet and up puts the
+   preview beside the panes. Children name their slot with data-area (player, stage, cast, tabs,
+   pane, foot). */
+.reel-editor,
+.shoot-editor {
+  display: grid;
+  min-height: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.reel-editor {
+  grid-template-rows: minmax(0, 36dvh) auto minmax(0, 1fr) auto;
+  grid-template-areas: "player" "tabs" "pane" "foot";
+}
+.shoot-editor {
+  grid-template-rows: minmax(0, 28dvh) auto auto minmax(0, 1fr) auto;
+  grid-template-areas: "stage" "cast" "tabs" "pane" "foot";
+}
+.reel-editor > [data-area="player"] { grid-area: player; }
+.shoot-editor > [data-area="stage"] { grid-area: stage; }
+.shoot-editor > [data-area="cast"] { grid-area: cast; }
+:is(.reel-editor, .shoot-editor) > [data-area="tabs"] { grid-area: tabs; }
+:is(.reel-editor, .shoot-editor) > [data-area="pane"] { grid-area: pane; }
+:is(.reel-editor, .shoot-editor) > [data-area="foot"] { grid-area: foot; }
+:is(.reel-editor, .shoot-editor) > [data-area] { min-width: 0; min-height: 0; }
+@media (width >= 48rem) {
+  .reel-editor {
+    grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-areas: "player tabs" "player pane" "foot foot";
+  }
+  .shoot-editor {
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 380px);
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    grid-template-areas: "cast cast" "stage tabs" "stage pane" "foot foot";
+  }
 }
 
-.form-light .tile-frame {
-  --tw-ring-color: rgba(11, 11, 30, 0.14);
-}
-.form-light .tile-frame:hover {
-  --tw-ring-color: rgba(11, 11, 30, 0.3);
-}
-.form-light .tile-stage {
-  background-color: #15162a;
-}
-.form-light .tile-label {
-  background-color: rgba(11, 11, 30, 0.05);
-  color: #44425c;
-}
-.form-light [aria-checked="true"] .tile-label {
-  background-color: rgba(102, 69, 235, 0.16);
-  color: #2b1d80;
-}
-
-/* Loading blocks read as ink on paper, not light on dark. */
-.form-light .shimmer {
-  background: rgba(11, 11, 30, 0.06);
-  box-shadow: inset 0 0 0 1px rgba(11, 11, 30, 0.07);
-}
-.form-light .shimmer::after {
-  background: linear-gradient(90deg, transparent, rgba(102, 69, 235, 0.12), transparent);
-}
+/* A box whose child fits inside it at any shape: a 9:16 phone (its bezel included). */
+.fit-box { container-type: size; }
+.fit-phone { width: min(100cqw, calc((100cqh - 18px) * 9 / 16 + 18px)); }
 
 /* Your chat bubbles: one violet-to-blue gradient across the screen (as on the landing page's glow),
    so bubbles shift colour as they scroll, like Instagram's. iOS ignores `fixed` and shows it per bubble. */
@@ -476,14 +844,14 @@ body {
 .shimmer {
   position: relative;
   overflow: hidden;
-  background: rgba(255, 255, 255, 0.05);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  background: var(--shimmer-bg);
+  box-shadow: var(--shimmer-ring);
 }
 .shimmer::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, transparent, rgba(171, 154, 255, 0.14), transparent);
+  background: linear-gradient(90deg, transparent, var(--shimmer-sweep), transparent);
   animation: shimmer 1.6s ease-in-out infinite;
 }
 
@@ -521,4 +889,6 @@ body {
   body:has(.print-invoice) { background: #fff !important; }
   .print-invoice, .print-invoice * { visibility: visible; }
   .print-invoice { position: absolute; inset: 0 auto auto 0; width: 100%; max-width: none; box-shadow: none; border-radius: 0; }
+  /* The panel is one screen tall with scrolling boxes inside; paper needs it to flow onto every page. */
+  body:has(.print-invoice) :is([data-app], [data-app] main, [data-page-scroll]) { height: auto !important; overflow: visible !important; }
 }

@@ -39,7 +39,7 @@ export function NotificationsPanel() {
   const kinds = Object.entries(settings.data.kinds) as [NotifyKind, string][];
   return (
     <div className="space-y-4">
-      <p className="text-sm text-subtle">Emails go to the owner and managers with a confirmed email address. Everything still shows in the panel when an email is off.</p>
+      <p className="text-sm text-subtle">Sent to the owner and managers. Alerts always show in the panel.</p>
       {error && <Notice tone="error">{error}</Notice>}
       <ul className="divide-y divide-white/8 rounded-2xl border border-white/10">
         {kinds.map(([kind, label]) => {
@@ -59,7 +59,7 @@ export function NotificationsPanel() {
                 onClick={() => flip(kind, !on)}
                 className={cn("relative h-6 w-11 shrink-0 rounded-full transition-colors disabled:opacity-60", on ? "bg-accent" : "bg-white/15")}
               >
-                <span className={cn("absolute top-0.5 size-5 rounded-full bg-white transition-[left]", on ? "left-[22px]" : "left-0.5")} />
+                <span className={cn("absolute top-0.5 size-5 rounded-full bg-snow shadow-sm transition-[left]", on ? "left-[22px]" : "left-0.5")} />
               </button>
             </li>
           );
