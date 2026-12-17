@@ -24,15 +24,16 @@
   --color-glass: rgba(255, 255, 255, 0.06);
   /* Solid panel behind menus and popovers (same as the shopper app). */
   --color-surface: #0b0b1e;
-  /* AI Studio workspace: one navy panel on the page, recessed fields, hairline edges, white for "selected". */
-  --color-panel: #0a1024;
-  --color-field: #111936;
-  --color-field-hi: #18213f;
-  --color-edge: #1e2747;
+  /* AI Studio workspace: the same near-black glass as every other brand page (cards, controls,
+     hairlines), so the studio never reads as a different theme. Panel is solid for menus and bars. */
+  --color-panel: #0b0b1e;
+  --color-field: rgba(255, 255, 255, 0.04);
+  --color-field-hi: rgba(255, 255, 255, 0.08);
+  --color-edge: rgba(255, 255, 255, 0.1);
   --color-fg: #ffffff;
-  --color-fg-2: #a6aec4;
-  --color-fg-3: #6f7896;
-  --color-ink-strong: #0b1024;
+  --color-fg-2: #babbc4;
+  --color-fg-3: #8d90a5;
+  --color-ink-strong: #0b0b1e;
   /* "Picked": the ring on a chosen tile and its badge. White here, the main button's indigo in light. */
   --color-pick: #ffffff;
   /* Form controls (fields, search, filter menus, ghost buttons): a glass tint here, white in light. */
@@ -182,14 +183,14 @@ html[data-theme="light"] :is([class*="bg-black/"], [class*="from-black/"]) {
   --color-line-strong: rgba(255, 255, 255, 0.16);
   --color-glass: rgba(255, 255, 255, 0.06);
   --color-surface: #0b0b1e;
-  --color-panel: #0a1024;
-  --color-field: #111936;
-  --color-field-hi: #18213f;
-  --color-edge: #1e2747;
+  --color-panel: #0b0b1e;
+  --color-field: rgba(255, 255, 255, 0.04);
+  --color-field-hi: rgba(255, 255, 255, 0.08);
+  --color-edge: rgba(255, 255, 255, 0.1);
   --color-fg: #ffffff;
-  --color-fg-2: #a6aec4;
-  --color-fg-3: #6f7896;
-  --color-ink-strong: #0b1024;
+  --color-fg-2: #babbc4;
+  --color-fg-3: #8d90a5;
+  --color-ink-strong: #0b0b1e;
   --color-pick: #ffffff;
   --color-control: rgba(255, 255, 255, 0.04);
   --color-control-hi: rgba(255, 255, 255, 0.08);
@@ -725,19 +726,27 @@ html[data-theme="light"] .seg-track {
 }
 
 /* ── Desk: the AI Studio workspace ──────────────────────────────────────
-   One navy panel. Inside it, the panel's shared (purple-first) controls are re-inked to the
-   workspace's colours instead of being forked: fields for cards and pills, white for "on". */
+   One panel. In dark it is drawn exactly like the dashboard and catalog Card (glass over the page,
+   a lit top edge); in light it is a white card. Inside it, the panel's shared controls are re-inked
+   to the workspace's colours instead of being forked: fields for cards and pills. */
 .desk {
   background-color: var(--color-panel);
   color: var(--color-fg);
+}
+:is(html:not([data-theme="light"]), [data-theme="dark"]) .desk {
+  background-color: transparent;
+  background-image: var(--card-bg);
+  background-size: 100% 1px, 100% 100%;
+  background-repeat: no-repeat;
+  box-shadow: 0 24px 60px -36px rgba(0, 0, 0, 0.9);
 }
 .desk :is(.card-violet, .card-violet-strong, .glass-pill) {
   background: var(--color-field);
   box-shadow: inset 0 0 0 1px var(--color-edge);
   backdrop-filter: none;
 }
-/* Dark only: "selected" and the main button are plain white in the studio. Light keeps the site-wide
-   indigo tint, white segment and indigo button, so the studio matches every other page. */
+/* Dark only: "selected" and the main button are flat white in the studio: crisp edges, no gradient
+   haze. Light keeps its indigo tint and white segment, so the studio matches every other page. */
 :is(html:not([data-theme="light"]), [data-theme="dark"]) .desk :is(.chip-on, .seg-on, .btn-primary) {
   background: var(--color-fg);
   box-shadow: none;
@@ -804,7 +813,12 @@ html[data-theme="light"] .seg-track {
 
 /* A box whose child fits inside it at any shape: a 9:16 phone (its bezel included). */
 .fit-box { container-type: size; }
-.fit-phone { width: min(100cqw, calc((100cqh - 18px) * 9 / 16 + 18px)); }
+.fit-phone { width: min(100cqw, calc((100cqh - 12px) * 9 / 19.5 + 12px)); }
+
+/* AI Studio (Dec 2026 redesign): the phone column is as wide as a phone of the full page height. */
+@media (min-width: 48rem) {
+  .studio-phone-col { width: min(calc((100dvh - var(--app-header) - 5.25rem) * 9 / 19.5 + 12px), 40vw); }
+}
 
 /* Your chat bubbles: one violet-to-blue gradient across the screen (as on the landing page's glow),
    so bubbles shift colour as they scroll, like Instagram's. iOS ignores `fixed` and shows it per bubble. */

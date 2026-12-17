@@ -129,8 +129,6 @@ export function StoreBuilderView() {
 
   return (
     <BrandPage
-      // Wide screens: the editor and the preview scroll side by side, each in its own column.
-      bodyClassName="xl:flex xl:flex-col xl:space-y-0 xl:overflow-hidden xl:pb-0"
       head={
         <>
           <BrandPageHeader
@@ -156,8 +154,8 @@ export function StoreBuilderView() {
         </>
       }
     >
-      <div className="grid gap-6 xl:min-h-0 xl:flex-1 xl:grid-cols-[minmax(0,1fr)_440px]">
-        <div data-page-scroll className="scroll-area min-w-0 space-y-6 xl:-ml-3 xl:min-h-0 xl:overflow-y-auto xl:pb-10 xl:pl-3 xl:pr-2">
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_440px]">
+        <div className="min-w-0 space-y-6">
           {s && <StoreUrlCard state={s} onChanged={(next) => setState(() => next)} />}
 
           <Panel title="Look" hint="From store settings">
@@ -194,7 +192,8 @@ export function StoreBuilderView() {
           </Panel>
         </div>
 
-        <div className="scroll-area xl:min-h-0 xl:overflow-y-auto xl:pb-10">
+        {/* Wide screens: the preview stays in view while the editor scrolls with the page. */}
+        <div className="xl:sticky xl:top-[calc(var(--app-header)+1.5rem)]">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <Segmented
               label="Which version"

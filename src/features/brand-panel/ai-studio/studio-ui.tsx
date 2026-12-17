@@ -28,8 +28,9 @@ export function useDismiss<T extends HTMLElement>(open: boolean, close: () => vo
  * gradients or glows.
  */
 
-export function Workspace({ className, children }: { className?: string; children: ReactNode }) {
-  return <div className={cn("desk rounded-(--radius-panel) border border-edge", className)}>{children}</div>;
+/** `bare`: no box at all; the workspace sits straight on the page (it keeps the desk's colours). */
+export function Workspace({ className, bare, children }: { className?: string; bare?: boolean; children: ReactNode }) {
+  return <div className={cn("desk", bare ? "bg-transparent! bg-none! shadow-none!" : "rounded-(--radius-panel) border border-edge", className)}>{children}</div>;
 }
 
 /** The ring on a pickable tile: the pick colour when chosen, a hairline otherwise. */

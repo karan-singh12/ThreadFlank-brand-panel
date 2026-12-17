@@ -1,23 +1,30 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useImperativeHandle, useRef, useState, type DragEvent, type ReactNode, type Ref } from "react";
+import { useCallback, useEffect, useImperativeHandle, useRef, useState, type DragEvent, type ReactNode, type Ref } from "react";
 import {
   AlertTriangle,
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
   Check,
+  ChevronDown,
   Clapperboard,
+  Download,
   Film,
   ImagePlus,
   Layers,
+  Link2,
   Plus,
+  Search,
+  Send,
   Shirt,
   SlidersHorizontal,
+  Tag,
   Trash2,
   Upload,
   UserRound,
+  X,
 } from "lucide-react";
 import { ErrorState } from "@/components/ui/EmptyState";
 import { Photo } from "@/components/ui/Photo";
@@ -28,12 +35,12 @@ import { cn, formatRupee } from "@/lib/utils";
 import { brandApi } from "../api";
 import { useReadyPanel } from "../BrandPanelProvider";
 import type { BrandReel, MotionPreset, ProductItem, ReelStyle } from "../types";
-import { GarmentSearch, useGarmentPicker } from "../useGarmentPicker";
+import { useGarmentPicker } from "../useGarmentPicker";
 import { errorMessage } from "../useResource";
 import { cameraKind } from "./motion";
 import type { Move } from "./PhonePreview";
 import { STYLE_COVER } from "./samples";
-import { Chip, Hint, IconButton, MediaBadge, Pane, Section, StudioButton, StudioInput, StudioTextArea, Switcher, pickRing, useDismiss } from "./studio-ui";
+import { Chip, Hint, IconButton, MediaBadge, Pane, Section, StudioButton, StudioInput, StudioTextArea, pickRing, useDismiss } from "./studio-ui";
 
 /** One outfit lined up for the reel, from the catalog, a model shoot or an upload. */
 export type Clip = {
@@ -66,9 +73,14 @@ const MOVE_ANIMATION: Record<Move, string> = { drift: "reel-drift", push: "move-
 
 // ─── Add outfits ─────────────────────────────────────────────────────────────
 
-type Source = "catalog" | "shoots";
+type Source = "catalog" | "shoots" | "upload";
+type Narrow = { collection: string; category: string };
+const NO_NARROW: Narrow = { collection: "", category: "" };
 
-/** Where outfits come from: the catalog (or a whole collection at once), the brand's model shoots, or photos. */
+/**
+ * Where outfits come from: the catalog, the brand's model shoots, or photos. The catalog is searched
+ * and narrowed by collection or category from one Filter menu; a narrowed collection can be added whole.
+ */
 export function MediaPane({
   area,
   className,
@@ -81,6 +93,7 @@ export function MediaPane({
   onUpload,
   onFiles,
   onError,
+  uploads = [],
 }: {
   area: string;
   className?: string;
@@ -93,15 +106,40 @@ export function MediaPane({
   onUpload: () => void;
   onFiles: (files: File[]) => void;
   onError: (message: string) => void;
+  /** Photos uploaded into this reel, shown under the Upload tab. */
+  uploads?: Clip[];
 }) {
   const { token } = useAuth();
   const { products, facets } = useReadyPanel();
   const picker = useGarmentPicker();
   const [source, setSource] = useState<Source>(products.length ? "catalog" : "shoots");
+  const [narrow, setNarrow] = useState<Narrow>(NO_NARROW);
   const [filling, setFilling] = useState("");
   const [dropping, setDropping] = useState(false);
   const full = count >= max;
-  const collections = (facets?.collections ?? []).filter((c) => c.count > 0).slice(0, 8);
+  const collections = (facets?.collections ?? []).filter((c) => c.count > 0);
+  const categories = (facets?.categories ?? []).filter((c) => c.count > 0);
+
+  // Narrowed: the server answers for the collection / category (and the search, if any).
+  const narrowed = Boolean(narrow.collection || narrow.category);
+  const q = picker.query.trim();
+  const key = `${q}|${narrow.collection}|${narrow.category}`;
+  const [found, setFound] = useState<{ key: string; items: ProductItem[] } | null>(null);
+  useEffect(() => {
+    if (!narrowed || !token) return;
+    const controller = new AbortController();
+    const timer = setTimeout(() => {
+      brandApi
+        .catalogPage(token, { q, collection: narrow.collection || undefined, category: narrow.category || undefined }, { limit: 60, signal: controller.signal })
+        .then((page) => setFound({ key, items: page.items }))
+        .catch(() => !controller.signal.aborted && setFound({ key, items: [] }));
+    }, 250);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [narrowed, token, q, narrow.collection, narrow.category, key]);
+  const list: ProductItem[] | null = narrowed ? (found?.key === key ? found.items : null) : picker.searching ? null : picker.list;
 
   /** A whole collection in one go: its newest pieces, in order, until the reel is full. */
   const fill = async (name: string) => {
@@ -140,80 +178,147 @@ export function MediaPane({
     >
       <Pane
         className="min-h-0 flex-1"
-        title="Outfits"
-        meta={`${count}/${max}`}
-        actions={
-          <button type="button" onClick={onUpload} disabled={full} className="flex h-8 items-center gap-1.5 rounded-full border border-edge bg-field px-3 text-xs font-medium text-fg transition-colors hover:border-fg-3 disabled:opacity-40">
-            <Upload className="size-3.5" aria-hidden /> Upload
-          </button>
-        }
         bodyClassName="space-y-4 p-4"
       >
-        <Switcher<Source>
-          label="Add from"
-          value={source}
-          onChange={setSource}
-          className="w-full [&>button]:flex-1 [&>button]:justify-center"
-          options={[
-            { id: "catalog", label: <><Shirt className="size-3.5" aria-hidden /> Catalog</> },
-            { id: "shoots", label: <><UserRound className="size-3.5" aria-hidden /> Model shoots</> },
-          ]}
-        />
+        {/* Where from: plain text tabs with an underline, crisp rather than a second pill track. */}
+        <div role="tablist" aria-label="Add from" className="-mx-4 -mt-4 flex border-b border-edge px-4">
+          {([
+            { id: "catalog", label: "Catalog", icon: Shirt },
+            { id: "shoots", label: "Model shoots", icon: UserRound },
+            { id: "upload", label: "Upload", icon: Upload },
+          ] as const).map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              role="tab"
+              aria-selected={source === t.id}
+              onClick={() => setSource(t.id)}
+              className={cn(
+                "relative flex h-11 items-center gap-1.5 px-3 text-[13px] font-medium transition-colors first:pl-0",
+                source === t.id ? "text-fg after:absolute after:inset-x-3 after:bottom-[-1px] after:h-0.5 after:rounded-full after:bg-fg first:after:left-0" : "text-fg-3 hover:text-fg"
+              )}
+            >
+              <t.icon className="size-3.5" aria-hidden /> {t.label}
+            </button>
+          ))}
+        </div>
 
         {source === "catalog" ? (
           products.length === 0 ? (
             <Empty icon={Shirt} title="No garments yet" text="Upload photos instead, or add pieces in Catalog." />
           ) : (
             <>
-              <GarmentSearch picker={picker} />
-              {collections.length > 0 && !picker.hasSearch && (
-                <Section label="Fill from a collection">
-                  <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4">
-                    {collections.map((c) => (
-                      <Chip key={c.name} on={false} onClick={() => void fill(c.name)} disabled={full || Boolean(filling)} className="h-8 shrink-0 px-3 text-xs">
-                        <Layers className="size-3.5" aria-hidden />
-                        <span className="max-w-[140px] truncate">{c.name}</span>
-                        <span className="text-fg-3 tabular-nums">{filling === c.name ? "…" : c.count}</span>
-                      </Chip>
-                    ))}
-                  </div>
-                </Section>
+              <div className="flex items-center gap-2">
+                <label className="relative block min-w-0 flex-1">
+                  <span className="sr-only">Search your catalog</span>
+                  <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-fg-3" aria-hidden />
+                  <input
+                    type="search"
+                    value={picker.query}
+                    onChange={(e) => picker.setQuery(e.target.value)}
+                    placeholder="Search your catalog by name or SKU"
+                    className="h-10 w-full rounded-full border border-edge bg-field pl-10 pr-9 text-sm text-fg outline-none transition placeholder:text-fg-3 hover:border-fg-3 [&::-webkit-search-cancel-button]:hidden"
+                  />
+                  {picker.query && (
+                    <button type="button" onClick={() => picker.setQuery("")} aria-label="Clear search" className="absolute right-1.5 top-1/2 flex size-7 -translate-y-1/2 items-center justify-center rounded-full text-fg-3 hover:text-fg">
+                      <X className="size-4" aria-hidden />
+                    </button>
+                  )}
+                </label>
+                <FilterButton collections={collections} categories={categories} value={narrow} onChange={setNarrow} />
+              </div>
+
+              {narrowed && (
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {narrow.collection && (
+                    <Chip on onClick={() => setNarrow((n) => ({ ...n, collection: "" }))} className="h-7 px-2.5 text-[11px]" aria-label={`Remove collection ${narrow.collection}`}>
+                      <Layers className="size-3" aria-hidden /> {narrow.collection} <X className="size-3" aria-hidden />
+                    </Chip>
+                  )}
+                  {narrow.category && (
+                    <Chip on onClick={() => setNarrow((n) => ({ ...n, category: "" }))} className="h-7 px-2.5 text-[11px]" aria-label={`Remove category ${narrow.category}`}>
+                      <Tag className="size-3" aria-hidden /> {narrow.category} <X className="size-3" aria-hidden />
+                    </Chip>
+                  )}
+                  {narrow.collection && (
+                    <button type="button" onClick={() => void fill(narrow.collection)} disabled={full || Boolean(filling)} className="ml-auto flex h-7 items-center gap-1 rounded-full px-2.5 text-[11px] font-medium text-fg transition-colors hover:bg-field-hi disabled:opacity-40">
+                      <Plus className="size-3.5" aria-hidden /> {filling ? "Adding…" : "Add the collection"}
+                    </button>
+                  )}
+                </div>
               )}
-              <TileGrid>
-                {picker.list.slice(0, 60).map((p) => {
-                  const on = added.has(`p-${p.id}`);
-                  const image = p.images?.[0] ?? "";
-                  return (
-                    <li key={p.id}>
-                      <PickTile image={image} title={p.title} sub={formatRupee(p.price)} on={on} disabled={(full && !on) || !image} onClick={() => onAdd(clipOfProduct(p))} />
+
+              {list === null ? (
+                <CardGrid>
+                  {Array.from({ length: 6 }, (_, i) => (
+                    <li key={i}>
+                      <Skeleton className="aspect-3/4 rounded-xl" />
                     </li>
-                  );
-                })}
-              </TileGrid>
+                  ))}
+                </CardGrid>
+              ) : list.length === 0 ? (
+                <Empty icon={Search} title="No garments match" text="Try another name or SKU, or clear the filter." />
+              ) : (
+                <CardGrid>
+                  {list.slice(0, 60).map((p) => {
+                    const on = added.has(`p-${p.id}`);
+                    const image = p.images?.[0] ?? "";
+                    return (
+                      <li key={p.id}>
+                        <PickCard image={image} title={p.title} sub={p.sku || formatRupee(p.price)} on={on} disabled={(full && !on) || !image} onClick={() => onAdd(clipOfProduct(p))} />
+                      </li>
+                    );
+                  })}
+                </CardGrid>
+              )}
             </>
           )
+        ) : source === "upload" ? (
+          <div className="space-y-4">
+            <button
+              type="button"
+              onClick={onUpload}
+              disabled={full}
+              className="flex w-full flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-edge px-6 py-10 text-center transition-colors hover:border-fg-3 disabled:opacity-40"
+            >
+              <span className="flex size-11 items-center justify-center rounded-full bg-field-hi">
+                <Upload className="size-5 text-fg" aria-hidden />
+              </span>
+              <span className="text-sm font-semibold text-fg">{full ? "The reel is full" : "Choose photos or drop them here"}</span>
+              <span className="text-xs text-fg-3">JPG, PNG or WebP · one outfit per photo · {full ? `${max} of ${max} added` : `room for ${max - count} more`}</span>
+            </button>
+            {uploads.length > 0 && (
+              <CardGrid>
+                {uploads.map((u) => (
+                  <li key={u.key}>
+                    <PickCard image={u.image} title={u.upload?.name ?? "Photo"} sub="Uploaded" on disabled={false} onClick={() => undefined} />
+                  </li>
+                ))}
+              </CardGrid>
+            )}
+          </div>
         ) : shootsLoading ? (
-          <TileGrid>
+          <CardGrid>
             {Array.from({ length: 6 }, (_, i) => (
               <li key={i}>
                 <Skeleton className="aspect-3/4 rounded-xl" />
               </li>
             ))}
-          </TileGrid>
+          </CardGrid>
         ) : shoots.length === 0 ? (
           <Empty icon={ImagePlus} title="No model shoots yet" text="Shoot your outfits on your own models in Model shoot, then use them here." />
         ) : (
-          <TileGrid>
+          <CardGrid>
             {shoots.slice(0, 60).map((s) => {
               const key = `s-${s.id}`;
               const on = added.has(key);
               return (
                 <li key={s.id}>
-                  <PickTile image={s.imageUrl} title={s.modelLabel} on={on} disabled={full && !on} onClick={() => onAdd({ key, image: s.imageUrl, label: "", caption: "" })} />
+                  <PickCard image={s.imageUrl} title={s.modelLabel} sub="Model shoot" on={on} disabled={full && !on} onClick={() => onAdd({ key, image: s.imageUrl, label: "", caption: "" })} />
                 </li>
               );
             })}
-          </TileGrid>
+          </CardGrid>
         )}
       </Pane>
 
@@ -230,26 +335,114 @@ export function MediaPane({
   );
 }
 
-function TileGrid({ children }: { children: ReactNode }) {
-  return <ul className="grid grid-cols-[repeat(auto-fill,minmax(92px,1fr))] gap-x-2.5 gap-y-3">{children}</ul>;
+/** One menu beside the search for every way to narrow the catalog: collection and category. */
+function FilterButton({
+  collections,
+  categories,
+  value,
+  onChange,
+}: {
+  collections: { name: string; count: number }[];
+  categories: { name: string; count: number }[];
+  value: Narrow;
+  onChange: (v: Narrow) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const close = useCallback(() => setOpen(false), []);
+  const ref = useDismiss<HTMLDivElement>(open, close);
+  const active = (value.collection ? 1 : 0) + (value.category ? 1 : 0);
+
+  const group = (label: string, field: keyof Narrow, items: { name: string; count: number }[], Icon: typeof Layers) =>
+    items.length > 0 && (
+      <div role="group" aria-label={label} className="py-1">
+        <p className="px-3 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-fg-3">{label}</p>
+        {[{ name: "", count: 0 }, ...items].map((it) => {
+          const on = value[field] === it.name;
+          return (
+            <button
+              key={it.name || "all"}
+              type="button"
+              role="menuitemradio"
+              aria-checked={on}
+              onClick={() => onChange({ ...value, [field]: it.name })}
+              className={cn("flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs transition-colors hover:bg-field", on ? "text-fg" : "text-fg-2")}
+            >
+              <Icon className="size-3.5 shrink-0 text-fg-3" aria-hidden />
+              <span className="min-w-0 flex-1 truncate">{it.name || `All ${label.toLowerCase()}s`}</span>
+              {it.name && <span className="text-[11px] text-fg-3 tabular-nums">{it.count}</span>}
+              <Check className={cn("size-3.5 shrink-0", on ? "opacity-100" : "opacity-0")} aria-hidden />
+            </button>
+          );
+        })}
+      </div>
+    );
+
+  return (
+    <div ref={ref} className="relative shrink-0">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        className={cn(
+          "flex h-10 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition-colors",
+          active || open ? "border-fg-3 bg-field-hi text-fg" : "border-edge bg-field text-fg-2 hover:border-fg-3 hover:text-fg"
+        )}
+      >
+        <SlidersHorizontal className="size-4" aria-hidden />
+        <span className="hidden sm:inline">Filter</span>
+        {active > 0 && <span className="flex size-5 items-center justify-center rounded-full bg-pick text-[10px] font-semibold text-ink-strong tabular-nums">{active}</span>}
+        <ChevronDown className={cn("size-3.5 transition-transform", open && "rotate-180")} aria-hidden />
+      </button>
+      {open && (
+        <div role="menu" className="scroll-area absolute right-0 top-[calc(100%+6px)] z-40 max-h-96 w-72 overflow-y-auto rounded-2xl border border-edge bg-panel p-1.5 shadow-(--shadow-pop)">
+          {collections.length === 0 && categories.length === 0 ? (
+            <p className="px-3 py-6 text-center text-xs text-fg-3">Add collections or categories in Catalog to filter here.</p>
+          ) : (
+            <>
+              {group("Collection", "collection", collections, Layers)}
+              {collections.length > 0 && categories.length > 0 && <div className="mx-3 border-t border-edge" />}
+              {group("Category", "category", categories, Tag)}
+            </>
+          )}
+          {active > 0 && (
+            <button type="button" onClick={() => onChange(NO_NARROW)} className="mt-1 w-full rounded-xl border-t border-edge px-3 py-2.5 text-left text-xs font-medium text-fg hover:bg-field">
+              Clear filters
+            </button>
+          )}
+        </div>
+      )}
+    </div>
+  );
 }
 
-function PickTile({ image, title, sub, on, disabled, onClick }: { image: string; title: string; sub?: string; on: boolean; disabled: boolean; onClick: () => void }) {
+function CardGrid({ children }: { children: ReactNode }) {
+  return <ul className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(150px,1fr))]">{children}</ul>;
+}
+
+/** A pickable outfit: a tall photo over a footer with its name, SKU and an add button. */
+function PickCard({ image, title, sub, on, disabled, onClick }: { image: string; title: string; sub?: string; on: boolean; disabled: boolean; onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} disabled={on || disabled} title={title} aria-pressed={on} className="group block w-full text-left disabled:cursor-default">
-      <span className={cn("relative block aspect-3/4 overflow-hidden rounded-xl bg-field transition", pickRing(on), disabled && !on && "opacity-40")}>
-        {image ? <Photo src={image} alt="" className="object-top" /> : <Shirt className="absolute inset-0 m-auto size-5 text-fg-3" aria-hidden />}
-        <span
-          className={cn(
-            "absolute right-1.5 top-1.5 flex size-6 items-center justify-center rounded-full transition",
-            on ? "bg-pick text-ink-strong" : "bg-black/55 text-snow opacity-0 backdrop-blur-sm group-hover:opacity-100 [@media(hover:none)]:opacity-100"
-          )}
-        >
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={on || disabled}
+      title={title}
+      aria-pressed={on}
+      className={cn("group block w-full overflow-hidden rounded-xl border bg-field text-left transition disabled:cursor-default", on ? "border-transparent ring-2 ring-pick" : "border-edge hover:border-fg-3", disabled && !on && "opacity-40")}
+    >
+      <span className="relative block aspect-3/4 overflow-hidden bg-field-hi">
+        {image ? <Photo src={image} alt="" className="object-top transition-transform duration-500 group-hover:scale-[1.03]" /> : <Shirt className="absolute inset-0 m-auto size-5 text-fg-3" aria-hidden />}
+      </span>
+      <span className="flex items-center gap-2 px-2.5 py-2">
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-xs font-medium text-fg">{title}</span>
+          {sub && <span className="block truncate text-[10px] text-fg-3 tabular-nums">{sub}</span>}
+        </span>
+        <span className={cn("flex size-7 shrink-0 items-center justify-center rounded-full transition-colors", on ? "bg-pick text-ink-strong" : "border border-edge text-fg-2 group-hover:border-fg-3 group-hover:text-fg")}>
           {on ? <Check className="size-3.5" aria-hidden /> : <Plus className="size-3.5" aria-hidden />}
         </span>
       </span>
-      <span className="mt-1.5 block truncate text-[11px] font-medium text-fg-2">{title}</span>
-      {sub && <span className="block truncate text-[10px] text-fg-3 tabular-nums">{sub}</span>}
     </button>
   );
 }
@@ -407,6 +600,7 @@ export function ClipPane({
   onShift,
   onRemove,
   onAdd,
+  onClose,
 }: {
   area: string;
   className?: string;
@@ -420,6 +614,8 @@ export function ClipPane({
   onShift: (by: number) => void;
   onRemove: () => void;
   onAdd: () => void;
+  /** Closes the settings and goes back to picking outfits. */
+  onClose?: () => void;
 }) {
   if (!clip) {
     return (
@@ -453,6 +649,11 @@ export function ClipPane({
           <IconButton label="Remove from the reel" onClick={onRemove} className="hover:text-red-300">
             <Trash2 className="size-4" aria-hidden />
           </IconButton>
+          {onClose && (
+            <IconButton label="Close" onClick={onClose}>
+              <X className="size-4" aria-hidden />
+            </IconButton>
+          )}
         </>
       }
       bodyClassName="space-y-6 p-4"
@@ -468,7 +669,7 @@ export function ClipPane({
       </div>
 
       <Section label="Camera move" meta="This outfit only">
-        <div role="radiogroup" aria-label="Camera move" className="grid grid-cols-3 gap-x-2.5 gap-y-3">
+        <div role="radiogroup" aria-label="Camera move" className="grid grid-cols-3 gap-x-2.5 gap-y-3 sm:grid-cols-[repeat(auto-fill,minmax(110px,1fr))]">
           <MoveTile image={clip.image} name="Auto" sub={auto ? auto.name : "The style decides"} move={moveOf(auto)} on={!clip.presetId} onClick={() => onPatch({ presetId: undefined })} />
           {moves.map((m) => (
             <MoveTile key={m.id} image={clip.image} name={m.name} sub={m.badge} title={`${m.cameraMovement}. ${m.lighting}.`} move={moveOf(m)} on={clip.presetId === m.id} onClick={() => onPatch({ presetId: m.id })} />
@@ -698,19 +899,34 @@ export function RecentReels({ reels, openId, onOpen }: { reels: BrandReel[]; ope
   );
 }
 
+/** The phone before any outfit is added: switched on, with a lit wallpaper, not a dead black screen. */
 export function EmptyPhone({ onAdd, brandName }: { onAdd: () => void; brandName: string }) {
   return (
-    <button type="button" onClick={onAdd} className="flex size-full flex-col items-center justify-center gap-5 bg-ink-strong px-6 text-center">
-      <span aria-hidden className="flex items-end gap-1.5">
+    <button
+      type="button"
+      onClick={onAdd}
+      className="group relative flex size-full flex-col items-center justify-center gap-5 overflow-hidden bg-[#0e1033] px-6 text-center"
+    >
+      {/* Wallpaper: violet light from the top, blue from the bottom corner, a soft sheen across */}
+      <span aria-hidden className="absolute inset-0 bg-[radial-gradient(120%_60%_at_50%_-8%,rgba(102,69,235,0.6),transparent_68%),radial-gradient(95%_55%_at_100%_100%,rgba(31,143,255,0.3),transparent_66%),linear-gradient(180deg,#171a4a_0%,#0e1033_50%,#070920_100%)]" />
+      <span aria-hidden className="absolute inset-x-[-30%] top-[38%] h-[30%] rotate-[-12deg] bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.06),transparent)] blur-md" />
+
+      <span aria-hidden className="relative flex items-end gap-1.5">
         {[0, 1, 2].map((i) => (
-          <span key={i} className={cn("flex aspect-9/16 items-center justify-center rounded-lg border border-dashed", i === 1 ? "w-14 border-white/60" : "w-10 border-white/20")}>
-            {i === 1 ? <Plus className="size-5 text-white" /> : <Shirt className="size-4 text-white/35" strokeWidth={1.5} />}
+          <span
+            key={i}
+            className={cn(
+              "flex aspect-9/16 items-center justify-center rounded-lg border backdrop-blur-md transition-transform duration-300",
+              i === 1 ? "w-14 border-white/55 bg-white/12 shadow-[0_10px_30px_-10px_rgba(0,0,0,0.6)] group-hover:-translate-y-1" : "w-10 border-white/20 bg-white/[0.06]"
+            )}
+          >
+            {i === 1 ? <Plus className="size-5 text-white" /> : <Shirt className="size-4 text-white/55" strokeWidth={1.5} />}
           </span>
         ))}
       </span>
-      <span className="space-y-1.5">
+      <span className="relative space-y-1.5">
         <span className="block text-sm font-semibold text-white">Your next reel</span>
-        <span className="block text-[11px] text-white/60">Add 3–5 outfits. {brandName} opens and closes it.</span>
+        <span className="block text-[11px] text-white/85">Add 3–5 outfits. {brandName} opens and closes it.</span>
       </span>
     </button>
   );
@@ -744,28 +960,58 @@ export function ReelState({ reel }: { reel: BrandReel }) {
   );
 }
 
-/** What can be done with a finished reel, under the preview. */
+/**
+ * Saves a file to the device. The video lives on the API's origin, where `<a download>` is ignored
+ * (the browser just opens the video), so it is fetched and saved from a local blob; if that is
+ * blocked, it opens in a new tab where it can be saved by hand.
+ */
+export async function downloadFile(url: string, name: string) {
+  try {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(String(res.status));
+    const href = URL.createObjectURL(await res.blob());
+    const a = Object.assign(document.createElement("a"), { href, download: name });
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(href), 4000);
+  } catch {
+    window.open(url, "_blank", "noopener");
+  }
+}
+
+/** What can be done with a reel: Download first. While it renders, the button says how far along it is. */
 export function ReelActions({ reel, onCopy, onShare, onNew }: { reel: BrandReel; onCopy: (url: string) => void; onShare: (r: BrandReel) => void; onNew: () => void }) {
-  const file = `${reel.title.replace(/[^\w-]+/g, "-").toLowerCase()}.mp4`;
+  const [saving, setSaving] = useState(false);
+  const file = `${reel.title.replace(/[^\w-]+/g, "-").replace(/^-+|-+$/g, "").toLowerCase() || "reel"}.mp4`;
+  const working = reel.status === "RENDERING" || reel.status === "COMPOSING";
+  const ready = reel.status === "READY" && Boolean(reel.videoUrl);
+  const save = async () => {
+    if (!reel.videoUrl) return;
+    setSaving(true);
+    await downloadFile(assetUrl(reel.videoUrl), file);
+    setSaving(false);
+  };
   return (
     <div className="flex shrink-0 flex-wrap items-center justify-center gap-1.5">
-      {reel.videoUrl ? (
-        <a href={assetUrl(reel.videoUrl)} download={file} className="studio-primary inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-xs font-medium">
-          Download
-        </a>
-      ) : (
-        <span className="inline-flex h-9 cursor-not-allowed items-center rounded-full bg-field-hi px-4 text-xs font-medium text-fg-3" title="Sample reel">
-          Download
-        </span>
-      )}
-      <StudioButton variant="secondary" disabled={!reel.videoUrl} onClick={() => reel.videoUrl && onCopy(reel.videoUrl)} className="h-9 px-3.5 text-xs">
-        Copy link
+      <StudioButton
+        onClick={() => void save()}
+        loading={saving || working}
+        disabled={!ready}
+        title={working ? "Ready to download when rendering finishes" : !ready ? (reel.status === "FAILED" ? "This reel didn't render" : "Sample reel: nothing to download") : `Save ${file}`}
+        className="h-10 px-5 text-sm"
+      >
+        {!saving && !working && <Download className="size-4" aria-hidden />}
+        {saving ? "Saving…" : working ? (reel.status === "COMPOSING" ? "Stitching…" : `Rendering ${reel.shotsReady}/${reel.shotsTotal}`) : "Download MP4"}
       </StudioButton>
-      <StudioButton variant="secondary" disabled={!reel.videoUrl} onClick={() => onShare(reel)} className="h-9 px-3.5 text-xs">
-        Post to story
+      <StudioButton variant="secondary" disabled={!ready} onClick={() => reel.videoUrl && onCopy(reel.videoUrl)} className="h-10 px-4 text-xs">
+        <Link2 className="size-3.5" aria-hidden /> Copy link
       </StudioButton>
-      <StudioButton variant="secondary" onClick={onNew} className="h-9 px-3.5 text-xs">
-        <Plus className="size-3.5" aria-hidden /> New
+      <StudioButton variant="secondary" disabled={!ready} onClick={() => onShare(reel)} className="h-10 px-4 text-xs">
+        <Send className="size-3.5" aria-hidden /> Post to story
+      </StudioButton>
+      <StudioButton variant="secondary" onClick={onNew} className="h-10 px-4 text-xs">
+        <Plus className="size-3.5" aria-hidden /> New reel
       </StudioButton>
     </div>
   );
