@@ -56,8 +56,8 @@ export function BrandShell({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    // Desktop: exactly one screen tall and never scrolled; each page scrolls inside (BrandPage). Phones: an ordinary page.
-    <div data-app className={cn("relative flex flex-col", fill ? "h-dvh overflow-hidden" : "min-h-dvh md:h-dvh md:overflow-hidden")}>
+    // AI Studio (video and model shoot) is one screen tall and never scrolls the window. Every other page scrolls the window.
+    <div data-app className={cn("relative flex flex-col", fill ? "h-dvh overflow-hidden" : "min-h-dvh")}>
       <div aria-hidden className="dark-only pointer-events-none fixed inset-0 overflow-hidden">
         <div className="absolute left-1/2 top-[-280px] h-[460px] w-[900px] -translate-x-1/2 rounded-full bg-accent/20 blur-[150px]" />
         <div className="absolute -left-[12%] top-[18%] h-[50%] w-[40%] rounded-full bg-[#6645eb]/10 blur-[140px]" />
@@ -106,14 +106,14 @@ export function BrandShell({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <div className={cn("relative flex flex-col md:min-h-0 md:flex-1 md:pb-0", fill ? "min-h-0 flex-1 pb-[calc(var(--app-tabbar)+0.75rem)]" : "pb-[calc(var(--app-tabbar)+1rem)]")}>
-        <main className={cn("mx-auto flex w-full max-w-[1280px] flex-col px-4 sm:px-8 md:min-h-0 md:flex-1", fill ? "min-h-0 flex-1 pt-3 md:pt-5" : "pt-6 md:pt-8")}>
+      <div className={cn("relative flex flex-1 flex-col md:pb-0", fill ? "min-h-0 flex-1 pb-[calc(var(--app-tabbar)+0.75rem)]" : "pb-[calc(var(--app-tabbar)+1rem)]")}>
+        <main className={cn("mx-auto flex w-full max-w-[1280px] flex-1 flex-col px-4 sm:px-8", fill ? "min-h-0 flex-1 pt-3 md:max-w-none md:pl-8 md:pr-0 md:pt-5" : "pt-6 md:pt-8")}>
           {status === "loading" ? (
             <PageSkeleton />
           ) : status === "error" || !brand ? (
             <ErrorState message={error || "We couldn't load your brand."} onRetry={reload} className="py-16" />
           ) : (
-            <div key={pathname} className={cn("animate-fade-in flex flex-col md:min-h-0 md:flex-1", fill ? "min-h-0 flex-1 gap-3" : "gap-6")}>
+            <div key={pathname} className={cn("animate-fade-in flex flex-col", fill ? "min-h-0 flex-1 gap-3" : "gap-6")}>
               {brand.status === "PENDING" && (
                 <div className="shrink-0">
                   <Notice tone="info">

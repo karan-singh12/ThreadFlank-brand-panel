@@ -216,7 +216,7 @@ export function ReelsView() {
               {open.styleName}
               {open.durationSec ? ` · ${open.durationSec}s` : ""} · {open.shotsTotal} {open.shotsTotal === 1 ? "outfit" : "outfits"} · {shortDate(open.createdAt)}
             </p>
-            {open.status === "READY" && <ReelActions reel={open} onCopy={copyLink} onShare={share} onNew={() => router.push("/ai-studio")} />}
+            {open.status !== "FAILED" && <ReelActions reel={open} onCopy={copyLink} onShare={share} onNew={() => router.push("/ai-studio")} />}
             <div className="flex min-h-5 items-center justify-between gap-3">
               <p role="status" className="text-xs text-green">
                 {note}

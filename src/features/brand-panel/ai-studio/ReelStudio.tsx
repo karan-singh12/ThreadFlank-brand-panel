@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type ReactNode } from "react";
-import { Check, Clapperboard, ImagePlus, Play, SlidersHorizontal } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, ChevronRight, Play, X } from "lucide-react";
+import { Photo } from "@/components/ui/Photo";
 import { LogoMark } from "@/components/ui/LogoMark";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { assetUrl } from "@/lib/api/config";
+import { cn } from "@/lib/utils";
 import { brandApi } from "../api";
 import { useReadyPanel } from "../BrandPanelProvider";
 import type { BrandReel, ReelShotInput, ReelStyle } from "../types";
@@ -13,9 +15,10 @@ import { errorMessage, useResource } from "../useResource";
 import { InstagramMark } from "./channel-icons";
 import { MAX_UPLOAD_MB, readAsDataUrl } from "./motion";
 import { PhonePreview, type Cue, type Platform, type Segment } from "./PhonePreview";
-import { ClipPane, EmptyPhone, MediaPane, RecentReels, ReelActions, ReelState, StylePane, Timeline, autoPresetId, moveOf, type Clip, type TimelineHandle } from "./reel-parts";
+import { EmptyPhone, MediaPane, RecentReels, ReelActions, ReelState, Timeline, autoPresetId, moveOf, type Clip, type TimelineHandle } from "./reel-parts";
+import { BriefForm, buildReelBrief } from "./ReelBrief";
 import { SHOW_SAMPLES, isSampleId, sampleReels, sampleShots } from "./samples";
-import { ErrorBar, PaneTabs, StudioButton, Switcher, Workspace } from "./studio-ui";
+import { ErrorBar, StudioButton, Workspace } from "./studio-ui";
 
 const POLL_MS = 8000;
 const LENGTH_FALLBACK = [15, 30, 45];
@@ -24,9 +27,6 @@ const loadStatus = brandApi.reelStatus;
 const loadReels = brandApi.reels;
 const loadShots = brandApi.modelShots;
 const loadPresets = brandApi.presets;
-
-/** The three panes of the editor: one at a time on a phone, beside the preview on a tablet and up. */
-type ReelPane = "media" | "style" | "clip";
 
 const PLATFORMS: { id: Platform; label: string; icon: ReactNode }[] = [
   { id: "instagram", label: "Instagram", icon: <InstagramMark className="size-3.5" /> },
@@ -51,7 +51,7 @@ const siteOf = (url: string | undefined, fallback: string) => {
 };
 
 /** Reels for Instagram, Shorts and the ThreadFlank feed: three to five outfits, 15 to 45 seconds. */
-export function ReelStudio() {
+export function ReelStudio({ hidden }: { hidden?: boolean }) {
   const { token } = useAuth();
   const { brand, setCredits } = useReadyPanel();
   const styles = useResource(loadStyles);
@@ -62,7 +62,6 @@ export function ReelStudio() {
 
   const [clips, setClips] = useState<Clip[]>([]);
   const [current, setCurrent] = useState<string | null>(null);
-  const [pane, setPane] = useState<ReelPane>("media");
   const [styleId, setStyleId] = useState<string | null>(null);
   const [lengthSec, setLengthSec] = useState(30);
   const [platform, setPlatform] = useState<Platform>("instagram");
@@ -73,9 +72,13 @@ export function ReelStudio() {
   const [toast, setToast] = useState("");
   const [openId, setOpenId] = useState<string | null>(null);
   const [cue, setCue] = useState<Cue | undefined>(undefined);
+  /** Two steps: pick the outfits, then fill the brief the reel is generated from. */
+  const [step, setStep] = useState<"pick" | "brief">("pick");
   const fileRef = useRef<HTMLInputElement>(null);
   const timelineRef = useRef<TimelineHandle>(null);
   const tick = useCallback((t: number) => timelineRef.current?.tick(t), []);
+  const topRef = useRef<HTMLDivElement>(null);
+  const toTop = () => topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
 
   const cfg = status.data;
   const cost = cfg?.cost ?? 60;
@@ -97,8 +100,6 @@ export function ReelStudio() {
   const busyReel = all.find((r) => r.status === "RENDERING" || r.status === "COMPOSING");
   const busyId = busyReel && !isSampleId(busyReel.id) ? busyReel.id : null;
   const open = all.find((r) => r.id === openId) ?? null;
-  const clipIndex = clips.findIndex((c) => c.key === current);
-  const clip = clipIndex >= 0 ? clips[clipIndex] : null;
   const added = useMemo(() => new Set(clips.map((c) => c.key)), [clips]);
 
   const each = clipSeconds(lengthSec, style, clips.length, engineSec);
@@ -151,7 +152,6 @@ export function ReelStudio() {
     setOpenId(null);
     setError("");
     setClips((list) => (list.length >= maxShots || list.some((x) => x.key === c.key) ? list : [...list, c]));
-    setCurrent(c.key);
   };
 
   const addFiles = async (picked: File[]) => {
@@ -182,10 +182,7 @@ export function ReelStudio() {
     void addFiles(picked);
   };
 
-  const patch = (changes: Partial<Clip>) => {
-    if (!clip) return;
-    setClips((list) => list.map((c) => (c.key === clip.key ? { ...c, ...changes } : c)));
-  };
+  const patch = (key: string, changes: Partial<Clip>) => setClips((list) => list.map((c) => (c.key === key ? { ...c, ...changes } : c)));
   const reorder = (from: number, to: number) => {
     if (from === to || to < 0 || to >= clips.length) return;
     setClips((list) => {
@@ -204,8 +201,7 @@ export function ReelStudio() {
   const seek = (at: number) => setCue((c) => ({ at, n: (c?.n ?? 0) + 1 }));
   const selectClip = (key: string) => {
     const i = clips.findIndex((c) => c.key === key);
-    setCurrent(key);
-    setPane("clip");
+    setCurrent((c) => (c === key ? null : key));
     if (i >= 0 && style) seek(style.introSec + i * each);
   };
 
@@ -232,9 +228,9 @@ export function ReelStudio() {
       setOpenId(reel.id);
       setClips([]);
       setCurrent(null);
+      setStep("pick");
       setTitle("");
       setPrompt("");
-      setPane("media");
     } catch (e) {
       setError(errorMessage(e));
     } finally {
@@ -261,185 +257,237 @@ export function ReelStudio() {
     }
   };
 
+  const onBrief = step === "brief" && clips.length > 0;
+  const toPick = () => {
+    setStep("pick");
+    toTop();
+  };
+  const brief = style
+    ? buildReelBrief({ brand: { name: brand.name, handle: brand.slug, site, logo: brand.logo }, style, lengthSec, platform, title, prompt, clips, each, moves, autoId: (i) => autoPresetId(style, i, moves), outroLine })
+    : null;
+
   const brandMark = { name: brand.name, logo: brand.logo, handle: brand.slug, verified: brand.verified };
   const titlePlaceholder = style ? `${brand.name} — ${style.name}` : "Reel title";
   const statusLine = busyId
     ? "A reel is being made. Start the next one when it's done."
     : cfg && status.status === "ready" && !cfg.available
-      ? "Rendering is offline on this server. Nothing is charged."
+      ? ""
       : !canAfford
         ? `You have ${brand.aiCredits} credits.`
         : shortBy
           ? `Add ${Math.max(1, Math.min(maxShots, Math.ceil((lengthSec - (style?.introSec ?? 2) - (style?.outroSec ?? 3)) / engineSec)) - clips.length)} more outfits to fill ${lengthSec}s.`
           : enough
-            ? `9:16 MP4 for Instagram, Shorts and ThreadFlank · ${brand.aiCredits} credits left`
-            : `${minShots - clips.length} more ${minShots - clips.length === 1 ? "outfit" : "outfits"} to make a reel.`;
+            ? `${brand.aiCredits} credits left`
+            :`${minShots - clips.length} more ${minShots - clips.length === 1 ? "outfit" : "outfits"} to make a reel.`;
 
   return (
-    <Workspace className="reel-editor relative min-h-0 flex-1 overflow-hidden">
-      {error && <ErrorBar message={error} onClose={() => setError("")} />}
-      {toast && (
-        <p role="status" className="absolute left-1/2 top-3 z-40 flex -translate-x-1/2 items-center gap-1.5 rounded-full border border-edge bg-panel px-3.5 py-1.5 text-xs font-medium text-fg shadow-(--shadow-pop)">
-          <Check className="size-3.5 text-green" aria-hidden /> {toast}
-        </p>
-      )}
-
-      {/* ── The phone ── */}
-      <div data-area="player" className="flex min-h-0 min-w-0 flex-col gap-2.5 p-3 md:p-4">
-        <div className="flex shrink-0 items-center gap-2">
-          <Switcher
-            label="Preview on"
-            value={platform}
-            onChange={setPlatform}
-            className="min-w-0"
-            options={PLATFORMS.map((p) => ({
-              id: p.id,
-              label: (
-                <>
-                  {p.icon}
-                  <span className="sr-only sm:not-sr-only">{p.label}</span>
-                </>
-              ),
-            }))}
-          />
-          <div className="ml-auto shrink-0">
-            <RecentReels reels={all} openId={openId} onOpen={setOpenId} />
-          </div>
-        </div>
+    <div className={cn("scroll-area flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto md:flex-row md:gap-5 md:overflow-visible md:pb-4", hidden && "hidden")}>
+      {/* ── Left: the phone, as tall as the page ── */}
+      <div className="studio-phone-col relative flex h-[72dvh] shrink-0 flex-col items-center gap-3 md:h-auto">
+        {/* A soft light behind the phone, so it stands on a stage rather than in an empty column */}
+        <div aria-hidden className="dark-only pointer-events-none absolute inset-x-[-20%] top-[12%] bottom-[18%] rounded-full bg-[radial-gradient(closest-side,rgba(124,92,255,0.16),rgba(31,143,255,0.06)_60%,transparent)] blur-2xl" />
         <PhonePreview
-          className="min-h-0 flex-1"
+          className="min-h-0 w-full flex-1"
           segments={segments}
           platform={platform}
           brand={brandMark}
           caption={open?.title ?? (title.trim() || `${brand.name} — ${style?.name ?? "new reel"}`)}
           videoUrl={open?.status === "READY" && open.videoUrl ? assetUrl(open.videoUrl) : null}
           overlay={open && open.status !== "READY" ? <ReelState reel={open} /> : undefined}
-          empty={<EmptyPhone onAdd={() => setPane("media")} brandName={brand.name} />}
+          empty={<EmptyPhone onAdd={toPick} brandName={brand.name} />}
           cue={cue}
           onTick={tick}
+          paused={hidden}
+          cardColor={style?.cardColor}
+          controls={
+            // Which app the phone mimics: icons only, so it shares the row with play / pause.
+            <div role="radiogroup" aria-label="Preview on" className="seg-track flex gap-0.5 rounded-full border border-edge bg-field p-0.5">
+              {PLATFORMS.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={platform === p.id}
+                  aria-label={p.label}
+                  title={p.label}
+                  onClick={() => setPlatform(p.id)}
+                  className={cn("flex size-8 items-center justify-center rounded-full transition-colors", platform === p.id ? "bg-white/90" : "hover:bg-white/8")}
+                >
+                  {p.icon}
+                </button>
+              ))}
+            </div>
+          }
         />
       </div>
 
-      {/* ── Panes: one visible at a time ── */}
-      <PaneTabs
-        area="tabs"
-        label="Edit the reel"
-        value={pane}
-        onChange={setPane}
-        className="mx-3 mt-3 md:mx-4 md:mt-4"
-        options={[
-          {
-            id: "media",
-            label: (
-              <>
-                <ImagePlus className="size-3.5" aria-hidden /> Outfits <span className="tabular-nums text-fg-3">{clips.length}/{maxShots}</span>
-              </>
-            ),
-          },
-          { id: "style", label: <><Clapperboard className="size-3.5" aria-hidden /> Style</> },
-          { id: "clip", label: <><SlidersHorizontal className="size-3.5" aria-hidden /> Outfit</>, disabled: clips.length === 0 },
-        ]}
-      />
+      {/* ── Right: step 1 picks the outfits, step 2 is the brief the reel is generated from ── */}
+      <Workspace bare className="relative flex shrink-0 flex-col md:min-h-0 md:min-w-0 md:flex-1 md:shrink md:overflow-hidden">
+        {error && <ErrorBar message={error} onClose={() => setError("")} />}
+        {toast && (
+          <p role="status" className="absolute left-1/2 top-3 z-40 flex -translate-x-1/2 items-center gap-1.5 rounded-full border border-edge bg-panel px-3.5 py-1.5 text-xs font-medium text-fg shadow-(--shadow-pop)">
+            <Check className="size-3.5 text-green" aria-hidden /> {toast}
+          </p>
+        )}
 
-      {pane === "media" && (
-        <MediaPane
-          area="pane"
-          shoots={shootList}
-          shootsLoading={shoots.status === "loading"}
-          added={added}
-          count={clips.length}
-          max={maxShots}
-          onAdd={add}
-          onUpload={() => fileRef.current?.click()}
-          onFiles={(files) => void addFiles(files)}
-          onError={setError}
-        />
-      )}
-      {pane === "style" && (
-        <StylePane
-          area="pane"
-          styles={styleList}
-          stylesStatus={styles.status}
-          stylesError={styles.error}
-          onRetry={styles.reload}
-          style={style}
-          onStyle={setStyleId}
-          lengths={lengths}
-          lengthSec={lengthSec}
-          onLength={setLengthSec}
-          runtime={runtime}
-          count={clips.length}
-          title={title}
-          onTitle={setTitle}
-          titlePlaceholder={titlePlaceholder}
-          prompt={prompt}
-          onPrompt={setPrompt}
-        />
-      )}
-      {pane === "clip" && (
-        <ClipPane
-          area="pane"
-          clip={clip}
-          index={clipIndex}
-          count={clips.length}
-          each={each}
-          moves={moves}
-          autoId={clip ? autoPresetId(style, clipIndex, moves) : undefined}
-          onPatch={patch}
-          onShift={(by) => reorder(clipIndex, clipIndex + by)}
-          onRemove={() => clip && drop(clip.key)}
-          onAdd={() => setPane("media")}
-        />
-      )}
+        <header className="flex shrink-0 items-center gap-2 border-b border-edge px-4 py-3">
+          <ol aria-label="Steps" className="flex min-w-0 items-center gap-1.5 text-sm">
+            {[
+              { id: "pick" as const, n: 1, label: "Outfits", meta: `${clips.length}/${maxShots}`, ok: true },
+              { id: "brief" as const, n: 2, label: "Brief", meta: "", ok: clips.length > 0 },
+            ].map((s, i) => {
+              const on = (onBrief ? "brief" : "pick") === s.id;
+              return (
+                <li key={s.id} className="flex items-center gap-1.5">
+                  {i > 0 && <ChevronRight className="size-4 text-fg-3" aria-hidden />}
+                  <button
+                    type="button"
+                    disabled={!s.ok}
+                    onClick={() => setStep(s.id)}
+                    aria-current={on ? "step" : undefined}
+                    className={cn("flex h-8 items-center gap-2 rounded-full px-2.5 font-medium transition-colors disabled:opacity-40", on ? "text-fg" : "text-fg-3 hover:text-fg")}
+                  >
+                    <span className={cn("flex size-5 items-center justify-center rounded-full text-[11px] font-semibold tabular-nums", on ? "bg-pick text-ink-strong" : "border border-edge")}>{s.n}</span>
+                    {s.label}
+                    {s.meta && <span className="text-xs font-normal text-fg-3 tabular-nums">{s.meta}</span>}
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+          <div className="ml-auto">
+            <RecentReels reels={all} openId={openId} onOpen={setOpenId} />
+          </div>
+        </header>
 
-      {/* ── Timeline and the make / share bar ── */}
-      <div data-area="foot" className="shrink-0 space-y-3 border-t border-edge bg-panel px-3 py-3 sm:px-4">
-        {open ? (
-          <>
-            <p className="truncate text-center text-xs text-fg-3">
-              {open.title} · {open.styleName}
-              {open.durationSec ? ` · ${open.durationSec}s` : ""}
-            </p>
-            <ReelActions reel={open} onCopy={copyLink} onShare={share} onNew={() => setOpenId(null)} />
-          </>
-        ) : (
-          <>
-            <Timeline
-              ref={timelineRef}
+        <div className="scroll-area md:min-h-0 md:flex-1 md:overflow-y-auto">
+          <div ref={topRef} />
+          <div className={cn(onBrief && "hidden")}>
+            <MediaPane
+              area="media"
+              shoots={shootList}
+              shootsLoading={shoots.status === "loading"}
+              added={added}
+              count={clips.length}
+              max={maxShots}
+              onAdd={add}
+              onUpload={() => fileRef.current?.click()}
+              onFiles={(files) => void addFiles(files)}
+              onError={setError}
+              uploads={clips.filter((c) => c.upload)}
+            />
+          </div>
+          {onBrief && (
+            <BriefForm
               clips={clips}
               each={each}
-              intro={style?.introSec ?? 2}
-              outro={style?.outroSec ?? 3}
-              target={lengthSec}
-              selected={current}
-              live
-              canAdd={clips.length < maxShots}
-              onSelect={selectClip}
-              onSeek={seek}
-              onReorder={reorder}
-              onAdd={() => setPane("media")}
+              moves={moves}
+              autoId={(i) => autoPresetId(style, i, moves)}
+              onPatch={patch}
+              onShift={(i, by) => reorder(i, i + by)}
+              onRemove={drop}
+              styles={styleList}
+              stylesStatus={styles.status}
+              stylesError={styles.error}
+              onRetry={styles.reload}
+              style={style}
+              onStyle={setStyleId}
+              lengths={lengths}
+              lengthSec={lengthSec}
+              onLength={setLengthSec}
+              runtime={runtime}
+              title={title}
+              onTitle={setTitle}
+              titlePlaceholder={titlePlaceholder}
+              prompt={prompt}
+              onPrompt={setPrompt}
+              brief={brief}
             />
-            <div className="flex items-center justify-between gap-3">
-              <div className="min-w-0 text-sm">
-                <p className="truncate font-semibold tabular-nums text-fg">{clips.length ? `${Math.round(runtime)}s reel · ${clips.length} ${clips.length === 1 ? "outfit" : "outfits"}` : "Add outfits to start"}</p>
-                <p className="truncate text-xs text-fg-3">{statusLine}</p>
+          )}
+        </div>
+
+        {/* ── The bar: picked outfits and Next, the timeline and Create, or a finished reel's actions ── */}
+        {(open || clips.length > 0) && (
+          <div className="sticky bottom-0 z-20 shrink-0 space-y-3 border-t border-edge bg-canvas px-3 py-3 sm:px-4 md:bg-transparent md:pr-6">
+            {open ? (
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="relative aspect-9/16 w-9 shrink-0 overflow-hidden rounded-md bg-field-hi ring-1 ring-edge">
+                  {open.shots[0] && <Photo src={open.shots[0].sourceImageUrl} alt="" className="object-top" />}
+                </span>
+                <div className="min-w-0 flex-1 text-sm">
+                  <p className="truncate font-semibold text-fg">{open.title}</p>
+                  <p className={cn("truncate text-xs", open.status === "FAILED" ? "text-gold" : "text-fg-3")}>
+                    {open.status === "READY"
+                      ? `Ready · ${open.styleName}${open.durationSec ? ` · ${open.durationSec}s` : ""}`
+                      : open.status === "FAILED"
+                        ? "Didn't render"
+                        : "Rendering. It keeps going if you leave; download when it's ready."}
+                  </p>
+                </div>
+                <ReelActions reel={open} onCopy={copyLink} onShare={share} onNew={() => setOpenId(null)} />
               </div>
-              <div className="flex shrink-0 items-center gap-3">
-                {cfg?.available && !canAfford && (
-                  <Link href="/billing" className="text-xs font-medium text-fg hover:underline">
-                    Buy credits
-                  </Link>
-                )}
-                <StudioButton onClick={start} loading={starting} disabled={!canRun} className="h-10 px-4 sm:px-5">
-                  {starting ? "Starting…" : `Create reel · ${cost}`}
+            ) : !onBrief ? (
+              <div className="flex items-center gap-3">
+                <ul className="flex min-w-0 items-center gap-1.5 overflow-x-auto no-scrollbar">
+                  {clips.map((c, i) => (
+                    <li key={c.key} className="shrink-0">
+                      <button type="button" onClick={() => drop(c.key)} title="Remove" aria-label={`Remove outfit ${i + 1}`} className="group relative block aspect-3/4 w-9 overflow-hidden rounded-md bg-field-hi ring-1 ring-edge">
+                        <Photo src={c.image} alt="" className="object-top" />
+                        <span className="absolute inset-0 hidden items-center justify-center bg-black/60 text-snow group-hover:flex">
+                          <X className="size-3.5" aria-hidden />
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+                <p className="min-w-0 flex-1 truncate text-xs text-fg-3">{enough ? `${clips.length} outfits picked` : `${minShots - clips.length} more ${minShots - clips.length === 1 ? "outfit" : "outfits"} to make a reel`}</p>
+                <StudioButton onClick={() => setStep("brief")} className="h-10 shrink-0 px-4 sm:px-5">
+                  Next: brief <ArrowRight className="size-4" aria-hidden />
                 </StudioButton>
               </div>
-            </div>
-          </>
+            ) : (
+              <>
+                <Timeline
+                  ref={timelineRef}
+                  clips={clips}
+                  each={each}
+                  intro={style?.introSec ?? 2}
+                  outro={style?.outroSec ?? 3}
+                  target={lengthSec}
+                  selected={current}
+                  live
+                  canAdd={clips.length < maxShots}
+                  onSelect={selectClip}
+                  onSeek={seek}
+                  onReorder={reorder}
+                  onAdd={toPick}
+                />
+                <div className="flex items-center justify-between gap-3">
+                  <div className="min-w-0 text-sm">
+                    <p className="truncate font-semibold tabular-nums text-fg">{`${Math.round(runtime)}s reel · ${clips.length} ${clips.length === 1 ? "outfit" : "outfits"}`}</p>
+                    {statusLine && <p className="truncate text-xs text-fg-3">{statusLine}</p>}
+                  </div>
+                  <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+                    {cfg?.available && !canAfford && (
+                      <Link href="/billing" className="text-xs font-medium text-fg hover:underline">
+                        Buy credits
+                      </Link>
+                    )}
+                    <StudioButton variant="secondary" onClick={toPick} className="h-10 px-4">
+                      <ArrowLeft className="size-4" aria-hidden /> Outfits
+                    </StudioButton>
+                    <StudioButton onClick={start} loading={starting} disabled={!canRun} title={cfg && !cfg.available ? "Rendering is offline on this server" : undefined} className="h-10 px-4 sm:px-5">
+                      {starting ? "Starting…" : `Create reel · ${cost}`}
+                    </StudioButton>
+                  </div>
+                </div>
+              </>
+            )}
+          </div>
         )}
-      </div>
+      </Workspace>
 
       <input ref={fileRef} type="file" accept="image/*" multiple className="hidden" onChange={onPick} />
-    </Workspace>
+    </div>
   );
 }

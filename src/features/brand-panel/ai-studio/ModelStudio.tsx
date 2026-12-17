@@ -16,22 +16,22 @@ import { errorMessage, useResource } from "../useResource";
 import { AVATAR_FALLBACK, AvatarBuilder, BODY_FALLBACK, skinTint } from "./AvatarBuilder";
 import { BackdropTile, loadModelPresets, loadModelShots, loadModelStatus } from "./model-tiles";
 import { MAX_UPLOAD_MB, readAsDataUrl } from "./motion";
+import { PhoneShell } from "./PhonePreview";
 import { DESIGNS, SHOW_SAMPLES, isSampleId, sampleAvatars, sampleShots } from "./samples";
-import { Chip, ErrorBar, Hint, MediaBadge, Pane, PaneTabs, Section, StudioButton, StudioInput, Switcher, Workspace, pickRing } from "./studio-ui";
+import { Chip, ErrorBar, Hint, MediaBadge, Pane, Section, StudioButton, StudioInput, Switcher, Workspace, pickRing } from "./studio-ui";
 
 const loadAvatars = brandApi.avatars;
 /** Models one fit check shoots the same outfit on at once. */
 const MAX_FIT = 4;
 
 type Outfit = { image: string; name: string; garmentId?: string; upload?: { dataUrl: string; name: string }; sample?: boolean };
-type ModelPane = "outfit" | "set" | "shoots";
 
 /**
  * Model studio: the brand builds its own models once, then shoots any outfit on them, including a
  * design that isn't made yet (a sketch, a flat-lay, a sample). A fit check shoots one outfit on up to
  * four models side by side, so a piece can be judged across bodies before stock is ordered.
  */
-export function ModelStudio() {
+export function ModelStudio({ hidden }: { hidden?: boolean }) {
   const { token } = useAuth();
   const { brand, setCredits } = useReadyPanel();
   const presets = useResource(loadModelPresets);
@@ -52,7 +52,7 @@ export function ModelStudio() {
   const [saving, setSaving] = useState(false);
   const [buildError, setBuildError] = useState("");
   const [rendering, setRendering] = useState<string | null>(null);
-  const [pane, setPane] = useState<ModelPane>("outfit");
+  const castRef = useRef<HTMLElement>(null);
 
   const cast = presets.data;
   const cost = status.data?.cost ?? cast?.cost ?? 6;
@@ -79,7 +79,6 @@ export function ModelStudio() {
   const total = cost * Math.max(1, chosen.length);
   const canRun = Boolean(available && chosen.length && outfit && pose && backdrop && brand.aiCredits >= total && !shooting);
   const showing = batch.length > 0 || Boolean(shooting);
-  const cols = Math.min(MAX_FIT, Math.max(1, showing ? (shooting?.of ?? batch.length) : chosen.length));
 
   const toggle = (id: string) => setPicked(() => (picks.includes(id) ? picks.filter((x) => x !== id) : picks.length >= MAX_FIT ? picks : [...picks, id]));
 
@@ -194,205 +193,198 @@ export function ModelStudio() {
 
   const swatchOf = (m: BrandAvatar) => options.skinTones.find((s) => s.id === m.skinTone)?.swatch ?? "#a8774f";
 
+  const setLine = [pose?.label, backdrop?.label, framing?.label].filter(Boolean).join(" · ");
+
   return (
     <>
-      <Workspace className="shoot-editor relative min-h-0 flex-1 overflow-hidden">
-        {error && <ErrorBar message={error} onClose={() => setError("")} />}
-
-        {/* ── The stage: what's on set, then what came back ── */}
-        <Pane
-          area="stage"
-          title={showing ? (cols > 1 ? "Fit check" : "Result") : "On set"}
-          actions={
-            outfit && (
-              <span className="flex min-w-0 max-w-[180px] items-center gap-2 rounded-full border border-edge bg-field py-1 pl-1 pr-3 text-xs text-fg-2">
-                <span className="size-6 shrink-0 overflow-hidden rounded-full bg-field">
-                  <Photo src={outfit.image} alt="" />
-                </span>
-                <span className="truncate">{outfit.name}</span>
-              </span>
-            )
-          }
-          bodyClassName="flex min-h-0 flex-col"
-        >
-          <Stage chosen={chosen} outfit={outfit} batch={batch} shooting={shooting} showing={showing} cols={cols} swatchOf={swatchOf} />
-        </Pane>
-
-        {/* ── Your models ── */}
-        <section data-area="cast" className="min-w-0 border-b border-edge py-3">
-          <div className="flex items-center gap-2 px-4 pb-2.5">
-            <p className="text-xs font-medium text-fg-2">Your models</p>
-            <span className="truncate text-[11px] text-fg-3 tabular-nums">{chosen.length ? `${chosen.length} picked · up to ${MAX_FIT} per shoot` : `Pick up to ${MAX_FIT}`}</span>
-          </div>
-          <div className="no-scrollbar flex snap-x gap-2.5 overflow-x-auto px-4 pb-1">
-            <button
-              type="button"
-              onClick={() => {
-                setBuildError("");
-                setBuilding(true);
-              }}
-              disabled={realModels.length >= options.max}
-              className="flex aspect-3/4 w-[84px] shrink-0 snap-start flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-edge bg-field px-2 text-center transition-colors hover:border-fg-3 disabled:opacity-40 sm:w-[124px]"
-            >
-              <span className="flex size-10 items-center justify-center rounded-full bg-pick text-ink-strong">
-                <Plus className="size-5" aria-hidden />
-              </span>
-              <span className="space-y-0.5">
-                <span className="block text-xs font-semibold text-fg">New model</span>
-                <span className="block text-[10px] text-fg-3">Body, skin, age, hair</span>
-              </span>
-            </button>
-            {avatars.status === "loading" ? (
-              Array.from({ length: 3 }, (_, i) => <Skeleton key={i} className="aspect-3/4 w-[84px] shrink-0 sm:w-[124px]" />)
-            ) : (
-              models.map((m) => (
-                <ModelCard
-                  key={m.id}
-                  model={m}
-                  swatch={swatchOf(m)}
-                  ageLabel={options.ages.find((a) => a.id === m.ageRange)?.label ?? m.ageRange}
-                  on={picks.includes(m.id)}
-                  order={picks.indexOf(m.id)}
-                  rendering={rendering === m.id}
-                  canRender={available}
-                  cost={cost}
-                  onToggle={() => toggle(m.id)}
-                  onRender={() => renderPortrait(m)}
-                  onDelete={() => removeModel(m)}
-                />
-              ))
-            )}
-          </div>
-        </section>
-
-        {/* ── Settings, one pane at a time ── */}
-        <PaneTabs<ModelPane>
-          area="tabs"
-          label="Shoot settings"
-          value={pane}
-          onChange={setPane}
-          className="mx-3 mt-3 md:mx-4 md:mt-4"
-          options={[
-            { id: "outfit", label: "Outfit" },
-            { id: "set", label: "Pose and set" },
-            { id: "shoots", label: <>Shoots {gallery.length > 0 && <span className="tabular-nums text-fg-3">{gallery.length}</span>}</> },
-          ]}
-        />
-
-        {pane === "outfit" && (
-          <Pane area="pane" title="Outfit" meta={outfit ? undefined : "A design or catalog piece"} bodyClassName="p-4">
-            <OutfitPicker outfit={outfit} onPick={setOutfit} onUpload={onUpload} />
-          </Pane>
-        )}
-
-        {pane === "set" && (
-          <Pane area="pane" title="Pose and set" bodyClassName="space-y-6 p-4">
-            {presets.status === "loading" ? (
-              <Skeleton className="h-24" />
-            ) : (
-              <>
-                <Section label="Pose">
-                  <div role="radiogroup" aria-label="Pose" className="flex flex-wrap gap-2">
-                    {poses.map((p) => (
-                      <Chip key={p.id} role="radio" aria-checked={pose?.id === p.id} on={pose?.id === p.id} onClick={() => setPoseId(p.id)}>
-                        {p.label}
-                      </Chip>
-                    ))}
-                  </div>
-                </Section>
-                <Section label="Backdrop" meta={backdrop?.label}>
-                  <div role="radiogroup" aria-label="Backdrop" className="flex flex-wrap gap-2.5">
-                    {backdrops.map((b) => (
-                      <BackdropTile key={b.id} swatch={b.swatch} label={b.label} selected={backdrop?.id === b.id} onSelect={() => setBackdropId(b.id)} />
-                    ))}
-                  </div>
-                </Section>
-                {framings.length > 0 && (
-                  <Section label="Framing">
-                    <Switcher label="Framing" value={framing?.id ?? ""} onChange={setFramingId} options={framings.map((f) => ({ id: f.id, label: f.label }))} />
-                  </Section>
-                )}
-              </>
-            )}
-            <StudioInput label="Direction (optional)" value={direction} onChange={setDirection} max={300} placeholder="Gold jhumkas, hair tucked behind one ear" />
-          </Pane>
-        )}
-
-        {pane === "shoots" && (
-          <Pane area="pane" title="Your shoots" meta={gallery.length > 0 ? gallery.length : undefined} bodyClassName="p-4">
-            {shots.status === "loading" ? (
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
-                {Array.from({ length: 6 }, (_, i) => (
-                  <Skeleton key={i} className="aspect-3/4" />
-                ))}
-              </div>
-            ) : gallery.length === 0 ? (
-              <p className="rounded-xl border border-dashed border-edge px-4 py-10 text-center text-sm text-fg-3">Your shoots land here.</p>
-            ) : (
-              <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
-                {gallery.map((s) => {
-                  const m = models.find((x) => x.id === s.avatarId);
-                  return (
-                    <li key={s.id} className="group relative overflow-hidden rounded-xl border border-edge bg-field">
-                      <div className="relative aspect-3/4">
-                        <Photo src={s.imageUrl} alt={`${s.modelLabel}, ${s.poseLabel}`} className="object-top" />
-                        {/* The design it started from */}
-                        <span className="absolute left-2 top-2 size-9 overflow-hidden rounded-lg bg-field shadow-sm ring-2 ring-pick">
-                          <Photo src={s.sourceImageUrl} alt="" />
-                        </span>
-                        {!isSampleId(s.id) && (
-                          <span className="absolute right-1.5 top-1.5 flex gap-1 opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100">
-                            <a href={assetUrl(s.imageUrl)} download aria-label="Download" className="flex size-7 items-center justify-center rounded-full bg-black/60 text-snow backdrop-blur-sm hover:bg-black/80">
-                              <Download className="size-3.5" aria-hidden />
-                            </a>
-                            <button type="button" onClick={() => removeShot(s.id)} aria-label="Delete shoot" className="flex size-7 items-center justify-center rounded-full bg-black/60 text-snow backdrop-blur-sm hover:text-red-300">
-                              <Trash2 className="size-3.5" aria-hidden />
-                            </button>
-                          </span>
-                        )}
-                      </div>
-                      <div className="flex items-center gap-2 px-2.5 py-2">
-                        <span className="size-6 shrink-0 overflow-hidden rounded-full bg-field" style={m && !m.portraitUrl ? { background: skinTint(swatchOf(m)) } : undefined}>
-                          {m?.portraitUrl && <Photo src={m.portraitUrl} alt="" />}
-                        </span>
-                        <span className="min-w-0">
-                          <span className="block truncate text-xs font-semibold text-fg">{s.modelLabel}</span>
-                          <span className="block truncate text-[10px] text-fg-3">
-                            {s.poseLabel} · {s.backdropLabel}
-                          </span>
-                        </span>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </Pane>
-        )}
-
-        {/* ── The shoot ── */}
-        <div data-area="foot" className="flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-3 border-t border-edge bg-panel px-4 py-3">
-          <div className="min-w-0 text-sm">
-            <p className="truncate font-semibold text-fg">{chosen.length > 1 ? `Fit check on ${chosen.length} models` : chosen.length ? `Shoot on ${chosen[0].name}` : "Pick a model"}</p>
-            <p className="truncate text-xs tabular-nums text-fg-3">
-              {brand.aiCredits} credits left
-              {available && brand.aiCredits < total ? " · not enough for this shoot" : ""}
-            </p>
-          </div>
-          <div className="flex shrink-0 items-center gap-3">
-            {available && brand.aiCredits < total && (
-              <Link href="/billing" className="text-xs font-medium text-fg hover:underline">
-                Buy a pack
-              </Link>
-            )}
-            <StudioButton onClick={shoot} loading={Boolean(shooting)} disabled={!canRun} className="h-11 px-5">
-              {!shooting && <Camera className="size-4" aria-hidden />}
-              {shooting ? `Shooting ${Math.min(shooting.done + 1, shooting.of)} of ${shooting.of}…` : `Shoot · ${total} credits`}
-            </StudioButton>
-          </div>
-          {status.status === "ready" && !available && <Hint className="w-full text-center">Image rendering is offline on this server. Nothing is charged.</Hint>}
+      <div className={cn("scroll-area flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto md:flex-row md:gap-5 md:overflow-visible md:pb-4", hidden && "hidden")}>
+        {/* ── Left: the phone, showing what's on set, then what came back ── */}
+        <div className="studio-phone-col flex h-[72dvh] shrink-0 flex-col md:h-auto">
+          <PhoneShell className="min-h-0 flex-1">
+            <PhoneStage
+              brandName={brand.name}
+              chosen={chosen}
+              outfit={outfit}
+              batch={batch}
+              shooting={shooting}
+              showing={showing}
+              setLine={setLine}
+              swatchOf={swatchOf}
+              onEmpty={() => castRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })}
+            />
+          </PhoneShell>
         </div>
-      </Workspace>
+
+        {/* ── Right: everything in one scroll ── */}
+        <Workspace bare className="relative flex shrink-0 flex-col md:min-h-0 md:min-w-0 md:flex-1 md:shrink md:overflow-hidden">
+          {error && <ErrorBar message={error} onClose={() => setError("")} />}
+
+          <div className="scroll-area md:min-h-0 md:flex-1 md:overflow-y-auto">
+            {/* Your models */}
+            <section ref={castRef} className="border-b border-edge py-4">
+              <div className="flex items-center gap-2 px-4 pb-3">
+                <h2 className="text-[13px] font-semibold text-fg">Your models</h2>
+                <span className="truncate text-xs text-fg-3 tabular-nums">{chosen.length ? `${chosen.length} picked · up to ${MAX_FIT} per shoot` : `Pick up to ${MAX_FIT}`}</span>
+              </div>
+              <div className="no-scrollbar flex snap-x gap-2.5 overflow-x-auto px-4 pb-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setBuildError("");
+                    setBuilding(true);
+                  }}
+                  disabled={realModels.length >= options.max}
+                  className="flex aspect-3/4 w-[96px] shrink-0 snap-start flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-edge bg-field px-2 text-center transition-colors hover:border-fg-3 disabled:opacity-40 sm:w-[124px]"
+                >
+                  <span className="flex size-10 items-center justify-center rounded-full bg-pick text-ink-strong">
+                    <Plus className="size-5" aria-hidden />
+                  </span>
+                  <span className="space-y-0.5">
+                    <span className="block text-xs font-semibold text-fg">New model</span>
+                    <span className="block text-[10px] text-fg-3">Body, skin, age, hair</span>
+                  </span>
+                </button>
+                {avatars.status === "loading"
+                  ? Array.from({ length: 3 }, (_, i) => <Skeleton key={i} className="aspect-3/4 w-[96px] shrink-0 sm:w-[124px]" />)
+                  : models.map((m) => (
+                      <ModelCard
+                        key={m.id}
+                        model={m}
+                        swatch={swatchOf(m)}
+                        ageLabel={options.ages.find((a) => a.id === m.ageRange)?.label ?? m.ageRange}
+                        on={picks.includes(m.id)}
+                        order={picks.indexOf(m.id)}
+                        rendering={rendering === m.id}
+                        canRender={available}
+                        cost={cost}
+                        onToggle={() => {
+                          toggle(m.id);
+                          setBatch([]);
+                        }}
+                        onRender={() => renderPortrait(m)}
+                        onDelete={() => removeModel(m)}
+                      />
+                    ))}
+              </div>
+            </section>
+
+            <Pane title="Outfit" meta={outfit ? outfit.name : "A design or catalog piece"} className="border-b border-edge" bodyClassName="p-4">
+              <OutfitPicker
+                outfit={outfit}
+                onPick={(o) => {
+                  setOutfit(o);
+                  setBatch([]);
+                }}
+                onUpload={onUpload}
+              />
+            </Pane>
+
+            <Pane title="Pose and set" meta={setLine || undefined} className="border-b border-edge" bodyClassName="space-y-6 p-4">
+              {presets.status === "loading" ? (
+                <Skeleton className="h-24" />
+              ) : (
+                <>
+                  <Section label="Pose">
+                    <div role="radiogroup" aria-label="Pose" className="flex flex-wrap gap-2">
+                      {poses.map((p) => (
+                        <Chip key={p.id} role="radio" aria-checked={pose?.id === p.id} on={pose?.id === p.id} onClick={() => setPoseId(p.id)}>
+                          {p.label}
+                        </Chip>
+                      ))}
+                    </div>
+                  </Section>
+                  <Section label="Backdrop" meta={backdrop?.label}>
+                    <div role="radiogroup" aria-label="Backdrop" className="flex flex-wrap gap-2.5">
+                      {backdrops.map((b) => (
+                        <BackdropTile key={b.id} swatch={b.swatch} label={b.label} selected={backdrop?.id === b.id} onSelect={() => setBackdropId(b.id)} />
+                      ))}
+                    </div>
+                  </Section>
+                  {framings.length > 0 && (
+                    <Section label="Framing">
+                      <Switcher label="Framing" value={framing?.id ?? ""} onChange={setFramingId} options={framings.map((f) => ({ id: f.id, label: f.label }))} />
+                    </Section>
+                  )}
+                </>
+              )}
+              <StudioInput label="Direction (optional)" value={direction} onChange={setDirection} max={300} placeholder="Gold jhumkas, hair tucked behind one ear" />
+            </Pane>
+
+            <Pane title="Your shoots" meta={gallery.length > 0 ? gallery.length : undefined} bodyClassName="p-4">
+              {shots.status === "loading" ? (
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
+                  {Array.from({ length: 6 }, (_, i) => (
+                    <Skeleton key={i} className="aspect-3/4" />
+                  ))}
+                </div>
+              ) : gallery.length === 0 ? (
+                <p className="rounded-xl border border-dashed border-edge px-4 py-10 text-center text-sm text-fg-3">Your shoots land here.</p>
+              ) : (
+                <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
+                  {gallery.map((s) => {
+                    const m = models.find((x) => x.id === s.avatarId);
+                    return (
+                      <li key={s.id} className="group relative overflow-hidden rounded-xl border border-edge bg-field">
+                        <div className="relative aspect-3/4">
+                          <Photo src={s.imageUrl} alt={`${s.modelLabel}, ${s.poseLabel}`} className="object-top" />
+                          {/* The design it started from */}
+                          <span className="absolute left-2 top-2 size-9 overflow-hidden rounded-lg bg-field shadow-sm ring-2 ring-pick">
+                            <Photo src={s.sourceImageUrl} alt="" />
+                          </span>
+                          {!isSampleId(s.id) && (
+                            <span className="absolute right-1.5 top-1.5 flex gap-1 opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100">
+                              <a href={assetUrl(s.imageUrl)} download aria-label="Download" className="flex size-7 items-center justify-center rounded-full bg-black/60 text-snow backdrop-blur-sm hover:bg-black/80">
+                                <Download className="size-3.5" aria-hidden />
+                              </a>
+                              <button type="button" onClick={() => removeShot(s.id)} aria-label="Delete shoot" className="flex size-7 items-center justify-center rounded-full bg-black/60 text-snow backdrop-blur-sm hover:text-red-300">
+                                <Trash2 className="size-3.5" aria-hidden />
+                              </button>
+                            </span>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-2 px-2.5 py-2">
+                          <span className="size-6 shrink-0 overflow-hidden rounded-full bg-field" style={m && !m.portraitUrl ? { background: skinTint(swatchOf(m)) } : undefined}>
+                            {m?.portraitUrl && <Photo src={m.portraitUrl} alt="" />}
+                          </span>
+                          <span className="min-w-0">
+                            <span className="block truncate text-xs font-semibold text-fg">{s.modelLabel}</span>
+                            <span className="block truncate text-[10px] text-fg-3">
+                              {s.poseLabel} · {s.backdropLabel}
+                            </span>
+                          </span>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </Pane>
+          </div>
+
+          {/* ── The shoot ── */}
+          <div className="sticky bottom-0 z-20 flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-3 border-t border-edge bg-canvas px-4 py-3 md:bg-transparent md:pr-6">
+            <div className="min-w-0 text-sm">
+              <p className="truncate font-semibold text-fg">{chosen.length > 1 ? `Fit check on ${chosen.length} models` : chosen.length ? `Shoot on ${chosen[0].name}` : "Pick a model"}</p>
+              <p className="truncate text-xs tabular-nums text-fg-3">
+                {brand.aiCredits} credits left
+                {available && brand.aiCredits < total ? " · not enough for this shoot" : ""}
+              </p>
+            </div>
+            <div className="flex shrink-0 items-center gap-3">
+              {available && brand.aiCredits < total && (
+                <Link href="/billing" className="text-xs font-medium text-fg hover:underline">
+                  Buy a pack
+                </Link>
+              )}
+              <StudioButton onClick={shoot} loading={Boolean(shooting)} disabled={!canRun} className="h-11 px-5">
+                {!shooting && <Camera className="size-4" aria-hidden />}
+                {shooting ? `Shooting ${Math.min(shooting.done + 1, shooting.of)} of ${shooting.of}…` : `Shoot · ${total} credits`}
+              </StudioButton>
+            </div>
+            {status.status === "ready" && !available && <Hint className="w-full text-center">Image rendering is offline on this server. Nothing is charged.</Hint>}
+          </div>
+        </Workspace>
+      </div>
 
       <AvatarBuilder
         key={building ? "open" : "closed"}
@@ -469,69 +461,81 @@ function ModelCard({
   );
 }
 
-/** What's about to be shot (the models, the outfit pinned on), then what came back, side by side. Sized to fit the pane. */
-function Stage({
+/** The phone screen of a shoot: the picked models with the outfit pinned on, then what came back. */
+function PhoneStage({
+  brandName,
   chosen,
   outfit,
   batch,
   shooting,
   showing,
-  cols,
+  setLine,
   swatchOf,
+  onEmpty,
 }: {
+  brandName: string;
   chosen: BrandAvatar[];
   outfit: Outfit | null;
   batch: ModelShot[];
   shooting: { done: number; of: number } | null;
   showing: boolean;
-  cols: number;
+  setLine: string;
   swatchOf: (m: BrandAvatar) => string;
+  onEmpty: () => void;
 }) {
-  if (!showing && chosen.length === 0) {
+  const items = showing
+    ? Array.from({ length: shooting?.of ?? batch.length }, (_, i) => {
+        const s = batch[i];
+        return s ? { key: s.id, image: s.imageUrl, name: s.modelLabel, tint: undefined } : { key: `pending-${i}`, image: null, name: "", tint: undefined };
+      })
+    : chosen.map((m) => ({ key: m.id, image: m.portraitUrl, name: m.name, tint: skinTint(swatchOf(m)) }));
+
+  if (!items.length) {
     return (
-      <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-2 p-6 text-center">
-        <UserRound className="size-6 text-fg-3" aria-hidden />
-        <p className="text-sm font-semibold text-fg">Pick your models above</p>
-        <p className="text-xs text-fg-3">One for a shoot, up to four to compare fit.</p>
-      </div>
+      <button type="button" onClick={onEmpty} className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-ink-strong px-8 text-center">
+        <span className="flex size-16 items-center justify-center rounded-full border border-dashed border-white/40">
+          <UserRound className="size-7 text-white/80" aria-hidden />
+        </span>
+        <span className="space-y-1.5">
+          <span className="block text-sm font-semibold text-white">Your shoot shows here</span>
+          <span className="block text-[11px] text-white/60">Pick up to four of your models, add an outfit, and shoot.</span>
+        </span>
+      </button>
     );
   }
 
-  // Each figure is 3:4. The row is as wide as the pane allows, or as wide as `cols` figures are tall.
+  const one = items.length === 1;
   return (
-    <div className="fit-box flex min-h-0 flex-1 items-center justify-center p-4">
-      <div className="grid gap-2.5" style={{ width: `min(100cqw, calc(100cqh * 0.75 * ${cols}))`, gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
-        {showing
-          ? Array.from({ length: cols }, (_, i) => {
-              const shot = batch[i];
-              return (
-                <figure key={shot?.id ?? `pending-${i}`} className="relative aspect-3/4 overflow-hidden rounded-xl border border-edge bg-field">
-                  {shot ? (
-                    <>
-                      <Photo src={shot.imageUrl} alt={shot.modelLabel} className="object-top" />
-                      <MediaBadge className="absolute bottom-2 left-2 max-w-[80%] truncate">{shot.modelLabel}</MediaBadge>
-                    </>
-                  ) : (
-                    <span className="absolute inset-0 flex flex-col items-center justify-center gap-2">
-                      <span className="size-8 animate-spin rounded-full border-2 border-edge border-t-fg" />
-                      <span className="text-[11px] text-fg-3">{shooting ? "Shooting" : "Waiting"}</span>
-                    </span>
-                  )}
-                </figure>
-              );
-            })
-          : chosen.map((m) => (
-              <figure key={m.id} className="relative aspect-3/4 overflow-hidden rounded-xl border border-edge bg-field" style={{ background: m.portraitUrl ? undefined : skinTint(swatchOf(m)) }}>
-                {m.portraitUrl ? <Photo src={m.portraitUrl} alt={m.name} className="object-top" /> : <span className="absolute inset-0 flex items-center justify-center text-6xl font-semibold text-fg/20">{m.name.charAt(0)}</span>}
-                {outfit && (
-                  <span className="absolute right-2 top-2 aspect-square w-[34%] max-w-24 overflow-hidden rounded-lg bg-field shadow-md ring-2 ring-pick">
-                    <Photo src={outfit.image} alt="" />
-                  </span>
-                )}
-                <MediaBadge className="absolute bottom-2 left-2 max-w-[80%] truncate">{m.name}</MediaBadge>
-              </figure>
-            ))}
+    <div className="absolute inset-0 flex flex-col bg-ink-strong">
+      <div className="flex shrink-0 items-center gap-2 px-4 pb-2.5 pt-[13%] text-white">
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-[13px] font-semibold">{brandName}</span>
+          <span className="block text-[10px] text-white/60">{showing ? (one ? "New shoot" : "Fit check") : "On set · preview"}</span>
+        </span>
+        {outfit && (
+          <span className="size-9 shrink-0 overflow-hidden rounded-lg ring-2 ring-white/80">
+            <Photo src={outfit.image} alt={outfit.name} />
+          </span>
+        )}
       </div>
+      <div className={cn("grid min-h-0 flex-1 gap-1.5 px-1.5", one ? "grid-cols-1" : "grid-cols-2 content-start")}>
+        {items.map((it) => (
+          <figure key={it.key} className={cn("relative overflow-hidden rounded-lg bg-white/5", one ? "h-full" : "aspect-3/4")} style={it.tint && !it.image ? { background: it.tint } : undefined}>
+            {it.image ? (
+              <Photo src={it.image} alt={it.name} className="reel-fade object-top" />
+            ) : showing ? (
+              <span className="absolute inset-0 flex flex-col items-center justify-center gap-2">
+                <span className="size-8 animate-spin rounded-full border-2 border-white/25 border-t-white" />
+                <span className="text-[10px] text-white/70">Shooting</span>
+              </span>
+            ) : (
+              <span className="absolute inset-0 flex items-center justify-center text-6xl font-semibold text-white/25">{it.name.charAt(0)}</span>
+            )}
+            {it.name && <MediaBadge className="absolute bottom-2 left-2 max-w-[85%] truncate">{it.name}</MediaBadge>}
+          </figure>
+        ))}
+      </div>
+      <p className="shrink-0 truncate px-4 pb-[6%] pt-3 text-[11px] text-white/70">{setLine || "Pick a pose and backdrop"}</p>
     </div>
   );
 }
