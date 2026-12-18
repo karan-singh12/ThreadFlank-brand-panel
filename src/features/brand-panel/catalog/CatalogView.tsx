@@ -8,6 +8,7 @@ import { FilterMenu, type FilterOption } from "@/components/ui/FilterMenu";
 import { Modal } from "@/components/ui/Modal";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useAuth } from "@/features/auth/AuthProvider";
+import { cn } from "@/lib/utils";
 import { brandApi } from "../api";
 import { BrandPageHeader } from "../BrandPageHeader";
 import { BrandPage, scrollParent } from "../BrandPage";
@@ -79,6 +80,9 @@ export function CatalogView() {
   const [categoryName, setCategoryName] = useState("");
   const [collectionName, setCollectionName] = useState("");
   const [selected, setSelected] = useState<Set<string>>(new Set());
+  // Checkboxes stay off the photos until you choose Select (or tick one on hover on desktop).
+  const [selectMode, setSelectMode] = useState(false);
+  const selecting = selectMode || selected.size > 0;
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState("");
   const [toast, setToast] = useState("");
@@ -314,8 +318,19 @@ export function CatalogView() {
                   options={(facets?.categories ?? []).map((c) => ({ value: c.name, label: c.name, count: c.count }))}
                 />
                 <FilterMenu label="Sort" value={query.sort} onChange={(sort) => patch({ sort })} options={SORTS.map((s) => ({ value: s.id, label: s.label }))} />
+                <button
+                  type="button"
+                  aria-pressed={selecting}
+                  onClick={() => {
+                    if (selecting) setSelected(new Set());
+                    setSelectMode(!selecting);
+                  }}
+                  className={cn("h-10 rounded-full px-4 text-sm transition-colors", selecting ? "chip-on font-medium" : "border border-white/10 bg-control text-subtle shadow-(--shadow-control) hover:text-white")}
+                >
+                  {selecting ? "Done" : "Select"}
+                </button>
                 {filtered && (
-                  <button type="button" onClick={clear} className="h-9 rounded-full px-3 text-sm text-accent-bright hover:text-white">
+                  <button type="button" onClick={clear} className="h-10 rounded-full px-3 text-sm text-accent-bright hover:text-white">
                     Clear filters
                   </button>
                 )}
@@ -359,6 +374,7 @@ export function CatalogView() {
                     key={p.id}
                     product={p}
                     selected={selected.has(p.id)}
+                    selecting={selecting}
                     onToggleSelect={() => toggle(p.id)}
                     onEdit={() => setEditing(p)}
                     onDelete={() => {
@@ -386,26 +402,26 @@ export function CatalogView() {
       )}
 
       {selected.size > 0 && (
-        <div role="toolbar" aria-label="Bulk actions" className="fixed inset-x-3 bottom-3 z-40 mx-auto flex max-w-3xl flex-wrap items-center gap-2 rounded-3xl border border-white/12 bg-canvas/90 p-3 shadow-2xl backdrop-blur-xl sm:bottom-6">
+        <div role="toolbar" aria-label="Bulk actions" className="fixed inset-x-3 bottom-[calc(var(--app-tabbar)+0.75rem)] z-40 mx-auto flex max-w-3xl flex-wrap items-center gap-2 rounded-3xl border border-white/12 bg-canvas/90 p-3 shadow-2xl backdrop-blur-xl md:bottom-6">
           <p className="px-2 text-sm text-white">
             <span className="tabular-nums">{selected.size}</span> selected
           </p>
-          <button type="button" onClick={selectLoaded} className="text-xs text-accent-bright hover:text-white">
+          <button type="button" onClick={selectLoaded} className="h-10 px-2 text-xs text-accent-bright hover:text-white">
             Select all {Math.min(feed.items.length, BULK_MAX)} loaded
           </button>
           <div className="ml-auto flex flex-wrap gap-2">
-            <ActionButton variant="ghost" className="h-9 px-4" loading={busy} onClick={() => run("publish")}>
+            <ActionButton variant="ghost" className="h-10 px-4" loading={busy} onClick={() => run("publish")}>
               <Eye className="size-4" aria-hidden /> Go live
             </ActionButton>
-            <ActionButton variant="ghost" className="h-9 px-4" loading={busy} onClick={() => run("draft")}>
+            <ActionButton variant="ghost" className="h-10 px-4" loading={busy} onClick={() => run("draft")}>
               <EyeOff className="size-4" aria-hidden /> Hide
             </ActionButton>
-            <ActionButton variant="ghost" className="h-9 px-4" loading={busy} onClick={() => void checkPhotos()} title={selected.size > PHOTO_CHECK_MAX ? `Checks the first ${PHOTO_CHECK_MAX}` : "Checks each main photo for try-on"}>
+            <ActionButton variant="ghost" className="h-10 px-4" loading={busy} onClick={() => void checkPhotos()} title={selected.size > PHOTO_CHECK_MAX ? `Checks the first ${PHOTO_CHECK_MAX}` : "Checks each main photo for try-on"}>
               <Camera className="size-4" aria-hidden /> Check photos
             </ActionButton>
             <ActionButton
               variant="ghost"
-              className="h-9 px-4"
+              className="h-10 px-4"
               onClick={() => {
                 setActionError("");
                 setCollectionName("");
@@ -416,7 +432,7 @@ export function CatalogView() {
             </ActionButton>
             <ActionButton
               variant="ghost"
-              className="h-9 px-4"
+              className="h-10 px-4"
               onClick={() => {
                 setActionError("");
                 setCategoryName(categoryChoices[0] ?? "");
@@ -427,7 +443,7 @@ export function CatalogView() {
             </ActionButton>
             <ActionButton
               variant="danger"
-              className="h-9 px-4"
+              className="h-10 px-4"
               onClick={() => {
                 setActionError("");
                 setDeleting({});
@@ -435,7 +451,15 @@ export function CatalogView() {
             >
               <Trash2 className="size-4" aria-hidden /> Delete
             </ActionButton>
-            <button type="button" onClick={() => setSelected(new Set())} aria-label="Clear selection" className="flex size-9 items-center justify-center rounded-full text-muted hover:text-white">
+            <button
+              type="button"
+              onClick={() => {
+                setSelected(new Set());
+                setSelectMode(false);
+              }}
+              aria-label="Clear selection"
+              className="flex size-10 items-center justify-center rounded-full text-muted hover:text-white"
+            >
               <X className="size-4" />
             </button>
           </div>

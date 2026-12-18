@@ -14,6 +14,13 @@ const nextConfig: NextConfig = {
   images: {
     unoptimized: true,
   },
+  // The tabs are labelled Video shoot and Model shoot; send the names people type to their pages.
+  async redirects() {
+    return [
+      { source: "/video-shoot", destination: "/ai-studio", permanent: false },
+      { source: "/studio", destination: "/ai-studio", permanent: false },
+    ];
+  },
   async rewrites() {
     if (!proxyTarget) return [];
     return {

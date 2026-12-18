@@ -31,7 +31,22 @@ function photoBadge(product: ProductItem) {
 }
 
 /** One garment: photo first, then price, the buy-redirect and its numbers. */
-export function ProductCard({ product, selected, onToggleSelect, onEdit, onDelete }: { product: ProductItem; selected: boolean; onToggleSelect: () => void; onEdit: () => void; onDelete: () => void }) {
+export function ProductCard({
+  product,
+  selected,
+  selecting = false,
+  onToggleSelect,
+  onEdit,
+  onDelete,
+}: {
+  product: ProductItem;
+  selected: boolean;
+  /** Select mode: the checkbox shows on every card. Otherwise only on hover or keyboard focus. */
+  selecting?: boolean;
+  onToggleSelect: () => void;
+  onEdit: () => void;
+  onDelete: () => void;
+}) {
   const { token } = useAuth();
   const image = product.images?.[0];
   const host = hostOf(product.buyUrl);
@@ -49,17 +64,23 @@ export function ProductCard({ product, selected, onToggleSelect, onEdit, onDelet
           </span>
         )}
         <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-[#010214]/80 via-transparent to-transparent" />
+        {/* A 40px hit area around a 24px box. Off the photo until select mode or hover. */}
         <button
           type="button"
           role="checkbox"
           aria-checked={selected}
           aria-label={`Select ${product.title}`}
           onClick={onToggleSelect}
-          className={cn("absolute left-2.5 top-2.5 z-10 flex size-6 items-center justify-center rounded-md border backdrop-blur-md transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-bright", selected ? "border-transparent bg-accent text-snow" : "border-white/40 bg-canvas/70 text-transparent hover:border-white")}
+          className={cn(
+            "group/check absolute left-1 top-1 z-10 flex size-10 items-center justify-center rounded-lg transition-opacity focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent-bright",
+            selecting || selected ? "opacity-100" : "opacity-0 group-hover:opacity-100 [@media(hover:none)]:pointer-events-none [@media(hover:none)]:opacity-0"
+          )}
         >
-          <Check className="size-4" aria-hidden />
+          <span className={cn("flex size-6 items-center justify-center rounded-md border backdrop-blur-md transition-colors", selected ? "border-transparent bg-accent text-snow" : "border-white/40 bg-canvas/70 text-transparent group-hover/check:border-white")}>
+            <Check className="size-4" aria-hidden />
+          </span>
         </button>
-        <div className="absolute left-11 right-2.5 top-2.5 flex flex-wrap gap-1.5">
+        <div className={cn("absolute right-2.5 top-2.5 flex flex-wrap gap-1.5", selecting || selected ? "left-11" : "left-2.5")}>
           {product.featured && <Badge tone="success" className="bg-canvas/80 backdrop-blur-md">★ Featured</Badge>}
           {product.status !== "PUBLISHED" && <Badge tone="warning" className="bg-canvas/80 backdrop-blur-md">Draft</Badge>}
           {photoBadge(product)}
@@ -76,7 +97,10 @@ export function ProductCard({ product, selected, onToggleSelect, onEdit, onDelet
       </div>
 
       <div className="px-1 pt-3">
-        <h3 className="truncate text-sm text-white">{product.title}</h3>
+        {/* Up to two lines, with the full name on hover, so long names aren't cut to "HRX by Hrithik Ro…". */}
+        <h3 className="line-clamp-2 text-sm leading-snug text-white" title={product.title}>
+          {product.title}
+        </h3>
         <p className="mt-0.5 flex items-center justify-between text-xs">
           <span className="font-medium text-ink-soft">{product.price > 0 ? formatRupee(product.price) : "Price not set"}</span>
           <span className="truncate pl-2 text-muted" title={product.collection ? `${product.category} · ${product.collection}` : product.category}>{product.collection ?? product.category}</span>

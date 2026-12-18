@@ -318,6 +318,9 @@ html:not([data-theme="light"]) .light-only {
 html {
   background: var(--color-canvas);
   scroll-behavior: smooth;
+  /* Reserve the scrollbar's lane on every page, so the header and tab bar keep one width whether
+     or not the page scrolls. */
+  scrollbar-gutter: stable;
 }
 
 /* In-page anchors (#how, #features…) land below the fixed navbar. */
@@ -539,7 +542,13 @@ body {
 .scroll-area {
   scrollbar-width: thin;
   scrollbar-color: var(--color-line) transparent;
-  overscroll-behavior: contain;
+}
+/* Only where a region really scrolls inside a fixed page (tablets and up). On phones the page
+   scrolls the window, and `contain` there would stop a swipe from carrying on to the page. */
+@media (width >= 48rem) {
+  .scroll-area {
+    overscroll-behavior: contain;
+  }
 }
 .scroll-area:hover,
 .scroll-area:focus-within {

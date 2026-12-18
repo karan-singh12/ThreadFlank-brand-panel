@@ -434,10 +434,11 @@ function PickCard({ image, title, sub, on, disabled, onClick }: { image: string;
       <span className="relative block aspect-3/4 overflow-hidden bg-field-hi">
         {image ? <Photo src={image} alt="" className="object-top transition-transform duration-500 group-hover:scale-[1.03]" /> : <Shirt className="absolute inset-0 m-auto size-5 text-fg-3" aria-hidden />}
       </span>
-      <span className="flex items-center gap-2 px-2.5 py-2">
+      <span className="flex items-start gap-2 px-2.5 py-2">
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-xs font-medium text-fg">{title}</span>
-          {sub && <span className="block truncate text-[10px] text-fg-3 tabular-nums">{sub}</span>}
+          {/* Two lines for long names; the button's title shows the whole name on hover. */}
+          <span className="line-clamp-2 text-xs font-medium leading-snug text-fg">{title}</span>
+          {sub && <span className="block truncate text-[11px] text-fg-3 tabular-nums">{sub}</span>}
         </span>
         <span className={cn("flex size-7 shrink-0 items-center justify-center rounded-full transition-colors", on ? "bg-pick text-ink-strong" : "border border-edge text-fg-2 group-hover:border-fg-3 group-hover:text-fg")}>
           {on ? <Check className="size-3.5" aria-hidden /> : <Plus className="size-3.5" aria-hidden />}

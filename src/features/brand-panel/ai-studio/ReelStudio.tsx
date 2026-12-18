@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type ReactNode } from "react";
-import { ArrowLeft, ArrowRight, Check, ChevronRight, Play, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, ChevronRight, Eye, Play, X } from "lucide-react";
 import { Photo } from "@/components/ui/Photo";
 import { LogoMark } from "@/components/ui/LogoMark";
 import { useAuth } from "@/features/auth/AuthProvider";
@@ -281,9 +281,11 @@ export function ReelStudio({ hidden }: { hidden?: boolean }) {
             :`${minShots - clips.length} more ${minShots - clips.length === 1 ? "outfit" : "outfits"} to make a reel.`;
 
   return (
-    <div className={cn("scroll-area flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto md:flex-row md:gap-5 md:overflow-visible md:pb-4", hidden && "hidden")}>
+    // Phones: the page scrolls as a whole (no inner scroller to trap touch), steps first, the phone
+    // after them. Tablets and up: one screen, the phone on the left, the steps scrolling beside it.
+    <div className={cn("flex flex-col gap-4 md:min-h-0 md:flex-1 md:flex-row md:gap-5 md:pb-4", hidden && "hidden")}>
       {/* ── Left: the phone, as tall as the page ── */}
-      <div className="studio-phone-col relative flex h-[72dvh] shrink-0 flex-col items-center gap-3 md:h-auto">
+      <div id="reel-preview" className="studio-phone-col relative order-last flex h-[min(70dvh,560px)] shrink-0 scroll-mt-[calc(var(--app-header)+1rem)] flex-col items-center gap-3 md:order-none md:h-auto">
         {/* A soft light behind the phone, so it stands on a stage rather than in an empty column */}
         <div aria-hidden className="dark-only pointer-events-none absolute inset-x-[-20%] top-[12%] bottom-[18%] rounded-full bg-[radial-gradient(closest-side,rgba(124,92,255,0.16),rgba(31,143,255,0.06)_60%,transparent)] blur-2xl" />
         <PhonePreview
@@ -322,7 +324,12 @@ export function ReelStudio({ hidden }: { hidden?: boolean }) {
       </div>
 
       {/* ── Right: step 1 picks the outfits, step 2 is the brief the reel is generated from ── */}
-      <Workspace bare className="relative flex shrink-0 flex-col md:min-h-0 md:min-w-0 md:flex-1 md:shrink md:overflow-hidden">
+      <Workspace bare className="relative flex flex-col md:min-h-0 md:min-w-0 md:flex-1 md:overflow-hidden">
+        {/* Phones only: the preview sits below the steps, so say it's there. */}
+        <a href="#reel-preview" className="mb-3 flex h-10 items-center justify-center gap-2 rounded-full border border-edge bg-field text-sm font-medium text-fg md:hidden">
+          <Eye className="size-4" aria-hidden />
+          Preview on phone
+        </a>
         {error && <ErrorBar message={error} onClose={() => setError("")} />}
         {toast && (
           <p role="status" className="absolute left-1/2 top-3 z-40 flex -translate-x-1/2 items-center gap-1.5 rounded-full border border-edge bg-panel px-3.5 py-1.5 text-xs font-medium text-fg shadow-(--shadow-pop)">
@@ -408,7 +415,7 @@ export function ReelStudio({ hidden }: { hidden?: boolean }) {
 
         {/* ── The bar: picked outfits and Next, the timeline and Create, or a finished reel's actions ── */}
         {(open || clips.length > 0) && (
-          <div className="sticky bottom-0 z-20 shrink-0 space-y-3 border-t border-edge bg-canvas px-3 py-3 sm:px-4 md:bg-transparent md:pr-6">
+          <div className="sticky bottom-[var(--app-tabbar)] z-20 shrink-0 space-y-3 border-t border-edge bg-canvas px-3 py-3 sm:px-4 md:bottom-0 md:bg-transparent md:pr-6">
             {open ? (
               <div className="flex flex-wrap items-center gap-3">
                 <span className="relative aspect-9/16 w-9 shrink-0 overflow-hidden rounded-md bg-field-hi ring-1 ring-edge">

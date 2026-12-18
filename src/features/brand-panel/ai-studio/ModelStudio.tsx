@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useRef, useState, type ChangeEvent } from "react";
-import { Camera, Download, Plus, RefreshCw, Shirt, Trash2, Upload, UserRound, X } from "lucide-react";
+import { forwardRef, useMemo, useRef, useState, type ChangeEvent, type ReactNode } from "react";
+import { Camera, Check, Download, Eye, Plus, RefreshCw, Shirt, Trash2, Upload, UserRound, X } from "lucide-react";
 import { Photo } from "@/components/ui/Photo";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useAuth } from "@/features/auth/AuthProvider";
@@ -18,7 +18,7 @@ import { BackdropTile, loadModelPresets, loadModelShots, loadModelStatus } from 
 import { MAX_UPLOAD_MB, readAsDataUrl } from "./motion";
 import { PhoneShell } from "./PhonePreview";
 import { DESIGNS, SHOW_SAMPLES, isSampleId, sampleAvatars, sampleShots } from "./samples";
-import { Chip, ErrorBar, Hint, MediaBadge, Pane, Section, StudioButton, StudioInput, Switcher, Workspace, pickRing } from "./studio-ui";
+import { Chip, ErrorBar, Hint, MediaBadge, Section, StudioButton, StudioInput, Switcher, Workspace, pickRing } from "./studio-ui";
 
 const loadAvatars = brandApi.avatars;
 /** Models one fit check shoots the same outfit on at once. */
@@ -195,11 +195,23 @@ export function ModelStudio({ hidden }: { hidden?: boolean }) {
 
   const setLine = [pose?.label, backdrop?.label, framing?.label].filter(Boolean).join(" · ");
 
+  // What still stands between the brand and the Shoot button, shown beside it so a grey button is never a mystery.
+  const shortOfCredits = available && brand.aiCredits < total;
+  const checklist = [
+    { id: "model", label: chosen.length > 1 ? `${chosen.length} models picked` : chosen.length ? `Model: ${chosen[0].name}` : "Pick a model", done: chosen.length > 0 },
+    { id: "outfit", label: outfit ? `Outfit: ${outfit.name}` : "Add an outfit", done: Boolean(outfit) },
+    { id: "look", label: setLine || "Pick a pose and backdrop", done: Boolean(pose && backdrop) },
+    { id: "credits", label: shortOfCredits ? `Needs ${total} credits, you have ${brand.aiCredits}` : `${total} credits · ${brand.aiCredits} left`, done: !shortOfCredits },
+  ];
+  const lookDone = Boolean(pose && backdrop);
+
   return (
     <>
-      <div className={cn("scroll-area flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto md:flex-row md:gap-5 md:overflow-visible md:pb-4", hidden && "hidden")}>
+      {/* Phones: the page scrolls as a whole (no inner scroller), with the steps first and the phone
+          preview after them. Tablets and up: one screen, the phone on the left, the steps scrolling. */}
+      <div className={cn("flex flex-col gap-4 md:min-h-0 md:flex-1 md:flex-row md:gap-5 md:pb-4", hidden && "hidden")}>
         {/* ── Left: the phone, showing what's on set, then what came back ── */}
-        <div className="studio-phone-col flex h-[72dvh] shrink-0 flex-col md:h-auto">
+        <div id="model-preview" className="studio-phone-col order-last flex h-[min(70dvh,560px)] shrink-0 scroll-mt-[calc(var(--app-header)+1rem)] flex-col md:order-none md:h-auto">
           <PhoneShell className="min-h-0 flex-1">
             <PhoneStage
               brandName={brand.name}
@@ -215,60 +227,68 @@ export function ModelStudio({ hidden }: { hidden?: boolean }) {
           </PhoneShell>
         </div>
 
-        {/* ── Right: everything in one scroll ── */}
-        <Workspace bare className="relative flex shrink-0 flex-col md:min-h-0 md:min-w-0 md:flex-1 md:shrink md:overflow-hidden">
+        {/* ── Right: four numbered steps, then the gallery ── */}
+        <Workspace bare className="relative flex flex-col md:min-h-0 md:min-w-0 md:flex-1 md:overflow-hidden">
           {error && <ErrorBar message={error} onClose={() => setError("")} />}
 
-          <div className="scroll-area md:min-h-0 md:flex-1 md:overflow-y-auto">
-            {/* Your models */}
-            <section ref={castRef} className="border-b border-edge py-4">
-              <div className="flex items-center gap-2 px-4 pb-3">
-                <h2 className="text-[13px] font-semibold text-fg">Your models</h2>
-                <span className="truncate text-xs text-fg-3 tabular-nums">{chosen.length ? `${chosen.length} picked · up to ${MAX_FIT} per shoot` : `Pick up to ${MAX_FIT}`}</span>
-              </div>
-              <div className="no-scrollbar flex snap-x gap-2.5 overflow-x-auto px-4 pb-1">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setBuildError("");
-                    setBuilding(true);
-                  }}
-                  disabled={realModels.length >= options.max}
-                  className="flex aspect-3/4 w-[96px] shrink-0 snap-start flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-edge bg-field px-2 text-center transition-colors hover:border-fg-3 disabled:opacity-40 sm:w-[124px]"
-                >
-                  <span className="flex size-10 items-center justify-center rounded-full bg-pick text-ink-strong">
-                    <Plus className="size-5" aria-hidden />
-                  </span>
-                  <span className="space-y-0.5">
-                    <span className="block text-xs font-semibold text-fg">New model</span>
-                    <span className="block text-[10px] text-fg-3">Body, skin, age, hair</span>
-                  </span>
-                </button>
-                {avatars.status === "loading"
-                  ? Array.from({ length: 3 }, (_, i) => <Skeleton key={i} className="aspect-3/4 w-[96px] shrink-0 sm:w-[124px]" />)
-                  : models.map((m) => (
-                      <ModelCard
-                        key={m.id}
-                        model={m}
-                        swatch={swatchOf(m)}
-                        ageLabel={options.ages.find((a) => a.id === m.ageRange)?.label ?? m.ageRange}
-                        on={picks.includes(m.id)}
-                        order={picks.indexOf(m.id)}
-                        rendering={rendering === m.id}
-                        canRender={available}
-                        cost={cost}
-                        onToggle={() => {
-                          toggle(m.id);
-                          setBatch([]);
-                        }}
-                        onRender={() => renderPortrait(m)}
-                        onDelete={() => removeModel(m)}
-                      />
-                    ))}
-              </div>
-            </section>
+          <div className="scroll-area space-y-3 md:min-h-0 md:flex-1 md:overflow-y-auto md:pb-4 md:pr-6">
+            {/* Phones only: the preview sits below the steps, so say it's there. */}
+            <a href="#model-preview" className="flex h-10 items-center justify-center gap-2 rounded-full border border-edge bg-field text-sm font-medium text-fg md:hidden">
+              <Eye className="size-4" aria-hidden />
+              Preview on phone
+            </a>
 
-            <Pane title="Outfit" meta={outfit ? outfit.name : "A design or catalog piece"} className="border-b border-edge" bodyClassName="p-4">
+            <StepCard n={1} title="Model" done={chosen.length > 0} meta={`${chosen.length} of ${MAX_FIT} picked`} ref={castRef}>
+              <ul className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 xl:grid-cols-5">
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setBuildError("");
+                      setBuilding(true);
+                    }}
+                    disabled={realModels.length >= options.max}
+                    className="flex aspect-3/4 w-full flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-edge bg-field px-2 text-center transition-colors hover:border-fg-3 disabled:opacity-40"
+                  >
+                    <span className="flex size-10 items-center justify-center rounded-full bg-pick text-ink-strong">
+                      <Plus className="size-5" aria-hidden />
+                    </span>
+                    <span className="space-y-0.5">
+                      <span className="block text-xs font-semibold text-fg">New model</span>
+                      <span className="block text-[11px] leading-tight text-fg-3">Body, skin, age, hair</span>
+                    </span>
+                  </button>
+                </li>
+                {avatars.status === "loading"
+                  ? Array.from({ length: 3 }, (_, i) => (
+                      <li key={i}>
+                        <Skeleton className="aspect-3/4 w-full" />
+                      </li>
+                    ))
+                  : models.map((m) => (
+                      <li key={m.id}>
+                        <ModelCard
+                          model={m}
+                          swatch={swatchOf(m)}
+                          ageLabel={options.ages.find((a) => a.id === m.ageRange)?.label ?? m.ageRange}
+                          on={picks.includes(m.id)}
+                          order={picks.indexOf(m.id)}
+                          rendering={rendering === m.id}
+                          canRender={available}
+                          cost={cost}
+                          onToggle={() => {
+                            toggle(m.id);
+                            setBatch([]);
+                          }}
+                          onRender={() => renderPortrait(m)}
+                          onDelete={() => removeModel(m)}
+                        />
+                      </li>
+                    ))}
+              </ul>
+            </StepCard>
+
+            <StepCard n={2} title="Outfit" done={Boolean(outfit)} meta={outfit ? outfit.name : "A design or catalog piece"}>
               <OutfitPicker
                 outfit={outfit}
                 onPick={(o) => {
@@ -277,40 +297,86 @@ export function ModelStudio({ hidden }: { hidden?: boolean }) {
                 }}
                 onUpload={onUpload}
               />
-            </Pane>
+            </StepCard>
 
-            <Pane title="Pose and set" meta={setLine || undefined} className="border-b border-edge" bodyClassName="space-y-6 p-4">
-              {presets.status === "loading" ? (
-                <Skeleton className="h-24" />
-              ) : (
-                <>
-                  <Section label="Pose">
-                    <div role="radiogroup" aria-label="Pose" className="flex flex-wrap gap-2">
-                      {poses.map((p) => (
-                        <Chip key={p.id} role="radio" aria-checked={pose?.id === p.id} on={pose?.id === p.id} onClick={() => setPoseId(p.id)}>
-                          {p.label}
-                        </Chip>
-                      ))}
-                    </div>
-                  </Section>
-                  <Section label="Backdrop" meta={backdrop?.label}>
-                    <div role="radiogroup" aria-label="Backdrop" className="flex flex-wrap gap-2.5">
-                      {backdrops.map((b) => (
-                        <BackdropTile key={b.id} swatch={b.swatch} label={b.label} selected={backdrop?.id === b.id} onSelect={() => setBackdropId(b.id)} />
-                      ))}
-                    </div>
-                  </Section>
-                  {framings.length > 0 && (
-                    <Section label="Framing">
-                      <Switcher label="Framing" value={framing?.id ?? ""} onChange={setFramingId} options={framings.map((f) => ({ id: f.id, label: f.label }))} />
+            <StepCard n={3} title="Look" done={lookDone} meta={setLine || undefined}>
+              <div className="space-y-6">
+                {presets.status === "loading" ? (
+                  <Skeleton className="h-24" />
+                ) : (
+                  <>
+                    <Section label="Pose">
+                      <div role="radiogroup" aria-label="Pose" className="flex flex-wrap gap-2">
+                        {poses.map((p) => (
+                          <Chip key={p.id} role="radio" aria-checked={pose?.id === p.id} on={pose?.id === p.id} onClick={() => setPoseId(p.id)}>
+                            {p.label}
+                          </Chip>
+                        ))}
+                      </div>
                     </Section>
-                  )}
-                </>
-              )}
-              <StudioInput label="Direction (optional)" value={direction} onChange={setDirection} max={300} placeholder="Gold jhumkas, hair tucked behind one ear" />
-            </Pane>
+                    <Section label="Backdrop" meta={backdrop?.label}>
+                      <div role="radiogroup" aria-label="Backdrop" className="flex flex-wrap gap-3">
+                        {backdrops.map((b) => (
+                          <div key={b.id} className="flex w-16 flex-col items-center gap-1.5">
+                            <BackdropTile swatch={b.swatch} label={b.label} selected={backdrop?.id === b.id} onSelect={() => setBackdropId(b.id)} />
+                            <span aria-hidden className={cn("line-clamp-2 text-center text-[11px] leading-tight", backdrop?.id === b.id ? "font-medium text-fg" : "text-fg-3")}>
+                              {b.label}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </Section>
+                    {framings.length > 0 && (
+                      <Section label="Framing">
+                        <Switcher label="Framing" value={framing?.id ?? ""} onChange={setFramingId} options={framings.map((f) => ({ id: f.id, label: f.label }))} />
+                      </Section>
+                    )}
+                  </>
+                )}
+                <StudioInput label="Direction (optional)" value={direction} onChange={setDirection} max={300} placeholder="Gold jhumkas, hair tucked behind one ear" />
+              </div>
+            </StepCard>
 
-            <Pane title="Your shoots" meta={gallery.length > 0 ? gallery.length : undefined} bodyClassName="p-4">
+            {/* Step 4: a summary with what is still missing, the cost, and the Shoot button. */}
+            <StepCard n={4} title="Shoot" done={canRun} meta={chosen.length > 1 ? `Fit check on ${chosen.length} models` : undefined}>
+              <ul className="space-y-2">
+                {checklist.map((c) => (
+                  <li key={c.id} className="flex items-center gap-2.5 text-sm">
+                    <span
+                      aria-hidden
+                      className={cn("flex size-5 shrink-0 items-center justify-center rounded-full", c.done ? "bg-pick text-ink-strong" : "border border-dashed border-fg-3 text-fg-3")}
+                    >
+                      {c.done ? <Check className="size-3" strokeWidth={3} /> : null}
+                    </span>
+                    <span className={cn("min-w-0 truncate", c.done ? "text-fg-2" : "font-medium text-fg")}>
+                      <span className="sr-only">{c.done ? "Done: " : "To do: "}</span>
+                      {c.label}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-4 flex flex-wrap items-center gap-3">
+                <StudioButton onClick={shoot} loading={Boolean(shooting)} disabled={!canRun} className="h-11 flex-1 px-5">
+                  {!shooting && <Camera className="size-4" aria-hidden />}
+                  {shooting ? `Shooting ${Math.min(shooting.done + 1, shooting.of)} of ${shooting.of}…` : `Shoot · ${total} credits`}
+                </StudioButton>
+                {shortOfCredits && (
+                  <Link href="/billing" className="flex h-11 items-center rounded-full border border-edge px-4 text-sm font-medium text-fg hover:bg-field-hi">
+                    Buy a pack
+                  </Link>
+                )}
+              </div>
+              {status.status === "ready" && !available && <Hint className="mt-3 text-center">Image rendering is offline on this server. Nothing is charged.</Hint>}
+            </StepCard>
+
+            {/* Results */}
+            <section aria-labelledby="model-shoots" className="pt-3">
+              <div className="flex items-center gap-2 px-1 pb-3">
+                <h2 id="model-shoots" className="text-sm font-semibold text-fg">
+                  Your shoots
+                </h2>
+                {gallery.length > 0 && <span className="text-xs tabular-nums text-fg-3">{gallery.length}</span>}
+              </div>
               {shots.status === "loading" ? (
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
                   {Array.from({ length: 6 }, (_, i) => (
@@ -333,11 +399,11 @@ export function ModelStudio({ hidden }: { hidden?: boolean }) {
                           </span>
                           {!isSampleId(s.id) && (
                             <span className="absolute right-1.5 top-1.5 flex gap-1 opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100">
-                              <a href={assetUrl(s.imageUrl)} download aria-label="Download" className="flex size-7 items-center justify-center rounded-full bg-black/60 text-snow backdrop-blur-sm hover:bg-black/80">
-                                <Download className="size-3.5" aria-hidden />
+                              <a href={assetUrl(s.imageUrl)} download aria-label="Download" className="flex size-9 items-center justify-center rounded-full bg-black/60 text-snow backdrop-blur-sm hover:bg-black/80">
+                                <Download className="size-4" aria-hidden />
                               </a>
-                              <button type="button" onClick={() => removeShot(s.id)} aria-label="Delete shoot" className="flex size-7 items-center justify-center rounded-full bg-black/60 text-snow backdrop-blur-sm hover:text-red-300">
-                                <Trash2 className="size-3.5" aria-hidden />
+                              <button type="button" onClick={() => removeShot(s.id)} aria-label="Delete shoot" className="flex size-9 items-center justify-center rounded-full bg-black/60 text-snow backdrop-blur-sm hover:text-red-300">
+                                <Trash2 className="size-4" aria-hidden />
                               </button>
                             </span>
                           )}
@@ -348,7 +414,7 @@ export function ModelStudio({ hidden }: { hidden?: boolean }) {
                           </span>
                           <span className="min-w-0">
                             <span className="block truncate text-xs font-semibold text-fg">{s.modelLabel}</span>
-                            <span className="block truncate text-[10px] text-fg-3">
+                            <span className="block truncate text-[11px] text-fg-3">
                               {s.poseLabel} · {s.backdropLabel}
                             </span>
                           </span>
@@ -358,30 +424,7 @@ export function ModelStudio({ hidden }: { hidden?: boolean }) {
                   })}
                 </ul>
               )}
-            </Pane>
-          </div>
-
-          {/* ── The shoot ── */}
-          <div className="sticky bottom-0 z-20 flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-3 border-t border-edge bg-canvas px-4 py-3 md:bg-transparent md:pr-6">
-            <div className="min-w-0 text-sm">
-              <p className="truncate font-semibold text-fg">{chosen.length > 1 ? `Fit check on ${chosen.length} models` : chosen.length ? `Shoot on ${chosen[0].name}` : "Pick a model"}</p>
-              <p className="truncate text-xs tabular-nums text-fg-3">
-                {brand.aiCredits} credits left
-                {available && brand.aiCredits < total ? " · not enough for this shoot" : ""}
-              </p>
-            </div>
-            <div className="flex shrink-0 items-center gap-3">
-              {available && brand.aiCredits < total && (
-                <Link href="/billing" className="text-xs font-medium text-fg hover:underline">
-                  Buy a pack
-                </Link>
-              )}
-              <StudioButton onClick={shoot} loading={Boolean(shooting)} disabled={!canRun} className="h-11 px-5">
-                {!shooting && <Camera className="size-4" aria-hidden />}
-                {shooting ? `Shooting ${Math.min(shooting.done + 1, shooting.of)} of ${shooting.of}…` : `Shoot · ${total} credits`}
-              </StudioButton>
-            </div>
-            {status.status === "ready" && !available && <Hint className="w-full text-center">Image rendering is offline on this server. Nothing is charged.</Hint>}
+            </section>
           </div>
         </Workspace>
       </div>
@@ -401,6 +444,25 @@ export function ModelStudio({ hidden }: { hidden?: boolean }) {
     </>
   );
 }
+
+/** One numbered step of the shoot, in its own card: the number turns into a tick once it is done. */
+const StepCard = forwardRef<HTMLElement, { n: number; title: string; meta?: string; done: boolean; children: ReactNode }>(function StepCard({ n, title, meta, done, children }, ref) {
+  return (
+    <section ref={ref} aria-label={`Step ${n}: ${title}`} className="scroll-mt-[calc(var(--app-header)+1rem)] rounded-2xl border border-edge bg-panel p-4">
+      <header className="mb-4 flex items-center gap-2.5">
+        <span
+          aria-hidden
+          className={cn("flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold tabular-nums", done ? "bg-pick text-ink-strong" : "border border-edge bg-field-hi text-fg")}
+        >
+          {done ? <Check className="size-3.5" strokeWidth={3} /> : n}
+        </span>
+        <h2 className="text-sm font-semibold text-fg">{title}</h2>
+        {meta && <span className="min-w-0 truncate text-xs tabular-nums text-fg-3">{meta}</span>}
+      </header>
+      {children}
+    </section>
+  );
+});
 
 function ModelCard({
   model,
@@ -429,7 +491,7 @@ function ModelCard({
 }) {
   const sample = isSampleId(model.id);
   return (
-    <div className="group relative w-[84px] shrink-0 snap-start sm:w-[124px]">
+    <div className="group relative w-full">
       <button type="button" onClick={onToggle} aria-pressed={on} aria-label={`${on ? "Unpick" : "Pick"} ${model.name}`} className="block w-full text-left">
         <span className={cn("relative block aspect-3/4 overflow-hidden rounded-xl bg-field", pickRing(on))} style={model.portraitUrl ? undefined : { background: skinTint(swatch) }}>
           {model.portraitUrl ? (
@@ -440,20 +502,20 @@ function ModelCard({
           <span className={cn("absolute right-1.5 top-1.5 flex size-5 items-center justify-center rounded-full text-[10px] font-semibold tabular-nums", on ? "bg-pick text-ink-strong" : "bg-black/55 text-snow")}>{on ? order + 1 : null}</span>
           {sample && <MediaBadge className="absolute bottom-1.5 left-1.5">Sample</MediaBadge>}
         </span>
-        <span className="mt-1.5 block truncate text-xs font-semibold text-fg">{model.name}</span>
-        <span className="block truncate text-[10px] text-fg-3">
+        <span className="mt-1.5 block truncate text-xs font-semibold text-fg" title={model.name}>{model.name}</span>
+        <span className="block truncate text-[11px] text-fg-3">
           {model.bodyLabel} · {ageLabel}
         </span>
       </button>
       {!sample && (
         <div className="absolute left-1.5 top-1.5 flex gap-1 opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100">
           {!model.portraitUrl && canRender && (
-            <button type="button" onClick={onRender} disabled={rendering} title={`Render portrait · ${cost} credits`} aria-label="Render portrait" className="flex size-6 items-center justify-center rounded-full bg-black/60 text-snow backdrop-blur-sm hover:bg-black/80 disabled:opacity-60">
-              <RefreshCw className={cn("size-3", rendering && "animate-spin")} aria-hidden />
+            <button type="button" onClick={onRender} disabled={rendering} title={`Render portrait · ${cost} credits`} aria-label="Render portrait" className="flex size-8 items-center justify-center rounded-full bg-black/60 text-snow backdrop-blur-sm hover:bg-black/80 disabled:opacity-60">
+              <RefreshCw className={cn("size-3.5", rendering && "animate-spin")} aria-hidden />
             </button>
           )}
-          <button type="button" onClick={onDelete} aria-label={`Delete ${model.name}`} className="flex size-6 items-center justify-center rounded-full bg-black/60 text-snow backdrop-blur-sm hover:text-red-300">
-            <Trash2 className="size-3" aria-hidden />
+          <button type="button" onClick={onDelete} aria-label={`Delete ${model.name}`} className="flex size-8 items-center justify-center rounded-full bg-black/60 text-snow backdrop-blur-sm hover:text-red-300">
+            <Trash2 className="size-3.5" aria-hidden />
           </button>
         </div>
       )}
