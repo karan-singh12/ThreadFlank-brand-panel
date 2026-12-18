@@ -10,6 +10,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { brandApi } from "../api";
 import { useReadyPanel } from "../BrandPanelProvider";
 import { BrandPage } from "../BrandPage";
+import { BrandAvatar } from "../BrandAvatar";
 import { useResource } from "../useResource";
 
 /**
@@ -58,10 +59,7 @@ export function LookbookView() {
         <div className="print-invoice mx-auto max-w-3xl space-y-6 print:space-y-0">
           <section className="flex aspect-[1/1.414] flex-col justify-between rounded-2xl bg-snow p-10 text-[#1b1a2e] shadow-xl print:break-after-page print:rounded-none print:shadow-none">
             <div className="flex items-center gap-3">
-              {brand.logo ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={brand.logo} alt="" className="size-12 rounded-full object-cover" />
-              ) : null}
+              <BrandAvatar name={brand.name} src={brand.logo} className="size-12 text-base" />
               <p className="text-sm uppercase tracking-[0.2em] text-black/60">{brand.name}</p>
             </div>
             {/* eslint-disable-next-line @next/next/no-img-element */}

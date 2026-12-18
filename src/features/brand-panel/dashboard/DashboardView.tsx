@@ -183,7 +183,7 @@ function Performance({ days }: { days: number }) {
               onClick={() => setMeasure(x.id)}
               className={cn(
                 "relative rounded-2xl p-3.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-bright sm:p-4",
-                on ? "bg-white/[0.07] ring-1 ring-white/30" : "ring-1 ring-white/6 hover:bg-white/[0.04] hover:ring-white/15"
+                on ? "bg-white/[0.07] ring-1 ring-accent-bright/50 in-data-[theme=light]:bg-accent/[0.05]" : "ring-1 ring-white/6 hover:bg-white/[0.03]"
               )}
             >
               <span className="flex items-center justify-between gap-2 text-xs text-muted">

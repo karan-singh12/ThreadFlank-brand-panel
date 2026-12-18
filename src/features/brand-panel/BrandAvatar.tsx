@@ -13,9 +13,8 @@ const initials = (name: string) =>
     .join("") || "?";
 
 /**
- * Brand logo on a neutral light tile, shown whole (object-contain with a little padding) so a wide
- * or dark logo stays readable at any size. With no logo, or one that fails to load, the brand's
- * initials on the accent colour.
+ * Brand logo filling its circle (object-cover, edge to edge). With no logo, or one that fails to
+ * load, the brand's initials on the accent colour.
  */
 export function BrandAvatar({ name, src, className }: { name: string; src?: string; className?: string }) {
   const [failed, setFailed] = useState<string | null>(null);
@@ -23,15 +22,12 @@ export function BrandAvatar({ name, src, className }: { name: string; src?: stri
   return (
     <span
       className={cn(
-        "flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full font-medium ring-1 ring-white/15",
-        show ? "bg-snow" : "bg-accent text-snow",
+        "flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-accent font-medium text-snow ring-1 ring-white/15",
         className
       )}
     >
       {show ? (
-        <span className="relative block size-full p-[12%]">
-          <Photo src={src!} alt={`${name} logo`} fit="contain" onFail={() => setFailed(src ?? null)} />
-        </span>
+        <Photo src={src!} alt={`${name} logo`} fit="cover" className="rounded-full" onFail={() => setFailed(src ?? null)} />
       ) : (
         <span aria-label={`${name} logo`} role="img">
           {initials(name)}
