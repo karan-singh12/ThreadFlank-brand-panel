@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { AlertTriangle, CheckCircle2 } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn, formatRupee } from "@/lib/utils";
 import type { BidSlot } from "../types";
 
 /** "Hero Runway Board #1" → "Hero Runway Board": the rank is shown on its own. */
@@ -23,7 +23,11 @@ export const MEDAL: Record<number, { text: string; ring: string; glow: string; s
 };
 
 /** Days, hours, minutes and seconds left, ticking each second. */
-export function Countdown({ endsAt }: { endsAt: string }) {
+/**
+ * One compact row: time left, then the current top bid beside it, so the countdown never takes the
+ * whole first screen and the auction cards start right below it.
+ */
+export function Countdown({ endsAt, topBid }: { endsAt: string; topBid?: { amount: number; label: string } | null }) {
   const end = new Date(endsAt).getTime();
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
@@ -38,26 +42,35 @@ export function Countdown({ endsAt }: { endsAt: string }) {
     { v: Math.floor(left / 1000) % 60, l: "Sec" },
   ];
   return (
-    <div className="card-violet-strong rounded-(--radius-panel) p-4 sm:p-5" role="timer" aria-label={`Bidding closes ${istTime(endsAt)}`}>
-      <p className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.14em] text-muted">
-        <span className="relative flex size-2">
-          <span className="absolute inline-flex size-full animate-ping rounded-full bg-green/60" />
-          <span className="relative inline-flex size-2 rounded-full bg-green" />
-        </span>
-        Bidding closes in
-      </p>
-      <div className="mt-3 flex items-start gap-2 sm:gap-2.5" aria-hidden>
+    <div className="card-violet-strong flex flex-wrap items-center gap-x-8 gap-y-4 rounded-(--radius-panel) px-4 py-3.5 sm:px-5" role="timer" aria-label={`Bidding closes ${istTime(endsAt)}`}>
+      <div className="min-w-0">
+        <p className="flex items-center gap-2 text-xs font-medium uppercase tracking-[0.12em] text-muted">
+          <span className="relative flex size-2">
+            <span className="absolute inline-flex size-full animate-ping rounded-full bg-green/60" />
+            <span className="relative inline-flex size-2 rounded-full bg-green" />
+          </span>
+          Bidding closes in
+        </p>
+        <p className="mt-1 text-xs text-subtle">{istTime(endsAt)} IST</p>
+      </div>
+      <div className="flex items-start gap-1.5 sm:gap-2" aria-hidden>
         {parts.map((p, i) => (
-          <div key={p.l} className="flex items-start gap-2 sm:gap-2.5">
-            {i > 0 && <span className="pt-2 text-xl text-white/25">:</span>}
+          <div key={p.l} className="flex items-start gap-1.5 sm:gap-2">
+            {i > 0 && <span className="pt-1.5 text-lg text-white/25">:</span>}
             <div className="text-center">
-              <span className="keycap flex h-14 w-14 items-center justify-center rounded-xl text-2xl font-medium tabular-nums text-white sm:h-16 sm:w-16 sm:text-[28px]">{pad2(p.v)}</span>
-              <span className="mt-1.5 block text-[10px] uppercase tracking-[0.14em] text-muted">{p.l}</span>
+              <span className="keycap flex h-11 w-11 items-center justify-center rounded-lg text-xl font-medium tabular-nums text-white">{pad2(p.v)}</span>
+              <span className="mt-1 block text-[11px] uppercase tracking-[0.1em] text-muted">{p.l}</span>
             </div>
           </div>
         ))}
       </div>
-      <p className="mt-3 text-xs text-subtle">{istTime(endsAt)} IST</p>
+      {topBid && (
+        <div className="border-white/10 sm:ml-auto sm:border-l sm:pl-8">
+          <p className="text-xs font-medium uppercase tracking-[0.12em] text-muted">Top bid</p>
+          <p className="mt-1 text-xl font-medium tabular-nums text-white">{formatRupee(topBid.amount)}</p>
+          <p className="text-xs text-subtle">{topBid.label}</p>
+        </div>
+      )}
     </div>
   );
 }

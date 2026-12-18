@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
  * User-generated imagery (uploads, try-on results, product links) comes from
  * arbitrary hosts, so it renders as a plain <img> with graceful error fallback.
  */
-export function Photo({ src, alt, className, fit = "cover" }: { src: string; alt: string; className?: string; fit?: "cover" | "contain" }) {
+export function Photo({ src, alt, className, fit = "cover", onFail }: { src: string; alt: string; className?: string; fit?: "cover" | "contain"; onFail?: () => void }) {
   const [error, setError] = useState(false);
 
   if (error || !src) {
@@ -26,7 +26,10 @@ export function Photo({ src, alt, className, fit = "cover" }: { src: string; alt
       alt={alt}
       loading="lazy"
       decoding="async"
-      onError={() => setError(true)}
+      onError={() => {
+        setError(true);
+        onFail?.();
+      }}
       className={cn("size-full", fit === "cover" ? "object-cover" : "object-contain", className)}
     />
   );

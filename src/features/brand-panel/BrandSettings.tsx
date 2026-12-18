@@ -123,7 +123,7 @@ function SettingsForm({ onClose }: { onClose: () => void }) {
         <BrandAvatar name={brand.name} src={logo} className="size-14" />
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-medium text-white">{brand.name}</p>
-          <p className="text-xs text-muted">Shoppers see this logo on your brand page.</p>
+          <p className="text-xs text-muted">Shoppers see this logo on your brand page. Use a square image, 512 px or larger.</p>
         </div>
         <input ref={fileRef} type="file" accept="image/*" onChange={onLogo} className="hidden" />
         <ActionButton variant="ghost" loading={uploading} onClick={() => fileRef.current?.click()} className="h-9 px-3 text-xs">

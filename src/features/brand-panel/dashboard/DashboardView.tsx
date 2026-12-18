@@ -2,7 +2,7 @@
 
 import { useCallback, useState } from "react";
 import Link from "next/link";
-import { ArrowDownRight, ArrowRight, ArrowUpRight, BarChart3, ChevronRight, Plus, ShieldCheck, Shirt, Sparkles, Trophy, Users } from "lucide-react";
+import { ArrowDownRight, ArrowRight, ArrowUpRight, BarChart3, Check, ChevronRight, Link2, Plus, ShieldCheck, Shirt, Sparkles, Trophy, Users } from "lucide-react";
 import { Card, SectionHeader } from "@/components/ui/Card";
 import { EmptyState, ErrorState } from "@/components/ui/EmptyState";
 import { FilterMenu } from "@/components/ui/FilterMenu";
@@ -10,6 +10,7 @@ import { Photo } from "@/components/ui/Photo";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Button } from "@/components/ui/Button";
 import { cn, formatCompactNumber, formatRupee } from "@/lib/utils";
+import { CONSUMER_SITE_URL } from "@/lib/seo";
 import { brandApi } from "../api";
 import { BrandAvatar } from "../BrandAvatar";
 import { BrandPage } from "../BrandPage";
@@ -95,11 +96,40 @@ function Chip({ icon: Icon, tone, children }: { icon?: typeof Trophy; tone?: str
   );
 }
 
+/**
+ * The next step when there is no data yet: shoppers only show up once they can find the store, so
+ * copy its public link to share it.
+ */
+function ShareStoreButton() {
+  const { brand } = useReadyPanel();
+  const [copied, setCopied] = useState(false);
+  const url = `${CONSUMER_SITE_URL}/brands/${brand.slug}`;
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        navigator.clipboard
+          ?.writeText(url)
+          .then(() => {
+            setCopied(true);
+            setTimeout(() => setCopied(false), 2000);
+          })
+          .catch(() => window.prompt("Copy your store link", url));
+      }}
+      className="btn-primary inline-flex h-10 items-center gap-2 rounded-full px-5 text-sm font-medium"
+    >
+      {copied ? <Check className="size-4" aria-hidden /> : <Link2 className="size-4" aria-hidden />}
+      {copied ? "Link copied" : "Share your store link"}
+    </button>
+  );
+}
+
 function Change({ pct }: { pct?: number | null }) {
-  if (pct == null) return <span className="text-[11px] text-dim">—</span>;
+  // No earlier period to compare with: say so in words rather than a bare dash.
+  if (pct == null) return <span className="text-xs text-muted">No earlier data</span>;
   const up = pct >= 0;
   return (
-    <span className={cn("inline-flex items-center gap-0.5 text-[11px] font-medium tabular-nums", up ? "text-green" : "text-red-400")}>
+    <span className={cn("inline-flex items-center gap-0.5 text-xs font-medium tabular-nums", up ? "text-green" : "text-red-400")}>
       {up ? <ArrowUpRight className="size-3" aria-hidden /> : <ArrowDownRight className="size-3" aria-hidden />}
       {Math.abs(pct).toFixed(1)}%
     </span>
@@ -124,8 +154,8 @@ function Performance({ days }: { days: number }) {
       <EmptyState
         icon={BarChart3}
         title="No shopper activity yet"
-        description="Views, try-ons and buy clicks show up once shoppers open your store."
-        action={<Button href="/catalog" size="sm">Add your first garment</Button>}
+        description="Views, try-ons and buy clicks show up once shoppers open your store. Share your store link to bring the first ones in."
+        action={<ShareStoreButton />}
         className="py-14"
       />
     );
@@ -133,12 +163,15 @@ function Performance({ days }: { days: number }) {
 
   const chosen = MEASURES.find((x) => x.id === measure)!;
   const points = (series.data ?? []).map((d: SeriesDay) => ({ date: d.date, value: d[measure] }));
+  // A chart of nothing but zeros is a flat line that says nothing; show a next step instead.
+  const hasTrend = points.length > 1 && points.some((p) => p.value > 0);
 
   return (
     <Card strong className="space-y-6 p-4 sm:p-6">
       <div role="tablist" aria-label="Measure" className="grid grid-cols-2 gap-2 md:grid-cols-4">
         {MEASURES.map((x, i) => {
-          const on = x.id === measure;
+          // The chosen tile is marked only while it drives a chart below; otherwise no tile looks selected.
+          const on = x.id === measure && hasTrend;
           const prev = i > 0 ? value(MEASURES[i - 1].metric) : null;
           const rate = prev ? (value(x.metric) / prev) * 100 : null;
           return (
@@ -150,12 +183,16 @@ function Performance({ days }: { days: number }) {
               onClick={() => setMeasure(x.id)}
               className={cn(
                 "relative rounded-2xl p-3.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-bright sm:p-4",
-                on ? "bg-white/[0.07] ring-1 ring-accent-bright/50 in-data-[theme=light]:bg-accent/[0.05]" : "ring-1 ring-white/6 hover:bg-white/[0.03]"
+                on ? "bg-white/[0.07] ring-1 ring-white/30" : "ring-1 ring-white/6 hover:bg-white/[0.04] hover:ring-white/15"
               )}
             >
               <span className="flex items-center justify-between gap-2 text-xs text-muted">
                 {x.label}
-                {rate != null && <span className="hidden text-[10px] tabular-nums text-dim sm:inline" title={`${rate.toFixed(1)}% of ${MEASURES[i - 1].label.toLowerCase()}`}>{rate.toFixed(1)}%</span>}
+                {rate != null && rate > 0 && (
+                  <span className="hidden text-xs tabular-nums text-subtle sm:inline" title={`${rate.toFixed(1)}% of ${MEASURES[i - 1].label.toLowerCase()}`}>
+                    {rate.toFixed(1)}%
+                  </span>
+                )}
               </span>
               <span className="mt-1.5 block text-[26px] font-medium leading-none tabular-nums text-white sm:text-[30px]">{formatCompactNumber(value(x.metric))}</span>
               <span className="mt-2 block">
@@ -166,7 +203,17 @@ function Performance({ days }: { days: number }) {
         })}
       </div>
 
-      {series.status === "loading" ? <Skeleton className="h-[200px]" /> : points.length > 1 ? <TrendChart points={points} label={chosen.label} /> : null}
+      {series.status === "loading" ? (
+        <Skeleton className="h-[200px]" />
+      ) : hasTrend ? (
+        <TrendChart points={points} label={chosen.label} />
+      ) : (
+        <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-white/12 px-6 py-10 text-center">
+          <p className="text-sm text-white">No {chosen.label.toLowerCase()} in the last {days} days</p>
+          <p className="max-w-[380px] text-xs text-muted">The trend draws itself once shoppers start coming in. Share your store link to get the first ones.</p>
+          <ShareStoreButton />
+        </div>
+      )}
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/8 pt-4 text-xs">
         <p className="text-muted">
@@ -231,6 +278,8 @@ function TopGarments({ total, days }: { total: number; days: number }) {
       ? active.data!.map((p) => ({ id: p.id, title: p.title, price: p.price, image: p.image, tryOns: p.drapes, saves: p.saves }))
       : (fallback.data ?? []).map((p) => ({ id: p.id, title: p.title, price: p.price, image: p.images?.[0] ?? "", tryOns: p.drapesCount ?? 0, saves: 0 }))
   ).slice(0, 5);
+  // A ranking of pieces that nobody has tried on yet ranks nothing; wait for real data.
+  const ranked = top.some((p) => p.tryOns > 0);
 
   return (
     <section className="space-y-3">
@@ -247,6 +296,14 @@ function TopGarments({ total, days }: { total: number; days: number }) {
       />
       {top.length === 0 ? (
         <EmptyState icon={Shirt} title="Your catalog is empty" description="Add garments so shoppers can try them on." action={<Button href="/catalog" size="sm">Add a garment</Button>} className="py-10" />
+      ) : !ranked ? (
+        <EmptyState
+          icon={Shirt}
+          title="No try-ons yet"
+          description="Your most tried-on pieces are ranked here once shoppers drape them. Share your store link to get started."
+          action={<ShareStoreButton />}
+          className="py-10"
+        />
       ) : (
         <ul className="no-scrollbar -mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 sm:mx-0 sm:grid sm:grid-cols-5 sm:overflow-visible sm:px-0">
           {top.map((p, i) => (

@@ -43,7 +43,8 @@ function useDismiss(open: boolean, close: () => void) {
 export function BrandShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const { status, error, reload, brand } = useBrandPanel();
-  // AI Studio is a workspace: one screen tall on phones as well, never scrolling the window.
+  // AI Studio is a workspace: one screen tall from tablets up, never scrolling the window there.
+  // On phones it scrolls the window like every other page (an inner scroller trapped touch).
   const fill = isFillRoute(pathname);
 
   // The header floats over the page; once content scrolls under it, give it a backdrop.
@@ -56,8 +57,8 @@ export function BrandShell({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    // AI Studio (video and model shoot) is one screen tall and never scrolls the window. Every other page scrolls the window.
-    <div data-app className={cn("relative flex flex-col", fill ? "h-dvh overflow-hidden" : "min-h-dvh")}>
+    // AI Studio (video and model shoot) is one screen tall from md up. Every other page, and AI Studio on phones, scrolls the window.
+    <div data-app className={cn("relative flex flex-col", fill ? "min-h-dvh md:h-dvh md:overflow-hidden" : "min-h-dvh")}>
       <div aria-hidden className="dark-only pointer-events-none fixed inset-0 overflow-hidden">
         <div className="absolute left-1/2 top-[-280px] h-[460px] w-[900px] -translate-x-1/2 rounded-full bg-accent/20 blur-[150px]" />
         <div className="absolute -left-[12%] top-[18%] h-[50%] w-[40%] rounded-full bg-[#6645eb]/10 blur-[140px]" />
@@ -71,9 +72,11 @@ export function BrandShell({ children }: { children: ReactNode }) {
         )}
       >
         <div className="relative mx-auto flex h-16 max-w-[1280px] items-center justify-between gap-4 px-4 sm:px-8">
-          <Link href="/dashboard" className="flex shrink-0 items-center gap-2.5 rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-bright">
+          <Link href="/dashboard" aria-label="Threadflank dashboard" className="flex shrink-0 items-center gap-2.5 rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-bright">
             <LogoMark className="size-9" />
-            <Wordmark className="text-title font-medium text-white" />
+            {/* The centred nav pill needs the room between 768 and 1180px, so the wordmark shows on
+                phones (no pill there) and on wide screens only, never cut off under the pill. */}
+            <Wordmark className="text-title font-medium text-white md:hidden min-[1180px]:inline" />
           </Link>
 
           <nav
@@ -87,13 +90,15 @@ export function BrandShell({ children }: { children: ReactNode }) {
                   key={item.id}
                   href={item.href}
                   aria-current={active ? "page" : undefined}
+                  title={item.label}
                   className={cn(
-                    "flex h-8 items-center gap-2 whitespace-nowrap rounded-full px-4 text-sm transition-colors",
+                    "flex h-9 items-center gap-2 whitespace-nowrap rounded-full px-3 text-sm transition-colors lg:px-4",
                     active ? "seg-on font-medium" : "text-subtle hover:bg-white/[0.06] hover:text-white"
                   )}
                 >
-                  <item.icon className="size-4" strokeWidth={1.75} aria-hidden />
-                  {item.label}
+                  <item.icon className="size-4 shrink-0" strokeWidth={1.75} aria-hidden />
+                  {/* Tablets: icons only, so five tabs fit beside the logo and the avatar. */}
+                  <span className="sr-only lg:not-sr-only">{item.label}</span>
                 </Link>
               );
             })}
@@ -106,14 +111,14 @@ export function BrandShell({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <div className={cn("relative flex flex-1 flex-col md:pb-0", fill ? "min-h-0 flex-1 pb-[calc(var(--app-tabbar)+0.75rem)]" : "pb-[calc(var(--app-tabbar)+1rem)]")}>
-        <main className={cn("mx-auto flex w-full max-w-[1280px] flex-1 flex-col px-4 sm:px-8", fill ? "min-h-0 flex-1 pt-3 md:max-w-none md:pl-8 md:pr-0 md:pt-5" : "pt-6 md:pt-8")}>
+      <div className={cn("relative flex flex-1 flex-col md:pb-0", fill ? "flex-1 pb-[calc(var(--app-tabbar)+1rem)] md:min-h-0" : "pb-[calc(var(--app-tabbar)+1rem)]")}>
+        <main className={cn("mx-auto flex w-full max-w-[1280px] flex-1 flex-col px-4 sm:px-8", fill ? "flex-1 pt-3 md:min-h-0 md:max-w-none md:pl-8 md:pr-0 md:pt-5" : "pt-6 md:pt-8")}>
           {status === "loading" ? (
             <PageSkeleton />
           ) : status === "error" || !brand ? (
             <ErrorState message={error || "We couldn't load your brand."} onRetry={reload} className="py-16" />
           ) : (
-            <div key={pathname} className={cn("animate-fade-in flex flex-col", fill ? "min-h-0 flex-1 gap-3" : "gap-6")}>
+            <div key={pathname} className={cn("animate-fade-in flex flex-col", fill ? "flex-1 gap-3 md:min-h-0" : "gap-6")}>
               {brand.status === "PENDING" && (
                 <div className="shrink-0">
                   <Notice tone="info">
@@ -131,7 +136,7 @@ export function BrandShell({ children }: { children: ReactNode }) {
       <nav
         aria-label="Mobile Navigation"
         data-tabbar
-        className="fixed inset-x-0 bottom-0 z-50 flex h-(--app-tabbar) items-start justify-around border-t border-white/8 bg-canvas/85 px-2 pb-[env(safe-area-inset-bottom)] backdrop-blur-2xl md:hidden"
+        className="fixed inset-x-0 bottom-0 z-50 flex h-(--app-tabbar) items-start justify-around border-t border-white/10 bg-canvas px-2 pb-[env(safe-area-inset-bottom)] md:hidden"
       >
         {BRAND_NAV.map((item) => {
           const active = isNavActive(pathname, item.href);
@@ -145,7 +150,7 @@ export function BrandShell({ children }: { children: ReactNode }) {
               <span className={cn("flex size-8 items-center justify-center rounded-full transition-all", active ? "chip-on" : "text-muted")}>
                 <item.icon className="size-[18px]" strokeWidth={active ? 2.25 : 1.75} aria-hidden />
               </span>
-              <span className="text-[11px] leading-none tracking-tight">{item.label}</span>
+              <span className="text-xs leading-none tracking-tight">{item.label}</span>
             </Link>
           );
         })}
