@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { forwardRef, useMemo, useRef, useState, type ChangeEvent, type ReactNode } from "react";
-import { Camera, Check, Download, Eye, Plus, RefreshCw, Shirt, Trash2, Upload, UserRound, X } from "lucide-react";
+import { Camera, Check, Download, Plus, RefreshCw, Shirt, Trash2, Upload, UserRound, X } from "lucide-react";
 import { Photo } from "@/components/ui/Photo";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useAuth } from "@/features/auth/AuthProvider";
@@ -207,11 +207,11 @@ export function ModelStudio({ hidden }: { hidden?: boolean }) {
 
   return (
     <>
-      {/* Phones: the page scrolls as a whole (no inner scroller), with the steps first and the phone
-          preview after them. Tablets and up: one screen, the phone on the left, the steps scrolling. */}
-      <div className={cn("flex flex-col gap-4 md:min-h-0 md:flex-1 md:flex-row md:gap-5 md:pb-4", hidden && "hidden")}>
+      {/* Phones: the page scrolls as a whole (no inner scroller), the phone preview first and the
+          steps after it. Tablets and up: one screen, the phone on the left, the steps scrolling. */}
+      <div className={cn("flex flex-col gap-4 max-md:overflow-x-clip md:min-h-0 md:flex-1 md:flex-row md:gap-5 md:pb-4", hidden && "hidden")}>
         {/* ── Left: the phone, showing what's on set, then what came back ── */}
-        <div id="model-preview" className="studio-phone-col order-last flex h-[min(70dvh,560px)] shrink-0 scroll-mt-[calc(var(--app-header)+1rem)] flex-col md:order-none md:h-auto">
+        <div id="model-preview" className="studio-phone-col flex h-[min(62dvh,520px)] shrink-0 flex-col md:h-auto">
           <PhoneShell className="min-h-0 flex-1">
             <PhoneStage
               brandName={brand.name}
@@ -232,12 +232,6 @@ export function ModelStudio({ hidden }: { hidden?: boolean }) {
           {error && <ErrorBar message={error} onClose={() => setError("")} />}
 
           <div className="scroll-area space-y-3 md:min-h-0 md:flex-1 md:overflow-y-auto md:pb-4 md:pr-6">
-            {/* Phones only: the preview sits below the steps, so say it's there. */}
-            <a href="#model-preview" className="flex h-10 items-center justify-center gap-2 rounded-full border border-edge bg-field text-sm font-medium text-fg md:hidden">
-              <Eye className="size-4" aria-hidden />
-              Preview on phone
-            </a>
-
             <StepCard n={1} title="Model" done={chosen.length > 0} meta={`${chosen.length} of ${MAX_FIT} picked`} ref={castRef}>
               <ul className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 xl:grid-cols-5">
                 <li>

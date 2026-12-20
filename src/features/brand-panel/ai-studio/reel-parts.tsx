@@ -176,9 +176,11 @@ export function MediaPane({
         onFiles(Array.from(e.dataTransfer.files));
       }}
     >
+      {/* Not a scroller of its own: the studio's workspace column scrolls. A second scroller inside it
+          (with overscroll contained) caught the mouse wheel on desktop and the list would not move. */}
       <Pane
         className="min-h-0 flex-1"
-        bodyClassName="space-y-4 p-4"
+        bodyClassName="space-y-4 overflow-visible p-4"
       >
         {/* Where from: plain text tabs with an underline, crisp rather than a second pill track. */}
         <div role="tablist" aria-label="Add from" className="-mx-4 -mt-4 flex border-b border-edge px-4">
