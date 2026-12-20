@@ -225,6 +225,10 @@ export const brandApi = {
     const qs = new URLSearchParams(Object.entries(q).filter(([, v]) => v) as [string, string][]).toString();
     return (await apiRequest<LibraryPage>(`/brand/ai-studio/assets${qs ? `?${qs}` : ""}`, { token, signal })).data;
   },
+  /** Shows a model shot, video or reel in the shopper Feed, or takes it out. */
+  async setInFeed(token: string, kind: LibraryKind, id: string, show: boolean) {
+    return (await apiRequest<{ inFeed: boolean }>(`/brand/ai-studio/assets/${kind}/${encodeURIComponent(id)}/feed`, { method: "PATCH", token, body: { show } })).data;
+  },
   async setLibraryMeta(token: string, kind: LibraryKind, id: string, body: { folder: string | null; tags: string[] }) {
     return (await apiRequest<{ folder: string | null; tags: string[] }>(`/brand/ai-studio/assets/${kind}/${encodeURIComponent(id)}`, { method: "PATCH", token, body })).data;
   },

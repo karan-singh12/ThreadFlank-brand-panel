@@ -163,7 +163,7 @@ export type BillingPayment = { id: string; pack: string; credits: number; amount
 
 /** One item in the Content library (AI Studio work of any kind). */
 export type LibraryKind = "copy" | "photo" | "video" | "reel";
-export type LibraryItem = { kind: LibraryKind; id: string; title: string; url: string; text: string; detail: string; folder: string | null; tags: string[]; createdAt: string };
+export type LibraryItem = { kind: LibraryKind; id: string; title: string; url: string; text: string; detail: string; /** Media only: shown in the shopper Feed (on by default). */ inFeed?: boolean; folder: string | null; tags: string[]; createdAt: string };
 export type LibraryPage = { items: LibraryItem[]; counts: Record<LibraryKind, number>; folders: { name: string; count: number }[]; tags: { name: string; count: number }[] };
 
 /** A runway slot the brand won; amount in rupees. */

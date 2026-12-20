@@ -26,7 +26,7 @@ const day = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "n
 
 /**
  * Blueprint 3.11: every model shot, video, reel and saved piece of copy from AI Studio in one
- * place, with the brand's own folders and tags.
+ * place, with the brand's own folders and tags, and a switch on each render for the shopper Feed.
  */
 export function LibraryView() {
   const [kind, setKind] = useState<"" | LibraryKind>("");
@@ -87,7 +87,11 @@ export function LibraryView() {
               </ActionButton>
             )}
           </div>
-          {picking && <Notice tone="info">Tap photos in the order you want them in the lookbook (up to 24).</Notice>}
+          {picking ? (
+            <Notice tone="info">Tap photos in the order you want them in the lookbook (up to 24).</Notice>
+          ) : (
+            <p className="text-sm text-muted">Photos, videos and reels show in the shopper Feed. Switch one off to keep it to yourself.</p>
+          )}
         </>
       }
     >
@@ -113,6 +117,52 @@ export function LibraryView() {
 
       <MetaDialog item={editing} folders={data?.folders.map((f) => f.name) ?? []} onClose={() => setEditing(null)} onSaved={lib.reload} />
     </BrandPage>
+  );
+}
+
+/**
+ * Whether a model shot, video or reel shows in the shopper Feed. Everything is in the Feed by
+ * default; switching it off keeps the render to the brand. Flips at once and goes back if the save fails.
+ */
+function FeedSwitch({ item }: { item: LibraryItem }) {
+  const { token } = useAuth();
+  const [on, setOn] = useState(item.inFeed !== false);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const id = `feed-${item.kind}-${item.id}`;
+  const flip = async () => {
+    if (!token || busy) return;
+    const next = !on;
+    setOn(next);
+    setBusy(true);
+    setFailed(false);
+    try {
+      await brandApi.setInFeed(token, item.kind, item.id, next);
+    } catch {
+      setOn(!next);
+      setFailed(true);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="flex items-center justify-between gap-3 border-t border-white/[0.06] pt-2">
+      <label htmlFor={id} className="min-w-0 text-[12px]">
+        <span className={cn("block font-medium", on ? "text-white" : "text-subtle")}>{on ? "In the Feed" : "Hidden from the Feed"}</span>
+        <span className={cn("block truncate text-[11px]", failed ? "text-red-300" : "text-muted")}>{failed ? "Couldn't save, try again" : on ? "Shoppers can see it" : "Only you can see it"}</span>
+      </label>
+      <button
+        id={id}
+        type="button"
+        role="switch"
+        aria-checked={on}
+        disabled={busy}
+        onClick={() => void flip()}
+        className={cn("relative h-6 w-11 shrink-0 rounded-full transition-colors disabled:opacity-60", on ? "bg-accent" : "bg-white/15")}
+      >
+        <span className={cn("absolute top-0.5 size-5 rounded-full bg-snow shadow-sm transition-[left]", on ? "left-[22px]" : "left-0.5")} />
+      </button>
+    </div>
   );
 }
 
@@ -178,6 +228,7 @@ function LibraryCard({ item, onEdit, pickOrder, onPick }: { item: LibraryItem; o
             <Tag className="size-3" aria-hidden /> {item.folder || item.tags.length ? "Edit" : "File / tag"}
           </button>
         </div>
+        {item.kind !== "copy" && <FeedSwitch item={item} />}
       </div>
     </article>
   );
