@@ -6,7 +6,7 @@ import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const noopSubscribe = () => () => {};
-/** True in the browser, false during server render and hydration. */
+// True in the browser, false during server render and hydration
 const useIsClient = () => useSyncExternalStore(noopSubscribe, () => true, () => false);
 
 export function Modal({
@@ -43,7 +43,7 @@ export function Modal({
 
   if (!open || !isClient) return null;
 
-  // Portalled to <body> so a modal opened inside a blurred or transformed container still covers the screen.
+  // Portalled to <body> so a modal opened inside a blurred or transformed container still covers the screen
   return createPortal(
     <div className="fixed inset-0 z-[60] flex items-end justify-center sm:items-center sm:p-6">
       <button type="button" aria-label="Close" onClick={onClose} className="absolute inset-0 bg-black/60 backdrop-blur-sm in-data-[theme=light]:bg-[#0f1222]/30" tabIndex={-1} />

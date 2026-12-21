@@ -11,7 +11,7 @@ const MAX_ROWS = 20;
 
 const LETTER = ["XS", "S", "M", "L", "XL", "XXL"];
 
-/** Starting points. Only the sizes are filled in: measurements are the brand's own, never guessed. */
+// Starting points. Only the sizes are filled in: measurements are the brand's own, never guessed
 export const SIZE_CHART_TEMPLATES: { id: string; label: string; chart: SizeChart }[] = [
   { id: "kurta-w", label: "Kurta & kurti", chart: { unit: "in", columns: ["Size", "Bust", "Waist", "Hip", "Length"], rows: LETTER.map((s) => [s, "", "", "", ""]) } },
   { id: "lehenga", label: "Lehenga & skirt", chart: { unit: "in", columns: ["Size", "Waist", "Hip", "Length"], rows: LETTER.map((s) => [s, "", "", ""]) } },
@@ -21,7 +21,7 @@ export const SIZE_CHART_TEMPLATES: { id: string; label: string; chart: SizeChart
   { id: "blank", label: "Start blank", chart: { unit: "in", columns: ["Size", "Measurement"], rows: [["", ""]] } },
 ];
 
-/** Same rules as the server, so problems show up while editing rather than on save. */
+// Same rules as the server, so problems show up while editing rather than on save
 export function sizeChartProblem(chart: SizeChart | null): string | null {
   if (!chart) return null;
   if (chart.columns.some((c) => !c.trim())) return "Every size chart column needs a name.";

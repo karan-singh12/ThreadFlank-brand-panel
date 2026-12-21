@@ -11,7 +11,7 @@ import type {
   VerifyEmailPayload,
 } from "./types";
 
-/** What /brand/auth/login and /register return. */
+// What /brand/auth/login and /register return
 type BrandAuthResponse = {
   accessToken: string;
   refreshToken: string;
@@ -19,7 +19,7 @@ type BrandAuthResponse = {
   brand: { name: string; logo: string };
 };
 
-/** The shared auth screens and guards speak AuthSession; a brand account is mapped onto it. */
+// The shared auth screens and guards speak AuthSession; a brand account is mapped onto it
 function toSession(res: BrandAuthResponse): AuthSession {
   const user: AuthUser = {
     id: res.account.id,
@@ -40,7 +40,7 @@ export const authApi = {
     return toSession(res.data);
   },
 
-  /** Brands must verify their email before they can sign in, so this never returns a session. */
+  // Brands must verify their email before they can sign in, so this never returns a session
   async signup(payload: SignupPayload): Promise<SignupResult> {
     const body = {
       name: payload.name,
@@ -55,12 +55,12 @@ export const authApi = {
     return { requiresVerification: true, user };
   },
 
-  /** Revokes the refresh token on the server; the local session is cleared either way. */
+  // Revokes the refresh token on the server; the local session is cleared either way
   async logout(refreshToken: string) {
     await apiRequest<null>(ENDPOINTS.brand.auth.logout, { method: "POST", body: { refreshToken } });
   },
 
-  /** Resolves with the server's message; the backend never reveals whether the email exists. */
+  // Resolves with the server's message; the backend never reveals whether the email exists
   async forgotPassword(payload: ForgotPasswordPayload) {
     const res = await apiRequest<null>(ENDPOINTS.brand.auth.forgotPassword, { method: "POST", body: payload });
     return res.message;
@@ -76,13 +76,13 @@ export const authApi = {
     return res.message;
   },
 
-  /** Resolves with the server's message; the backend never reveals whether the email exists. */
+  // Resolves with the server's message; the backend never reveals whether the email exists
   async resendVerification(payload: ForgotPasswordPayload) {
     const res = await apiRequest<null>(ENDPOINTS.brand.auth.resendVerification, { method: "POST", body: payload });
     return res.message;
   },
 
-  /** Cheap authenticated call used to confirm a stored token is still accepted. */
+  // Cheap authenticated call used to confirm a stored token is still accepted
   async verifySession(token: string, signal?: AbortSignal) {
     await apiRequest<unknown>(ENDPOINTS.brand.auth.me, { token, signal });
   },

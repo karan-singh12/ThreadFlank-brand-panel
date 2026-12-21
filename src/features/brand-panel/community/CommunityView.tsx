@@ -27,9 +27,9 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "looks", label: "Shopper looks" },
 ];
 
-/** Blueprint 3.8: followers, updates and polls, the inbox, reviews and Q&A, and shoppers' looks. */
+// Blueprint 3.8: followers, updates and polls, the inbox, reviews and Q&A, and shoppers' looks
 export function CommunityView() {
-  // Email links open a section directly: /community?tab=inbox.
+  // Email links open a section directly: /community?tab=inbox
   const asked = useSearchParams().get("tab");
   const [tab, setTab] = useState<Tab>(TABS.find((t) => t.id === asked)?.id ?? "followers");
   return (
@@ -79,7 +79,7 @@ function Followers() {
         <p className="text-sm font-medium text-white">New followers by week</p>
         <div className="mt-4 flex h-32 gap-1.5" role="img" aria-label="New followers per week over the last 12 weeks">
           {f.weeks.map((w) => (
-            // Full height, bottom-aligned, so each bar's percentage height has something to measure against.
+            // Full height, bottom-aligned, so each bar's percentage height has something to measure against
             <div key={w.weekOf} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
               <span className="text-[10px] tabular-nums text-muted">{w.gained || ""}</span>
               <div className="w-full rounded-t bg-gradient-to-t from-accent to-accent-bright" style={{ height: `${Math.max(2, (w.gained / max) * 100)}%` }} />

@@ -23,7 +23,7 @@ import { TrendChart } from "./TrendChart";
 
 const loadTop = (token: string, signal: AbortSignal) => brandApi.catalogPage(token, { sort: "popular" }, { limit: 5, signal }).then((p) => p.items);
 
-/** The measures the chart can show; each tile is also the chart's switch. */
+// The measures the chart can show; each tile is also the chart's switch
 const MEASURES = [
   { id: "views", label: "Store views", metric: "storeViews" },
   { id: "drapes", label: "Try-ons", metric: "totalDrapes" },
@@ -96,10 +96,7 @@ function Chip({ icon: Icon, tone, children }: { icon?: typeof Trophy; tone?: str
   );
 }
 
-/**
- * The next step when there is no data yet: shoppers only show up once they can find the store, so
- * copy its public link to share it.
- */
+// With no data yet, the next step is sharing the store link
 function ShareStoreButton() {
   const { brand } = useReadyPanel();
   const [copied, setCopied] = useState(false);
@@ -125,7 +122,7 @@ function ShareStoreButton() {
 }
 
 function Change({ pct }: { pct?: number | null }) {
-  // No earlier period to compare with: say so in words rather than a bare dash.
+  // No earlier period to compare with: say so in words rather than a bare dash
   if (pct == null) return <span className="text-xs text-muted">No earlier data</span>;
   const up = pct >= 0;
   return (
@@ -136,7 +133,7 @@ function Change({ pct }: { pct?: number | null }) {
   );
 }
 
-/** Four measures that double as the chart's switch, the trend for the chosen one, and the funnel between them. */
+// Four measures that double as the chart's switch, the trend for the chosen one, and the funnel between them
 function Performance({ days }: { days: number }) {
   const [measure, setMeasure] = useState<Measure>("drapes");
   const loadMetrics = useCallback((token: string, signal: AbortSignal) => brandApi.metrics(token, days, signal), [days]);
@@ -163,14 +160,14 @@ function Performance({ days }: { days: number }) {
 
   const chosen = MEASURES.find((x) => x.id === measure)!;
   const points = (series.data ?? []).map((d: SeriesDay) => ({ date: d.date, value: d[measure] }));
-  // A chart of nothing but zeros is a flat line that says nothing; show a next step instead.
+  // A chart of nothing but zeros is a flat line that says nothing; show a next step instead
   const hasTrend = points.length > 1 && points.some((p) => p.value > 0);
 
   return (
     <Card strong className="space-y-6 p-4 sm:p-6">
       <div role="tablist" aria-label="Measure" className="grid grid-cols-2 gap-2 md:grid-cols-4">
         {MEASURES.map((x, i) => {
-          // The chosen tile is marked only while it drives a chart below; otherwise no tile looks selected.
+          // The chosen tile is marked only while it drives a chart below; otherwise no tile looks selected
           const on = x.id === measure && hasTrend;
           const prev = i > 0 ? value(MEASURES[i - 1].metric) : null;
           const rate = prev ? (value(x.metric) / prev) * 100 : null;
@@ -230,7 +227,7 @@ function Performance({ days }: { days: number }) {
   );
 }
 
-/** Occasion mix from the catalog's own tags, weighted by try-ons (or by garment count until there are any). */
+// Occasion mix from the catalog's own tags, weighted by try-ons (or by garment count until there are any)
 function Occasions({ products }: { products: ProductItem[] }) {
   const byDrapes = products.some((p) => (p.drapesCount ?? 0) > 0);
   const counts = new Map<string, number>();
@@ -268,7 +265,7 @@ function Occasions({ products }: { products: ProductItem[] }) {
 
 function TopGarments({ total, days }: { total: number; days: number }) {
   // Ranked by the server across the whole catalog. Shopper activity in the period comes first; a brand
-  // with no activity yet sees its most tried-on pieces overall instead.
+  // with no activity yet sees its most tried-on pieces overall instead
   const loadActive = useCallback((token: string, signal: AbortSignal) => brandApi.topPieces(token, days, signal), [days]);
   const active = useResource(loadActive);
   const fallback = useResource(loadTop);
@@ -278,7 +275,7 @@ function TopGarments({ total, days }: { total: number; days: number }) {
       ? active.data!.map((p) => ({ id: p.id, title: p.title, price: p.price, image: p.image, tryOns: p.drapes, saves: p.saves }))
       : (fallback.data ?? []).map((p) => ({ id: p.id, title: p.title, price: p.price, image: p.images?.[0] ?? "", tryOns: p.drapesCount ?? 0, saves: 0 }))
   ).slice(0, 5);
-  // A ranking of pieces that nobody has tried on yet ranks nothing; wait for real data.
+  // A ranking of pieces that nobody has tried on yet ranks nothing; wait for real data
   const ranked = top.some((p) => p.tryOns > 0);
 
   return (

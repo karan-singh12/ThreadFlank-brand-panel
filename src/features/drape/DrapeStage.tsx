@@ -14,32 +14,28 @@ import type { Outfit } from "./OutfitPicker";
 import type { Mode } from "./StudioParts";
 
 export type Result = {
-  /** The main image (updated by makeup edits). */
+  // The main image (updated by makeup edits)
   image: string;
   blob?: Blob;
   note?: string;
   poses: PoseVariant[];
   video?: string;
-  /** Previous main images, for undoing a makeup edit. */
+  // Previous main images, for undoing a makeup edit
   history: string[];
 };
 export type RunState =
   | { status: "idle" }
   | { status: "running"; label: string }
   | { status: "done"; result: Result }
-  /** `outOfCredits`: the server refused for lack of credits, so the error offers a pack. */
+  // `outOfCredits`: the server refused for lack of credits, so the error offers a pack
   | { status: "error"; message: string; outOfCredits?: boolean };
-/** What the stage shows once a render exists. */
+// What the stage shows once a render exists
 export type View = { kind: "main" } | { kind: "pose"; pose: string } | { kind: "video" };
 
-/** The stage is a plain studio: the scene is only chosen here, and the render itself places people in it. */
+// The stage is a plain studio: the scene is only chosen here, and the render itself places people in it
 const STUDIO_BACKDROP = "radial-gradient(ellipse at 50% 35%, #1d1940 0%, #0d0c1f 70%)";
 
-/**
- * The studio canvas. Before a render it shows each person's latest twin exactly as it was made
- * (no scene behind it, so there's only one background); afterwards, the render, already in its scene.
- * With no twin it asks you to set one up.
- */
+// Shows the latest twin before a render, and the render in its scene after
 export const DrapeStage = forwardRef<
   HTMLDivElement,
   {
@@ -47,20 +43,20 @@ export const DrapeStage = forwardRef<
     scene: StudioScene;
     person?: Person;
     group: Person[];
-    /** Chosen pieces per person, shown on the stage until the first render. */
+    // Chosen pieces per person, shown on the stage until the first render
     board: BoardEntry[];
     run: RunState;
     view: View;
     onView: (v: View) => void;
     progress: string;
-    /** Typical render time shown under the timer. */
+    // Typical render time shown under the timer
     estimate?: string;
     onCancel: () => void;
   }
 >(function DrapeStage({ mode, scene, person, group, board, run, view, onView, progress, estimate, onCancel }, ref) {
   const result = run.status === "done" ? run.result : null;
   const [comparing, setComparing] = useState(false);
-  // Twin images that failed to load, so the stage asks for a new twin instead of showing a broken image.
+  // Twin images that failed to load, so the stage asks for a new twin instead of showing a broken image
   const [broken, setBroken] = useState<string[]>([]);
   const markBroken = (src: string) => setBroken((b) => (b.includes(src) ? b : [...b, src]));
   const twinOf = (p?: Person) => {
@@ -127,7 +123,7 @@ export const DrapeStage = forwardRef<
       style={{ background: STUDIO_BACKDROP }}
     >
       <div className="absolute inset-x-3 top-3 z-10 flex items-start justify-between gap-2">
-        {/* The scene the next render will use; it isn't painted behind the twin. */}
+        {/* The scene the next render will use; it isn't painted behind the twin */}
         <span className="glass-pill flex h-8 min-w-0 items-center gap-1.5 rounded-full bg-canvas/40 px-3 text-xs text-white">
           <span className="size-1.5 shrink-0 rounded-full bg-cyan" />
           <span className="shrink-0 text-white/55">Scene</span>
@@ -182,7 +178,7 @@ export const DrapeStage = forwardRef<
   );
 });
 
-/** The photo in a frame that hugs its aspect ratio. `onFail` runs if the image can't load. */
+// The photo in a frame that hugs its aspect ratio. `onFail` runs if the image can't load
 function FramedPhoto({ src, alt, video = false, onFail }: { src: string; alt: string; video?: boolean; onFail?: () => void }) {
   const [ratio, setRatio] = useState(0.75);
   return (
@@ -216,7 +212,7 @@ function FramedPhoto({ src, alt, video = false, onFail }: { src: string; alt: st
   );
 }
 
-/** Drag the handle (or use the arrow keys) to wipe between the twin and the render. */
+// Drag the handle (or use the arrow keys) to wipe between the twin and the render
 function CompareSlider({ before, after }: { before: string; after: string }) {
   const [pos, setPos] = useState(50);
   const [ratio, setRatio] = useState(0.75);
@@ -253,13 +249,10 @@ function CompareSlider({ before, after }: { before: string; after: string }) {
   );
 }
 
-/** One person's chosen pieces, for the look board. */
+// One person's chosen pieces, for the look board
 export type BoardEntry = { id: string; name: string; pieces: Outfit[] };
 
-/**
- * What's about to be draped, pinned to the stage before the first render: every
- * chosen piece as a swatch, grouped by person, appearing as they're picked.
- */
+// Chosen pieces as swatches, grouped by person, before the first render
 function LookBoard({ board }: { board: BoardEntry[] }) {
   const rows = board.filter((b) => b.pieces.length > 0);
   const total = rows.reduce((n, b) => n + b.pieces.length, 0);
@@ -293,7 +286,7 @@ function LookBoard({ board }: { board: BoardEntry[] }) {
   );
 }
 
-/** No twin yet, or (`broken`) the saved twin image no longer loads. */
+// No twin yet, or (`broken`) the saved twin image no longer loads
 function NoTwin({ self, name, broken = false }: { self: boolean; name?: string; broken?: boolean }) {
   return (
     <div className="card-violet flex max-w-sm flex-col items-center gap-4 rounded-(--radius-panel) px-6 py-8 text-center backdrop-blur-xl">

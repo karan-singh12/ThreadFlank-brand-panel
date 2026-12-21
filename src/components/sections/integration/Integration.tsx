@@ -18,7 +18,7 @@ function Highlighted({ segments, className }: { segments: Segment[]; className?:
   );
 }
 
-// Card offsets inside the pinned track (kept shorter than the reference so the section doesn't drag).
+// Card offsets inside the pinned track (kept shorter than the reference so the section doesn't drag)
 const TRACK_H = 2500;
 const CARD_TOPS = [820, 1360, 1900];
 
@@ -34,7 +34,7 @@ function FeatureCard({ card }: { card: (typeof forBrands.cards)[number] }) {
   );
 }
 
-/** "For brands": the try-on widget pitch around the orbit. */
+// "For brands": the try-on widget pitch around the orbit
 export function Integration() {
   return (
     <section id="brands" className="relative pt-40 lg:pt-[444px]">
@@ -44,7 +44,7 @@ export function Integration() {
           <Highlighted segments={forBrands.intro} className="mt-20 lg:mt-[120px]" />
         </Reveal>
 
-        {/* Desktop: orbit pinned while the feature cards scroll past it. */}
+        {/* Desktop: orbit pinned while the feature cards scroll past it */}
         <div className="relative mt-[180px] hidden xl:block" style={{ height: TRACK_H }}>
           <div className="sticky top-0 flex h-screen items-center justify-center">
             <Orbit />
@@ -61,7 +61,7 @@ export function Integration() {
           ))}
         </div>
 
-        {/* Mobile / tablet: orbit, then cards stacked. */}
+        {/* Mobile / tablet: orbit, then cards stacked */}
         <div className="mt-16 xl:hidden">
           <ScaleToFit width={840} height={840} className="mx-auto max-w-[520px]">
             <Orbit />

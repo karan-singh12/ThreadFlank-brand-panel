@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { ActionButton } from "./Controls";
 
-/** What's missing and the next step; used for empty lists and failed loads alike. */
+// What's missing and the next step; used for empty lists and failed loads alike
 export function EmptyState({
   icon: Icon,
   title,

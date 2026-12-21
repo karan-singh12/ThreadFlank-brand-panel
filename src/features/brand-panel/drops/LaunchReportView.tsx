@@ -16,7 +16,7 @@ const ROWS: [keyof LaunchWindow, string][] = [
   ["clicks", "Buy clicks"],
 ];
 
-/** How a launch went: its first day and week, and how much of the waitlist came back. */
+// How a launch went: its first day and week, and how much of the waitlist came back
 export function LaunchReportView({ dropId }: { dropId: string }) {
   const load = useCallback((token: string, signal: AbortSignal) => brandApi.dropReport(token, dropId, signal), [dropId]);
   const r = useResource(load);

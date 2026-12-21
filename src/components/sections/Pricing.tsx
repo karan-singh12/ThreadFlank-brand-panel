@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 import { pricing } from "@/data/landing-page";
 import { pricingContent, type Plan } from "@/data/site-content";
 
-/** Meridian lines of a sphere, used behind the heading and across the planet glow. */
+// Meridian lines of a sphere, used behind the heading and across the planet glow
 function Meridians({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 1300 700" className={className} aria-hidden fill="none" stroke="rgba(150,150,220,0.14)">
@@ -21,7 +21,7 @@ function Meridians({ className }: { className?: string }) {
   );
 }
 
-/** Brand plans — read from the same content as the /pricing page, so the two never disagree. */
+// Brand plans — read from the same content as the /pricing page, so the two never disagree
 export function Pricing() {
   return (
     <section id="pricing" className="relative overflow-x-clip pt-40 lg:pt-[370px]">

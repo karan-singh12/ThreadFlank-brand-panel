@@ -23,7 +23,7 @@ import { CheckEmailNotice } from "./CheckEmailNotice";
 
 const copy = authContent.signup;
 
-/** Brand registration. Nobody is signed in afterwards: the emailed link has to be opened first. */
+// Brand registration. Nobody is signed in afterwards: the emailed link has to be opened first
 export function SignupForm() {
   const { signup } = useAuth();
   const next = useSearchParams().get("next");
@@ -55,10 +55,10 @@ export function SignupForm() {
   const onSubmit = handleSubmit(async ({ name, category, websiteUrl, physicalStoreAddress, email, password }) => {
     setFormError(null);
     try {
-      // true = verification email sent; brands never get a session straight from registering.
+      // true = verification email sent; brands never get a session straight from registering
       if (await signup({ name, category, websiteUrl, physicalStoreAddress, email, password })) setSentTo(email);
     } catch (error) {
-      // 409 = the email or the brand name is already taken; show it on the matching field.
+      // 409 = the email or the brand name is already taken; show it on the matching field
       if (error instanceof ApiError && error.status === 409) {
         setError(/email/i.test(error.message) ? "email" : "name", { type: "server", message: error.message });
         return;

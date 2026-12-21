@@ -13,7 +13,7 @@ import { ROLES, roleLabel, type AssignableRole } from "./roles";
 
 const load = brandApi.team;
 
-/** The owner adds teammates; they get an email to set their own password. Managers can see the list only. */
+// The owner adds teammates; they get an email to set their own password. Managers can see the list only
 export function TeamPanel() {
   const { token, user } = useAuth();
   const team = useResource(load);

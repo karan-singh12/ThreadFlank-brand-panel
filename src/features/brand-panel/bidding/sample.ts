@@ -1,14 +1,11 @@
 import type { BidSlot, SpotlightWinners } from "../types";
 
-/**
- * Sample auction and winners for previewing the Bidding page in development when the API has none.
- * Never shown in a production build. Brand names are made up.
- */
+// Dev-only sample auction with made-up brands; never in a production build
 export const SHOW_SAMPLES = process.env.NODE_ENV !== "production";
 
 const IST_OFFSET_MS = 330 * 60_000;
 
-/** Same rule as the server: bidding for next month closes 23:00 IST on this month's last day. */
+// Same rule as the server: bidding for next month closes 23:00 IST on this month's last day
 function nextRound(now = new Date()) {
   const ist = new Date(now.getTime() + IST_OFFSET_MS);
   const firstOfNext = Date.UTC(ist.getUTCFullYear(), ist.getUTCMonth() + 1, 1);
@@ -35,7 +32,7 @@ const POSITIONS = [
   { title: "Runway Position #10", category: "Discover Runway", minBid: 1000, reach: "180K views" },
 ];
 
-/** Top bid per position, and your own where you bid: a mix of open, winning and outbid. */
+// Top bid per position, and your own where you bid: a mix of open, winning and outbid
 const STANDING: { top: number; mine?: number }[] = [
   { top: 48000 },
   { top: 26500, mine: 26500 },

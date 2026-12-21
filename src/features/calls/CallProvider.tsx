@@ -19,12 +19,7 @@ const CallContext = createContext<CallApi>({ startCall: () => undefined, busy: f
 
 export const useCalls = () => useContext(CallContext);
 
-/**
- * 1:1 voice/video calls over the backend's WebRTC signalling
- * (call_offer → incoming_call, call_answer → call_answered, ice_candidate,
- * call_rejected, call_ended). Mounted once for the signed-in app so calls
- * ring on every page.
- */
+// 1:1 WebRTC calls over the backend's socket signalling; mounted once so calls ring on every page
 export function CallProvider({ children }: { children: ReactNode }) {
   const { token } = useAuth();
   const socket = useAppSocket();
@@ -182,7 +177,7 @@ export function CallProvider({ children }: { children: ReactNode }) {
     cleanup();
   };
 
-  // Signalling listeners.
+  // Signalling listeners
   useEffect(() => {
     if (!socket) return;
     const onIncoming = async (data: { fromUserId: string; offer: RTCSessionDescriptionInit; callType: string }) => {
@@ -239,14 +234,14 @@ export function CallProvider({ children }: { children: ReactNode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [socket, token, cleanup, logCall, video]);
 
-  // Call timer.
+  // Call timer
   useEffect(() => {
     if (phase !== "connected") return;
     const id = window.setInterval(() => setSeconds(startedAt.current ? Math.round((Date.now() - startedAt.current) / 1000) : 0), 1000);
     return () => window.clearInterval(id);
   }, [phase]);
 
-  // Re-attach streams when the overlay mounts.
+  // Re-attach streams when the overlay mounts
   useEffect(() => {
     if (localVideo.current && localRef.current) localVideo.current.srcObject = localRef.current;
     if (remoteVideo.current && remoteRef.current) remoteVideo.current.srcObject = remoteRef.current;

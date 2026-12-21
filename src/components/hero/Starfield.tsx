@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 
-// Small seeded PRNG: the field is identical on server and client, so hydration never mismatches.
+// Small seeded PRNG: the field is identical on server and client, so hydration never mismatches
 function mulberry32(seed: number) {
   return () => {
     seed |= 0;
@@ -24,10 +24,7 @@ const STARS = Array.from({ length: 70 }, () => ({
   tint: TINTS[Math.floor(rand() * TINTS.length)],
 }));
 
-/**
- * Softly twinkling stars for the hero's top area. Fills its (positioned) parent and fades out
- * toward the bottom so nothing crowds the logo or the boundary line.
- */
+// Twinkling stars that fade out before they reach the logo
 export function Starfield() {
   return (
     <div

@@ -3,11 +3,7 @@
 import { ModelStudio } from "./ModelStudio";
 import { ReelStudio } from "./ReelStudio";
 
-/**
- * AI Studio: Video shoot (/ai-studio) and Model shoot (/model-shoot) are their own tabs in the top
- * bar, so each page is just its tool: the phone on the left, the workspace on the right.
- * The version before this redesign is kept, unused, in ./legacy.
- */
+// Video shoot and Model shoot each have their own tab, so the page is just the tool
 export function AiStudioView({ tool }: { tool: "video" | "shoot" }) {
   return tool === "video" ? <ReelStudio /> : <ModelStudio />;
 }

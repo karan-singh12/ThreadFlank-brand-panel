@@ -9,10 +9,7 @@ import { brandApi } from "../api";
 import type { StoreSyncResult } from "../types";
 import { errorMessage } from "../useResource";
 
-/**
- * Brings a Shopify or WooCommerce store's products into the catalog (or updates them on a second
- * run). Uses the store's public product feed, so no keys or app install are needed.
- */
+// Imports or updates products from a Shopify or WooCommerce public feed, no keys needed
 export function StoreSyncDialog({ open, onClose, categories, defaultUrl, onFinished }: { open: boolean; onClose: () => void; categories: readonly string[]; defaultUrl: string; onFinished: () => void }) {
   const { token } = useAuth();
   const [url, setUrl] = useState(defaultUrl);

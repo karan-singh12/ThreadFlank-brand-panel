@@ -9,11 +9,11 @@ import { formatDateLabel, formatTime } from "../time";
 import type { ChatMessage } from "../types";
 import { ChatAvatar } from "./ChatAvatar";
 
-/** A new centred time label after this much silence, as Instagram does. */
+// A new centred time label after this much silence, as Instagram does
 const GAP_MS = 60 * 60 * 1000;
-/** How far a swipe slides the thread to reveal the times. */
+// How far a swipe slides the thread to reveal the times
 const REVEAL_PX = 64;
-/** Within this distance of the end, new messages keep the thread pinned to the bottom. */
+// Within this distance of the end, new messages keep the thread pinned to the bottom
 const STICKY_PX = 120;
 const LONG_PRESS_MS = 450;
 
@@ -21,13 +21,10 @@ const senderName = (m: ChatMessage) => m.sender?.username || m.sender?.email?.sp
 const at = (m: ChatMessage) => new Date(m.sentAt).getTime() || 0;
 const sameDay = (a: ChatMessage, b: ChatMessage) => new Date(a.sentAt).toDateString() === new Date(b.sentAt).toDateString();
 const breaksBetween = (a: ChatMessage, b: ChatMessage) => !sameDay(a, b) || at(b) - at(a) > GAP_MS;
-/** One to three emoji on their own are shown large, without a bubble. */
+// One to three emoji on their own are shown large, without a bubble
 const isEmojiOnly = (text: string) => /^(?:\p{Extended_Pictographic}|\p{Emoji_Component}|‍|️|\s)+$/u.test(text) && Array.from(text.trim()).length <= 6 && !/^[\d#*\s]+$/.test(text);
 
-/**
- * Swipe the thread left (touch) or scroll it sideways (trackpad) to slide every message
- * over and reveal its time, then it springs back. Moves the track directly, without re-rendering.
- */
+// Swipe or scroll sideways to reveal message times; moves the track without re-rendering
 function useRevealTimes() {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
@@ -51,7 +48,7 @@ function useRevealTimes() {
     const move = (e: PointerEvent) => {
       if (!start) return;
       const dx = start.x - e.clientX;
-      // Eases towards the limit so the slide feels elastic.
+      // Eases towards the limit so the slide feels elastic
       if (dx > 4 && dx > Math.abs(e.clientY - start.y)) slide(REVEAL_PX * (1 - Math.exp(-dx / REVEAL_PX)), false);
     };
     const up = () => {
@@ -84,7 +81,7 @@ function useRevealTimes() {
   return { scrollerRef, trackRef };
 }
 
-/** Long-press on touch (or right-click) opens the message's actions. */
+// Long-press on touch (or right-click) opens the message's actions
 function useLongPress(onFire: () => void) {
   const timer = useRef(0);
   const origin = useRef<{ x: number; y: number } | null>(null);
@@ -114,11 +111,7 @@ function useLongPress(onFire: () => void) {
   };
 }
 
-/**
- * The thread, Instagram style: consecutive messages grouped into one stack of bubbles,
- * the other person's photo beside their latest bubble, centred time labels between
- * sittings, and each message's time revealed by swiping the thread left.
- */
+// Consecutive messages grouped, avatar beside the latest, time labels between sittings
 export function MessageList({
   messages,
   meId,
@@ -146,11 +139,11 @@ export function MessageList({
   const atBottom = useRef(true);
   const seen = useRef({ first: "", last: "", height: 0, count: 0 });
   const [menuFor, setMenuFor] = useState<ChatMessage | null>(null);
-  // A refresh of the open thread keeps its messages on screen; only an empty thread shows the spinner.
+  // A refresh of the open thread keeps its messages on screen; only an empty thread shows the spinner
   const waiting = loading && messages.length === 0;
 
   // Keep the reader's place: jump to the end on open, follow new messages while at the end
-  // (or when they're yours), and hold position when older messages are added above.
+  // (or when they're yours), and hold position when older messages are added above
   useLayoutEffect(() => {
     const el = scrollerRef.current;
     if (!el) return;
@@ -177,7 +170,7 @@ export function MessageList({
     if (typing && el && atBottom.current) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
   }, [typing, scrollerRef]);
 
-  // When the keyboard opens the thread gets shorter; stay on the latest message.
+  // When the keyboard opens the thread gets shorter; stay on the latest message
   useEffect(() => {
     const el = scrollerRef.current;
     if (!el) return;
@@ -248,7 +241,7 @@ export function MessageList({
 
                   <Bubble message={m} mine={mine} first={first} last={last} emoji={emoji} onMenu={() => setMenuFor(m)} />
 
-                  {/* Mouse users: the time and actions appear beside the hovered message. */}
+                  {/* Mouse users: the time and actions appear beside the hovered message */}
                   <span className={cn("hidden shrink-0 items-center gap-1 self-center opacity-0 transition-opacity group-hover:opacity-100 pointer-fine:flex", mine && "-order-1")}>
                     <time className="text-[11px] tabular-nums text-muted">{formatTime(m.sentAt)}</time>
                     <button
@@ -261,7 +254,7 @@ export function MessageList({
                     </button>
                   </span>
 
-                  {/* Touch users: revealed in the right gutter when the thread is swiped left. */}
+                  {/* Touch users: revealed in the right gutter when the thread is swiped left */}
                   <time className="pointer-events-none absolute right-0 top-1/2 translate-x-[calc(100%+0.75rem)] -translate-y-1/2 whitespace-nowrap text-[11px] tabular-nums text-muted sm:translate-x-[calc(100%+1.25rem)]">
                     {formatTime(m.sentAt)}
                   </time>
@@ -324,7 +317,7 @@ export function MessageList({
   );
 }
 
-/** Corners tighten where bubbles from the same person stack, like Instagram's message groups. */
+// Corners tighten where bubbles from the same person stack, like Instagram's message groups
 function Bubble({
   message: m,
   mine,

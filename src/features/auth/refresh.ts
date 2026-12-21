@@ -4,10 +4,7 @@ import { clearSession, getRefreshToken, getSessionSnapshot, writeSession } from 
 
 let inFlight: Promise<string | null> | null = null;
 
-/**
- * Swaps the stored refresh token for a new access/refresh pair. One request is shared by every
- * call that hit a 401 at the same moment, because a refresh token can only be used once.
- */
+// One shared refresh for every call that hit a 401 at once, since a refresh token works only once
 function refreshSession(): Promise<string | null> {
   inFlight ??= (async () => {
     const refreshToken = getRefreshToken();

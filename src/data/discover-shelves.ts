@@ -465,7 +465,7 @@ export const ALL_BRANDS_DIRECTORY: BrandDetail[] = [
   },
 ];
 
-// ─── 10 Spotify-Style Discover Shelves ──────────────────────────────────────────
+// 10 Spotify-Style Discover Shelves
 
 export interface DiscoverShelf {
   id: string;

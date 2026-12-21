@@ -16,10 +16,7 @@ const LABEL: Record<PhotoCheck["status"], string> = {
   needs_work: "Photo needs work",
 };
 
-/**
- * What the try-on photo check found for a saved piece, with a way to run it again. It's advice:
- * shoppers can still try the piece on, but a clean front photo gives a far better try-on.
- */
+// Advice only: shoppers can still try it on, but a clean front photo works far better
 export function PhotoCheckPanel({ productId, initial, photoChanged }: { productId?: string; initial?: PhotoCheck; photoChanged: boolean }) {
   const { token } = useAuth();
   const [check, setCheck] = useState<PhotoCheck | undefined>(initial);

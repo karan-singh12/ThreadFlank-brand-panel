@@ -5,7 +5,7 @@ import { Reveal } from "@/components/motion/Reveal";
 import { Icon } from "@/lib/icons";
 import { featureDetails } from "@/data/landing-page";
 
-/** Feature-by-feature breakdown: one glass card per area of the app. */
+// Feature-by-feature breakdown: one glass card per area of the app
 export function FeatureDetails() {
   return (
     <section id="feature-details" className="pt-28 lg:pt-[200px]">

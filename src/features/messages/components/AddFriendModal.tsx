@@ -64,7 +64,6 @@ export function AddFriendModal({
     }
   }, [open]);
 
-  // Load Suggestions
   const loadSuggestions = useCallback(async () => {
     if (!token) return;
     setLoadingSuggestions(true);
@@ -78,7 +77,7 @@ export function AddFriendModal({
     }
   }, [token]);
 
-  // Live Search
+  // Search as you type
   useEffect(() => {
     const q = searchTerm.trim();
     if (!q || !token) {
@@ -104,7 +103,6 @@ export function AddFriendModal({
     return () => clearTimeout(timer);
   }, [searchTerm, token]);
 
-  // Send friend request
   const handleSendRequest = async (identifier: string, targetId?: string) => {
     if (!token || !identifier.trim()) return;
 
@@ -127,7 +125,6 @@ export function AddFriendModal({
     }
   };
 
-  // Respond to request
   const handleRespondRequest = async (requestId: string, status: "ACCEPTED" | "REJECTED") => {
     if (!token) return;
     setActionLoadingId(requestId);
@@ -149,20 +146,17 @@ export function AddFriendModal({
 
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center p-4">
-      {/* Backdrop */}
       <div
         className="absolute inset-0 bg-black/75 backdrop-blur-md transition-opacity"
         onClick={onClose}
       />
 
-      {/* Modal Dialog */}
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
         className="relative flex max-h-[85vh] w-full max-w-[560px] flex-col rounded-3xl border border-white/10 bg-[#070717]/95 p-6 shadow-[0_20px_60px_-15px_rgba(102,69,235,0.4)] backdrop-blur-xl"
       >
-        {/* Header */}
         <div className="flex items-center justify-between pb-4">
           <div className="flex items-center gap-3">
             <span className="flex size-11 items-center justify-center rounded-2xl bg-[radial-gradient(circle_at_50%_30%,#3d2db8,#130e42)] ring-1 ring-accent-bright/30">
@@ -186,7 +180,7 @@ export function AddFriendModal({
           </button>
         </div>
 
-        {/* Tab Switcher inside Modal */}
+        {/* Tabs */}
         <div className="mb-4 grid grid-cols-3 gap-1 rounded-2xl bg-white/[0.04] p-1 ring-1 ring-white/5">
           <button
             type="button"
@@ -236,7 +230,6 @@ export function AddFriendModal({
           </button>
         </div>
 
-        {/* Error Alert */}
         {errorMessage && (
           <div className="mb-3 flex items-center gap-2 rounded-xl border border-red-500/20 bg-red-500/10 px-3 py-2 text-xs text-red-300">
             <AlertCircle className="size-4 shrink-0" />
@@ -244,10 +237,9 @@ export function AddFriendModal({
           </div>
         )}
 
-        {/* ─── TAB: SEARCH ────────────────────────────────────────── */}
+        {/* TAB: SEARCH */}
         {modalTab === "search" && (
           <div className="flex flex-1 flex-col overflow-hidden">
-            {/* Search Input Bar */}
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -284,7 +276,6 @@ export function AddFriendModal({
               </button>
             </form>
 
-            {/* Results or Helper Tip */}
             <div className="no-scrollbar max-h-[320px] flex-1 overflow-y-auto pr-1">
               {isSearching ? (
                 <div className="flex flex-col items-center justify-center py-10 text-muted">
@@ -383,7 +374,7 @@ export function AddFriendModal({
           </div>
         )}
 
-        {/* ─── TAB: SUGGESTIONS ───────────────────────────────────── */}
+        {/* TAB: SUGGESTIONS */}
         {modalTab === "suggestions" && (
           <div className="flex flex-1 flex-col overflow-hidden">
             <div className="mb-2 flex items-center justify-between">
@@ -481,7 +472,7 @@ export function AddFriendModal({
           </div>
         )}
 
-        {/* ─── TAB: REQUESTS ──────────────────────────────────────── */}
+        {/* TAB: REQUESTS */}
         {modalTab === "requests" && (
           <div className="flex flex-1 flex-col overflow-hidden">
             <div className="no-scrollbar max-h-[340px] flex-1 overflow-y-auto pr-1">

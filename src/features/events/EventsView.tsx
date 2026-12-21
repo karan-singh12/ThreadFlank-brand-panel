@@ -15,7 +15,7 @@ import { EventForm } from "./EventForm";
 export const formatEventDate = (iso: string | null) =>
   iso ? new Date(iso).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short", year: "numeric" }) : "Date to be decided";
 
-/** Real events for your Twin Circle (feature #10): everyone's planned look in one place. Shown as a tab of the Saved page. */
+// Twin Circle events with everyone's planned look; a tab of the Saved page
 export function EventsPanel({ onCreate }: { onCreate: () => void }) {
   const { token } = useAuth();
   const circle = useCircle();
@@ -78,7 +78,7 @@ export function EventsPanel({ onCreate }: { onCreate: () => void }) {
   );
 }
 
-/** Create-event dialog; opens the new event's page once it's saved. */
+// Create-event dialog; opens the new event's page once it's saved
 export function NewEventModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { token } = useAuth();
   const router = useRouter();

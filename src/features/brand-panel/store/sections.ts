@@ -3,7 +3,7 @@ import type { SectionType, StoreSection } from "../types";
 export const MAX_SECTIONS = 12;
 export const MAX_PINNED = 8;
 
-/** What each section type is called in the builder, and what it shows. */
+// What each section type is called in the builder, and what it shows
 export const SECTION_INFO: Record<SectionType, { label: string; blurb: string; addable: boolean }> = {
   pinned: { label: "Pinned pieces", blurb: "The pieces you pin, in your order", addable: false },
   featured: { label: "Featured", blurb: "Pieces you starred in the catalog", addable: true },
@@ -17,7 +17,7 @@ export const SECTION_INFO: Record<SectionType, { label: string; blurb: string; a
 };
 
 let seq = 0;
-/** A short id that stays stable while the brand reorders sections. */
+// A short id that stays stable while the brand reorders sections
 export function newSectionId(type: SectionType) {
   seq += 1;
   return `${type.slice(0, 6)}-${Date.now().toString(36).slice(-4)}${seq}`;
@@ -31,7 +31,7 @@ export function newSection(type: SectionType, defaults: { collection?: string; o
   return s;
 }
 
-/** Mirrors the server's check, so the brand sees what's missing before saving. */
+// Mirrors the server's check, so the brand sees what's missing before saving
 export function sectionProblem(s: StoreSection, n: number): string | null {
   if (s.type === "collection" && !s.collection?.trim()) return `Section ${n}: pick which collection to show.`;
   if (s.type === "occasion" && !s.occasion?.trim()) return `Section ${n}: pick an occasion.`;

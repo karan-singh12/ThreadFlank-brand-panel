@@ -2,10 +2,7 @@ import { Award, BadgePercent, BarChart3, Handshake, BookmarkCheck, Layers, Megap
 
 export type BrandNavItem = { id: string; label: string; title: string; href: string; icon: LucideIcon };
 
-/**
- * The tabs in the top bar and the phone tab bar. Keep this at five: any other section goes in
- * BRAND_MENU below, which the profile dropdown lists.
- */
+// Top bar and phone tab bar; keep it at five, anything else goes in BRAND_MENU
 export const BRAND_NAV: readonly BrandNavItem[] = [
   { id: "dashboard", label: "Dashboard", title: "Overview", href: "/dashboard", icon: LayoutDashboard },
   { id: "catalog", label: "Catalog", title: "Catalog", href: "/catalog", icon: Layers },
@@ -14,7 +11,7 @@ export const BRAND_NAV: readonly BrandNavItem[] = [
   { id: "bidding", label: "Bidding", title: "Runway bidding", href: "/bidding", icon: Award },
 ];
 
-/** Sections that don't get a tab. The profile dropdown lists these. */
+// Sections that don't get a tab. The profile dropdown lists these
 export const BRAND_MENU: readonly BrandNavItem[] = [
   { id: "drops", label: "Launch drops", title: "Launch drops", href: "/drops", icon: Rocket },
   { id: "store", label: "Store page", title: "Store page", href: "/store", icon: Store },
@@ -29,9 +26,6 @@ export const BRAND_MENU: readonly BrandNavItem[] = [
 
 export const isNavActive = (pathname: string, href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
-/**
- * Workspaces rather than documents: exactly one screen tall on phones too, with their panes
- * scrolling inside. Every other page scrolls normally on phones.
- */
+// Workspaces stay one screen tall on phones with their panes scrolling inside
 const FILL_ROUTES = ["/ai-studio", "/model-shoot"];
 export const isFillRoute = (pathname: string) => FILL_ROUTES.some((href) => isNavActive(pathname, href));

@@ -4,7 +4,7 @@ import { CheckCircle2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { MotionPreset } from "../types";
 
-/** The most a brand can upload in one go; the backend stores it and the request then carries a link. */
+// The most a brand can upload in one go; the backend stores it and the request then carries a link
 export const MAX_UPLOAD_MB = 8;
 
 export const readAsDataUrl = (file: File) =>
@@ -17,9 +17,7 @@ export const readAsDataUrl = (file: File) =>
 
 export const aspectClass = (ratio: string) => (ratio === "16:9" ? "aspect-video" : ratio === "1:1" ? "aspect-square" : "aspect-[9/16]");
 
-// ─── Motion looks, drawn rather than described ───────────────────────────────
-// Presets come from the backend and their wording changes, so the preview is read from the
-// words themselves (camera move + lighting) instead of a fixed list of ids.
+// Motion previews read from the preset wording (camera move + lighting), since ids and wording change
 
 const STAGE_ANIM: Record<string, string> = {
   orbit: "stage-sway",
@@ -29,7 +27,7 @@ const STAGE_ANIM: Record<string, string> = {
   sway: "stage-sway",
 };
 
-/** "Cinematic Dolly-In (0.5x)" → dolly, "Full 360 Swivel" → orbit, and so on. */
+// "Cinematic Dolly-In (0.5x)" → dolly, "Full 360 Swivel" → orbit, and so on
 export function cameraKind(text: string) {
   const t = text.toLowerCase();
   if (/orbit|arc|swivel|360|revolv/.test(t)) return "orbit";
@@ -39,7 +37,7 @@ export function cameraKind(text: string) {
   return "sway";
 }
 
-/** The lighting line becomes the tile's actual light: a colour wash and a key-light glow. */
+// The lighting line becomes the tile's actual light: a colour wash and a key-light glow
 export function lightingTheme(text: string) {
   const t = text.toLowerCase();
   if (/chiaroscuro|low.?key|moody|nocturne|night|shadow play/.test(t)) return { wash: "#2b2442", base: "#100e1e", key: "#b9a6ff" };
@@ -48,7 +46,7 @@ export function lightingTheme(text: string) {
   return { wash: "#2f3142", base: "#14151f", key: "#eef0ff" };
 }
 
-/** An abstract garment-on-figure silhouette: enough to read as a person wearing a piece. */
+// An abstract garment-on-figure silhouette: enough to read as a person wearing a piece
 export function StageFigure({ className, fill }: { className?: string; fill?: string }) {
   return (
     <svg viewBox="0 0 40 64" className={className} fill={fill ?? "currentColor"} aria-hidden>
@@ -58,17 +56,17 @@ export function StageFigure({ className, fill }: { className?: string; fill?: st
   );
 }
 
-/** The moving stage on its own: the light, the camera move and a figure standing in it. */
+// The moving stage on its own: the light, the camera move and a figure standing in it
 export function MotionStage({ preset, className }: { preset: MotionPreset; className?: string }) {
   const kind = cameraKind(`${preset.cameraMovement} ${preset.name}`);
   const theme = lightingTheme(preset.lighting);
   return (
-    // A lit set at night or by tungsten is dark in either theme, so the figure on it stays light.
+    // A lit set at night or by tungsten is dark in either theme, so the figure on it stays light
     <div data-theme="dark" className={cn("relative overflow-hidden", className)} style={{ background: `radial-gradient(ellipse at 50% 18%, ${theme.wash} 0%, ${theme.base} 72%)` }}>
-      {/* The key light named in the preset. */}
+      {/* The key light named in the preset */}
       <span aria-hidden className="absolute left-1/2 top-[-18%] size-[70%] -translate-x-1/2 rounded-full blur-2xl opacity-45" style={{ background: theme.key }} />
 
-      {/* An orbiting camera gets a ring that actually goes round. */}
+      {/* An orbiting camera gets a ring that actually goes round */}
       {kind === "orbit" && (
         <span
           aria-hidden
@@ -76,7 +74,7 @@ export function MotionStage({ preset, className }: { preset: MotionPreset; class
           style={{ borderColor: theme.key, transform: "rotateX(68deg)" }}
         />
       )}
-      {/* A tracking move gets speed lines it slides against. */}
+      {/* A tracking move gets speed lines it slides against */}
       {kind === "track" && (
         <span aria-hidden className="absolute inset-x-0 top-1/2 flex flex-col gap-2 opacity-25">
           {[0, 1, 2].map((i) => (
@@ -84,7 +82,7 @@ export function MotionStage({ preset, className }: { preset: MotionPreset; class
           ))}
         </span>
       )}
-      {/* A dolly-in gets a frame closing on the subject. */}
+      {/* A dolly-in gets a frame closing on the subject */}
       {kind === "dolly" && (
         <span
           aria-hidden
@@ -101,13 +99,13 @@ export function MotionStage({ preset, className }: { preset: MotionPreset; class
         <StageFigure className="h-full w-auto text-white/85 drop-shadow-[0_6px_14px_rgba(0,0,0,0.6)]" />
       </span>
 
-      {/* Floor, so the figure stands rather than floats. */}
+      {/* Floor, so the figure stands rather than floats */}
       <span aria-hidden className="absolute inset-x-0 bottom-0 h-[16%]" style={{ background: `linear-gradient(180deg, transparent, ${theme.base})` }} />
     </div>
   );
 }
 
-/** One motion look: its light, its camera move and its name. No paragraph. */
+// One motion look: its light, its camera move and its name. No paragraph
 export function MotionTile({ preset, selected, onSelect }: { preset: MotionPreset; selected: boolean; onSelect: () => void }) {
   return (
     <button

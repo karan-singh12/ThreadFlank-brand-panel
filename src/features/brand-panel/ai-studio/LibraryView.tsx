@@ -24,10 +24,7 @@ const KINDS: { id: LibraryKind; label: string }[] = [
 ];
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
 
-/**
- * Blueprint 3.11: every model shot, video, reel and saved piece of copy from AI Studio in one
- * place, with the brand's own folders and tags, and a switch on each render for the shopper Feed.
- */
+// Every AI Studio render and saved copy in one place, with folders, tags and a Feed switch per render
 export function LibraryView() {
   const [kind, setKind] = useState<"" | LibraryKind>("");
   const [folder, setFolder] = useState("");
@@ -35,7 +32,7 @@ export function LibraryView() {
   const [text, setText] = useState("");
   const [q, setQ] = useState("");
   const [editing, setEditing] = useState<LibraryItem | null>(null);
-  // Lookbook: pick photos in order, then open the printable page.
+  // Lookbook: pick photos in order, then open the printable page
   const router = useRouter();
   const [picking, setPicking] = useState(false);
   const [picked, setPicked] = useState<string[]>([]);
@@ -120,10 +117,7 @@ export function LibraryView() {
   );
 }
 
-/**
- * Whether a model shot, video or reel shows in the shopper Feed. Everything is in the Feed by
- * default; switching it off keeps the render to the brand. Flips at once and goes back if the save fails.
- */
+// In the Feed by default; flips at once and reverts if the save fails
 function FeedSwitch({ item }: { item: LibraryItem }) {
   const { token } = useAuth();
   const [on, setOn] = useState(item.inFeed !== false);
@@ -174,7 +168,7 @@ function LibraryCard({ item, onEdit, pickOrder, onPick }: { item: LibraryItem; o
       setCopied(true);
       setTimeout(() => setCopied(false), 1800);
     } catch {
-      // The text is on screen to select by hand.
+      // The text is on screen to select by hand
     }
   };
   return (
@@ -243,7 +237,7 @@ function MetaDialog({ item, folders, onClose, onSaved }: { item: LibraryItem | n
   const [error, setError] = useState("");
   const [forId, setForId] = useState("");
 
-  // Start from the item's own folder and tags each time a different item is opened.
+  // Start from the item's own folder and tags each time a different item is opened
   const key = item ? `${item.kind}-${item.id}` : "";
   if (key !== forId) {
     setForId(key);

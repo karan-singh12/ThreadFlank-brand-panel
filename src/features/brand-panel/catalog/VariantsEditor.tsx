@@ -13,10 +13,7 @@ export const MAX_VARIANTS = 100;
 
 const key = (v: Pick<Variant, "size" | "color">) => `${v.size.trim().toLowerCase()}|${v.color.trim().toLowerCase()}`;
 
-/**
- * Builds every size × colour combination, keeping the stock (and price, SKU, colour code) of any
- * row that already existed, so regenerating after adding a size doesn't wipe what was typed.
- */
+// Keeps existing rows' stock, price and SKU, so regenerating doesn't wipe what was typed
 export function combine(sizes: string[], colors: string[], existing: Variant[]): Variant[] {
   const old = new Map(existing.map((v) => [key(v), v]));
   const s = sizes.length ? sizes : [""];
@@ -31,7 +28,7 @@ export function combine(sizes: string[], colors: string[], existing: Variant[]):
   return out.slice(0, MAX_VARIANTS);
 }
 
-/** The variant table's own check, run before saving, so the brand sees the problem next to the row. */
+// The variant table's own check, run before saving, so the brand sees the problem next to the row
 export function variantProblem(rows: Variant[]): string | null {
   const seen = new Map<string, number>();
   for (let i = 0; i < rows.length; i++) {
@@ -45,10 +42,7 @@ export function variantProblem(rows: Variant[]): string | null {
   return null;
 }
 
-/**
- * Sizes and colours, each with its own stock. When a piece has rows here, its overall stock, sizes
- * and colours are worked out from them on save, so the brand keeps one source of truth.
- */
+// When variants exist, overall stock, sizes and colours are derived from them on save
 export function VariantsEditor({ value, onChange, price }: { value: Variant[]; onChange: (v: Variant[]) => void; price: number }) {
   const [sizes, setSizes] = useState(() => [...new Set(value.map((v) => v.size).filter(Boolean))].join(", "));
   const [colors, setColors] = useState(() => [...new Set(value.map((v) => v.color).filter(Boolean))].join(", "));

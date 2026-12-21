@@ -1,8 +1,4 @@
-/**
- * Opened from another device on the network (http://192.168.x.x:3000), "localhost" would mean
- * that phone or laptop, so a localhost backend URL is pointed at the host the page came from.
- * Any other URL (the live API, a proxy path) is left as it is.
- */
+// From another device, localhost would mean that device, so a localhost API URL points at the page's host
 function onThisHost(url: string) {
   if (typeof window === "undefined") return url;
   const page = window.location.hostname;
@@ -21,16 +17,13 @@ export const API_BASE_URL = onThisHost(process.env.NEXT_PUBLIC_API_URL ?? (proce
 
 export const API_TIMEOUT_MS = 15_000;
 
-/** Backend origin without the /api prefix; uploads are served from `${ASSET_ORIGIN}/public/…`. */
+// Backend origin without the /api prefix; uploads are served from `${ASSET_ORIGIN}/public/…`
 export const ASSET_ORIGIN = API_BASE_URL.replace(/\/api$/, "");
 
-/** `<account>.r2.cloudflarestorage.com` (bucket in the path) or `<bucket>.<account>.r2.cloudflarestorage.com`. */
+// `<account>.r2.cloudflarestorage.com` (bucket in the path) or `<bucket>.<account>.r2.cloudflarestorage.com`
 const R2_API_HOST = /^(?:([a-z0-9][a-z0-9-]*)\.)?[0-9a-f]{32}\.r2\.cloudflarestorage\.com$/i;
 
-/**
- * Uploads saved with the bucket's S3 API URL can't be opened by a browser (that endpoint only
- * answers signed requests), so they're read through the backend's public /api/media route.
- */
+// S3 API URLs need signed requests, so they're read through the backend's /api/media route
 function viaMediaRoute(url: string) {
   let parsed: URL;
   try {
@@ -45,11 +38,7 @@ function viaMediaRoute(url: string) {
   return key ? `${ASSET_ORIGIN}/api/media/${key}` : url;
 }
 
-/**
- * Turns a backend upload path (`/public/…`) into an absolute URL. Other root paths
- * (`/images/…`, the web app's own static files) stay on this origin; private R2 URLs go
- * through the backend's media route; other absolute, data: and blob: URLs pass through.
- */
+// Resolves backend upload paths; private R2 URLs go through the media route
 export function assetUrl(path: string | null | undefined) {
   if (!path) return "";
   if (/^https?:/.test(path)) return viaMediaRoute(path);
@@ -60,7 +49,7 @@ export function assetUrl(path: string | null | undefined) {
 
 export const WS_BASE_URL = onThisHost(process.env.NEXT_PUBLIC_WS_URL ?? ASSET_ORIGIN).replace(/\/+$/, "");
 
-/** Every backend route the web app calls, in one place. */
+// Every backend route the web app calls, in one place
 export const ENDPOINTS = {
   auth: {
     login: "/user/auth/login",
@@ -165,7 +154,7 @@ export const ENDPOINTS = {
     list: "/cms",
   },
   contact: "/contact",
-  /** Brand panel (post-login dashboard for brands). */
+  // Brand panel (post-login dashboard for brands)
   brand: {
     auth: {
       login: "/brand/auth/login",
@@ -230,4 +219,3 @@ export const ENDPOINTS = {
     backgrounds: "/studio/backgrounds",
   },
 } as const;
-

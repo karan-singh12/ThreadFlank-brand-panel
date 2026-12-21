@@ -6,12 +6,11 @@ import { writeSession } from "@/features/auth/storage";
 import type { AuthUser } from "@/features/auth/types";
 import { ApiError, apiRequest } from "@/lib/api/client";
 import { ENDPOINTS } from "@/lib/api/config";
-import { BACKGROUNDS } from "@/data/studio-content";
 import { socialApi, type CircleMemberRow, type CircleState, type ProfileMemberInput } from "@/features/social/api";
 import { useLocalStore } from "./local-store";
 import { workspaceApi, type Look, type TwinGenerateInput, type TwinInput, type TwinProfile, type WardrobeItem } from "./api";
 
-/** A circle member as the UI sees it (managed profile or linked friend). */
+// A circle member as the UI sees it (managed profile or linked friend)
 export type CircleMember = {
   id: string;
   kind: "PROFILE" | "USER";
@@ -24,13 +23,13 @@ export type CircleMember = {
   heightCm?: number;
   weightKg?: number;
   skinTone?: string;
-  /** Source photo of the real person (relative upload path); resolve with `assetUrl`. */
+  // Source photo of the real person (relative upload path); resolve with `assetUrl`
   photo?: string;
-  /** Generated full-body persistent twin, reused for every try-on. */
+  // Generated full-body persistent twin, reused for every try-on
   twin?: string;
 };
 
-/** Anyone an outfit can be draped on: you, or a circle member. */
+// Anyone an outfit can be draped on: you, or a circle member
 export type Person = {
   id: string;
   name: string;
@@ -45,7 +44,7 @@ export type Person = {
   twin?: string;
 };
 
-/** A Drape scene: admin-curated on the server, with built-in presets as a fallback. */
+// A Drape scene: admin-curated on the server, with built-in presets as a fallback
 export type StudioScene = {
   id: string;
   name: string;
@@ -55,10 +54,10 @@ export type StudioScene = {
   isDefault?: boolean;
 };
 
-/** The image a try-on dresses: the generated full-body twin when there is one, else the selfie (face only). */
+// Try-ons dress the full-body twin when there is one, else the selfie
 export const baseImage = (p?: Person) => p?.twin || p?.photo;
 
-/** True when `baseImage` is the full-body twin rather than a selfie. */
+// True when `baseImage` is the full-body twin rather than a selfie
 export const hasBodyTwin = (p?: Person) => Boolean(p?.twin);
 
 export const SELF_ID = "me";
@@ -73,7 +72,7 @@ export function errorMessage(error: unknown) {
   return error instanceof ApiError ? error.message : "Something went wrong. Please try again.";
 }
 
-/** Loads a list from the API for the signed-in user and exposes a setter for optimistic edits. */
+// Loads a list from the API for the signed-in user and exposes a setter for optimistic edits
 function useApiList<T>(load: (token: string) => Promise<T[]>) {
   const { token } = useAuth();
   const [items, setItems] = useState<T[]>([]);
@@ -133,7 +132,7 @@ export function useUserProfile() {
     refresh();
   }, [token, refresh]);
 
-  // The session user is kept current by refresh() and by profile edits, so prefer it.
+  // The session user is kept current by refresh() and by profile edits, so prefer it
   return { profile: user ?? profile, loading, error, refresh };
 }
 
@@ -165,7 +164,7 @@ export function useTwin() {
     [token]
   );
 
-  /** Builds the portrait and body twin from the selfie; the server saves them on the profile. */
+  // Builds the portrait and body twin from the selfie; the server saves them on the profile
   const generate = useCallback(
     async (input: TwinGenerateInput) => {
       if (!token) throw new Error("Not signed in");
@@ -195,10 +194,7 @@ const toMember = (m: CircleMemberRow): CircleMember => ({
   twin: m.twin ?? undefined,
 });
 
-/**
- * Your Twin Circle, stored on the server. Members saved in this browser by the
- * earlier local-only version are uploaded once, then the local copy is cleared.
- */
+// Twin Circle on the server; old local-only members upload once, then the local copy is cleared
 export function useCircle() {
   const { user, token } = useAuth();
   const [state, setState] = useState<CircleState | null>(null);
@@ -234,7 +230,7 @@ export function useCircle() {
     };
   }, [token]);
 
-  // One-time migration of browser-only members.
+  // One-time migration of browser-only members
   useEffect(() => {
     if (!token || !state || legacy.length === 0) return;
     if (state.circle.members.length > 0) {
@@ -288,7 +284,7 @@ export function useCircle() {
   };
 }
 
-/** Admin-curated Drape scenes, loaded dynamically from the server. */
+// Admin-curated Drape scenes, loaded dynamically from the server
 export function useScenes() {
   const [scenes, setScenes] = useState<StudioScene[]>([]);
   useEffect(() => {
@@ -305,10 +301,7 @@ export function useScenes() {
   return scenes;
 }
 
-/**
- * The user's default scene: saved on their twin profile (so it follows them
- * across devices), with a per-browser copy for instant reads.
- */
+// Default scene saved on the twin profile, with a local copy for instant reads
 export function useScenePreference() {
   const { user, token } = useAuth();
   const [prefs, setPrefs] = useLocalStore(`tf_prefs:${user?.id ?? "guest"}`, DEFAULT_PREFS);
@@ -338,7 +331,7 @@ export function useScenePreference() {
   return [current, choose] as const;
 }
 
-/** You first, then your active circle members, in one list for pickers. */
+// You first, then your active circle members, in one list for pickers
 export function usePeople() {
   const { user } = useAuth();
   const { twin, loading } = useTwin();

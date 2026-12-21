@@ -1,4 +1,4 @@
-/** Shapes returned by the backend's /brand/* endpoints (backend/src/modules/Brand-panel). */
+// Shapes returned by the backend's /brand/* endpoints (backend/src/modules/Brand-panel)
 
 export type BrandProfile = {
   id: string;
@@ -8,7 +8,7 @@ export type BrandProfile = {
   banner: string;
   story: string;
   verified: boolean;
-  /** PENDING = awaiting admin approval (hidden from shoppers); ACTIVE = live. */
+  // PENDING = awaiting admin approval (hidden from shoppers); ACTIVE = live
   status?: "PENDING" | "ACTIVE" | "INACTIVE";
   themeAccent: string;
   announcementText?: string;
@@ -17,9 +17,9 @@ export type BrandProfile = {
   isOnlineOnly?: boolean;
   followersCount: number;
   aiCredits: number;
-  /** GST number as saved (format-checked only). */
+  // GST number as saved (format-checked only)
   gstin?: string;
-  /** Staff checked the GSTIN; shoppers see a GST verified badge. */
+  // Staff checked the GSTIN; shoppers see a GST verified badge
   gstVerified?: boolean;
   currentRank: number;
   totalBrands: number;
@@ -27,16 +27,16 @@ export type BrandProfile = {
   tier?: string;
 };
 
-/** Editable subset: the backend rejects any other field. */
+// Editable subset: the backend rejects any other field
 export type BrandProfileUpdate = Partial<
   Pick<BrandProfile, "name" | "story" | "logo" | "banner" | "themeAccent" | "announcementText" | "websiteUrl" | "physicalStoreAddress" | "isOnlineOnly" | "gstin">
 >;
 
-/** `changePct` is null until the backend has a previous period to compare with. */
+// `changePct` is null until the backend has a previous period to compare with
 export type Metric = { total: number; changePct: number | null };
 
 export type MetricSummary = {
-  /** How many days the numbers cover; the change compares with the same length before. */
+  // How many days the numbers cover; the change compares with the same length before
   periodDays?: number;
   storeViews: Metric;
   totalDrapes: Metric;
@@ -67,16 +67,16 @@ export type ProductItem = {
   buyUrl: string;
   featured: boolean;
   newDrop: boolean;
-  /** The brand's own grouping, e.g. "Wedding Edit 2026". */
+  // The brand's own grouping, e.g. "Wedding Edit 2026"
   collection?: string;
-  /** The caption: what a post used to say. */
+  // The caption: what a post used to say
   description?: string;
-  /** DRAFT is hidden from shoppers. */
+  // DRAFT is hidden from shoppers
   status: "DRAFT" | "SCHEDULED" | "PUBLISHED" | "FAILED";
   sharesCount: number;
   likesCount: number;
   commentsCount: number;
-  /** Sizes and colours with their own stock. Empty when the piece is sold as one item. */
+  // Sizes and colours with their own stock. Empty when the piece is sold as one item
   variants?: Variant[];
   sizeChart?: SizeChart;
   fitNotes?: string;
@@ -84,30 +84,30 @@ export type ProductItem = {
   pattern?: string;
   tags?: string[];
   seoKeywords?: string[];
-  /** The try-on photo check. A warning for the brand: shoppers can still try on any piece with a photo. */
+  // The try-on photo check. A warning for the brand: shoppers can still try on any piece with a photo
   photo?: PhotoCheck;
-  /** Set when the piece came from a store sync (SHOPIFY or WOOCOMMERCE). */
+  // Set when the piece came from a store sync (SHOPIFY or WOOCOMMERCE)
   externalSource?: string;
   syncedAt?: string;
 };
 
-/** One size/colour of a piece. An empty `price` means the piece price. */
+// One size/colour of a piece. An empty `price` means the piece price
 export type Variant = { id?: string; size: string; color: string; colorHex?: string; sku?: string; price?: number; stock: number };
 
-/** The first column is the size; the rest are measurements. */
+// The first column is the size; the rest are measurements
 export type SizeChart = { unit: "in" | "cm"; columns: string[]; rows: string[][] };
 
 export type PhotoStatus = "missing" | "unchecked" | "good" | "needs_work";
 export type PhotoCheck = { status: PhotoStatus; score: number; issues: string[]; checkedAt?: string };
 export type PhotoCheckResult = { productId: string; status: PhotoStatus; score: number; issues: string[]; checkedAt: string | null; checked: boolean };
 
-/** What auto-tagging suggests. The brand reviews it before anything is saved. */
+// What auto-tagging suggests. The brand reviews it before anything is saved
 export type TagSuggestion = { title: string | null; category: string | null; occasions: string[]; colors: string[]; fabric: string | null; pattern: string | null; tags: string[]; creditsDeducted: number; remainingCredits: number };
 export type DescribeTone = "elegant" | "playful" | "minimal" | "festive";
 export type DescribeLanguage = "english" | "hinglish";
 export type ListingDraft = { title: string; description: string; seoKeywords: string[]; creditsDeducted: number; remainingCredits: number };
 
-/** Body of POST /brand/catalog (CreateGarmentDto). */
+// Body of POST /brand/catalog (CreateGarmentDto)
 export type CreateGarmentInput = {
   title: string;
   sku: string;
@@ -119,19 +119,19 @@ export type CreateGarmentInput = {
   colors: string[];
   sizes: string[];
   stock: number;
-  /** Worked out by the server from the photos; kept optional for older callers. */
+  // Worked out by the server from the photos; kept optional for older callers
   isDrapeReady?: boolean;
   drapeScore?: number;
   buyUrl: string;
   featured: boolean;
   newDrop: boolean;
-  /** Empty string takes the piece out of its collection. */
+  // Empty string takes the piece out of its collection
   collection?: string;
   description?: string;
   status?: "DRAFT" | "PUBLISHED";
-  /** Replaces the whole table; [] removes all variants. */
+  // Replaces the whole table; [] removes all variants
   variants?: Variant[];
-  /** null removes the chart. */
+  // null removes the chart
   sizeChart?: SizeChart | null;
   fitNotes?: string;
   fabric?: string;
@@ -140,36 +140,36 @@ export type CreateGarmentInput = {
   seoKeywords?: string[];
 };
 
-/** A piece shoppers reached for in the period, with what they did with it. */
+// A piece shoppers reached for in the period, with what they did with it
 export type TopPiece = { id: string; title: string; sku: string; image: string; price: number; drapes: number; saves: number; shares: number; clicks: number; views: number; score: number };
 
-/** One day of shopper activity. */
+// One day of shopper activity
 export type SeriesDay = { date: string; views: number; drapes: number; saves: number; shares: number; clicks: number };
-/** Shopper activity for one piece category. */
+// Shopper activity for one piece category
 export type CategoryStat = { category: string; views: number; drapes: number; saves: number; shares: number; clicks: number };
-/** Copy kept from the AI writer. */
+// Copy kept from the AI writer
 export type SavedContent = { id: string; contentType: ContentType; title: string; body: string; garmentId: string | null; createdAt: string };
 
 export type BillingPack = { id: string; name: string; credits: number; price: number; perCredit: number; blurb: string; featured: boolean };
 export type PlanLimits = { garments: number; drops: number; team: number; collabs: number };
 export type BillingPlan = { id: "FREE" | "GROWTH" | "PRO"; /** What to send when buying it. */ orderId: string; name: string; price: number; credits: number; limits: PlanLimits; blurb: string; days: number; featured: boolean };
 export type CurrentPlan = { id: BillingPlan["id"]; name: string; until: string | null; limits: PlanLimits; usage: PlanLimits };
-/** sandbox = no Razorpay keys yet: purchases go through a test checkout and no money moves. */
+// sandbox = no Razorpay keys yet: purchases go through a test checkout and no money moves
 export type PaymentsMode = "live" | "test" | "sandbox" | null;
 export type BillingOverview = { paymentsEnabled: boolean; paymentsMode: PaymentsMode; credits: number; gstin: string; gstVerified: boolean; gstNote: string; packs: BillingPack[]; plan: CurrentPlan; plans: BillingPlan[] };
 export type BillingQuote = { packId: string; code: string | null; percentOff: number; bonusCredits: number; price: number; originalPrice: number; credits: number };
 export type BillingOrder = { orderId: string; amount: number; currency: string; keyId: string; sandbox?: boolean; credits: number; pack: { id: string; name: string; credits: number } };
 export type BillingPayment = { id: string; pack: string; credits: number; amount: number; coupon: string | null; status: "CREATED" | "PAID" | "FAILED"; sandbox: boolean; invoiceNo: string | null; paidAt: string | null; createdAt: string };
 
-/** One item in the Content library (AI Studio work of any kind). */
+// One item in the Content library (AI Studio work of any kind)
 export type LibraryKind = "copy" | "photo" | "video" | "reel";
 export type LibraryItem = { kind: LibraryKind; id: string; title: string; url: string; text: string; detail: string; /** Media only: shown in the shopper Feed (on by default). */ inFeed?: boolean; folder: string | null; tags: string[]; createdAt: string };
 export type LibraryPage = { items: LibraryItem[]; counts: Record<LibraryKind, number>; folders: { name: string; count: number }[]; tags: { name: string; count: number }[] };
 
-/** A runway slot the brand won; amount in rupees. */
+// A runway slot the brand won; amount in rupees
 export type BidWin = { id: string; rank: number; title: string; category: string; amount: number | null; period: string; endedAt: string; paid: boolean };
 
-/** This month's spotlight: each position of the last closed round, its winning brand (null if unsold) and amount. */
+// Last closed round: each position's winning brand (null if unsold) and amount
 export type SpotlightWinners = {
   period: string | null;
   closedAt: string | null;
@@ -194,16 +194,16 @@ export type NotifySettings = { kinds: Record<NotifyKind, string>; prefs: Record<
 
 export type CatalogSort = "newest" | "oldest" | "price_low" | "price_high" | "popular" | "stock_low";
 
-/** What the catalog list is filtered by; the server does the filtering. */
+// What the catalog list is filtered by; the server does the filtering
 export type CatalogQuery = {
   q: string;
   category: string;
-  /** A collection name, "none" for pieces in no collection, or "" for all. */
+  // A collection name, "none" for pieces in no collection, or "" for all
   collection: string;
   status: "" | "PUBLISHED" | "DRAFT";
   stock: "" | "out" | "low";
   notReady: boolean;
-  /** Pieces whose photo check found problems, or that have not been checked yet. */
+  // Pieces whose photo check found problems, or that have not been checked yet
   photo?: "" | "needs_work" | "unchecked";
   sort: CatalogSort;
 };
@@ -223,7 +223,7 @@ export type CatalogFacets = {
 
 export type BulkAction = "publish" | "draft" | "delete" | "collection" | "category";
 
-/** What a Shopify / WooCommerce sync did (plus the usual import counts). */
+// What a Shopify / WooCommerce sync did (plus the usual import counts)
 export type StoreSyncResult = ImportResult & { source: "SHOPIFY" | "WOOCOMMERCE"; store: string; found: number; truncated: boolean };
 
 export type ImportResult = {
@@ -248,7 +248,7 @@ export type LaunchDrop = {
   skuCount?: number;
   countdownDays?: number;
   teaserUrl?: string;
-  /** Live pieces in the collection now. */
+  // Live pieces in the collection now
   livePieces?: number;
 };
 
@@ -266,9 +266,9 @@ export type BidSlot = {
   category: string;
   period: string;
   title?: string;
-  /** Highest bid so far; 0 when nobody has bid yet. */
+  // Highest bid so far; 0 when nobody has bid yet
   currentHighestBid: number;
-  /** The least a new bid can be: the starting price, or one rupee above the top bid. */
+  // The least a new bid can be: the starting price, or one rupee above the top bid
   minimumBid?: number;
   endsAt?: string;
   yourCurrentBid?: number;
@@ -289,12 +289,12 @@ export type MotionPreset = {
   estimatedSeconds: number;
 };
 
-/** Whether motion video rendering is connected, and how (from GET /brand/ai-studio/video/status). */
+// Whether motion video rendering is connected, and how (from GET /brand/ai-studio/video/status)
 export type VideoStatus = {
   available: boolean;
   engine: "veo" | "replicate" | null;
   model: string | null;
-  /** Shapes the engine renders; empty means the clip follows the photo's own shape. */
+  // Shapes the engine renders; empty means the clip follows the photo's own shape
   aspectRatios: string[];
   durationSec: number | null;
   cost: number;
@@ -308,7 +308,7 @@ export type VideoInput = {
   prompt?: string;
 };
 
-/** One motion video job: RENDERING while the engine works, then READY or FAILED (credits refunded). */
+// One motion video job: RENDERING while the engine works, then READY or FAILED (credits refunded)
 export type ReelStyle = {
   id: string;
   name: string;
@@ -324,17 +324,17 @@ export type ReelStyle = {
 export type ReelStatus = {
   available: boolean;
   engine: string | null;
-  /** Why reels are off: no video engine, or this server cannot stitch. */
+  // Why reels are off: no video engine, or this server cannot stitch
   reason: "engine" | "ffmpeg" | null;
   minShots: number;
   maxShots: number;
   shotSeconds: number;
-  /** Lengths a brand can ask for, in seconds. Older servers leave it out. */
+  // Lengths a brand can ask for, in seconds. Older servers leave it out
   lengths?: number[];
   cost: number;
 };
 
-/** One outfit inside a reel, with its own clip. */
+// One outfit inside a reel, with its own clip
 export type ReelShot = {
   id: string;
   position: number;
@@ -348,7 +348,7 @@ export type ReelShot = {
 
 export type BrandReel = {
   id: string;
-  /** COMPOSING = every clip is in and the reel is being stitched. */
+  // COMPOSING = every clip is in and the reel is being stitched
   status: "RENDERING" | "COMPOSING" | "READY" | "FAILED";
   title: string;
   styleId: string;
@@ -366,7 +366,7 @@ export type BrandReel = {
   finishedAt: string | null;
 };
 
-/** `presetId` pins the move for this one shot; left out, the reel style picks it. */
+// `presetId` pins the move for this one shot; left out, the reel style picks it
 export type ReelShotInput = { garmentId?: string; customImageUrl?: string; label?: string; caption?: string; presetId?: string };
 export type ReelInput = { title?: string; styleId: string; shots: ReelShotInput[]; prompt?: string; lengthSec?: number };
 
@@ -388,23 +388,23 @@ export type BrandVideo = {
   finishedAt: string | null;
 };
 
-// ─── Model shoot (a flat garment photo rendered as the piece worn) ───────────
+// Model shoot (a flat garment photo rendered as the piece worn)
 
-/** One body the studio can put a garment on. `previewUrl` is a photo in the panel's own public folder. */
+// One body the studio can put a garment on. `previewUrl` is a photo in the panel's own public folder
 export type ModelPreset = { id: string; label: string; blurb: string; prompt: string; previewUrl: string };
 export type PosePreset = { id: string; label: string; prompt: string; previewUrl: string };
-/** `swatch` is a CSS gradient, so a backdrop needs no photo of its own. */
+// `swatch` is a CSS gradient, so a backdrop needs no photo of its own
 export type BackdropPreset = { id: string; label: string; prompt: string; swatch: string };
 export type FramingPreset = { id: string; label: string; prompt: string };
 
-/** The whole cast and set, from GET /brand/ai-studio/model/presets. */
+// The whole cast and set, from GET /brand/ai-studio/model/presets
 export type ModelPresets = {
   models: ModelPreset[];
   poses: PosePreset[];
   backdrops: BackdropPreset[];
   framings: FramingPreset[];
   cost: number;
-  /** The choices a brand builds its own model from. */
+  // The choices a brand builds its own model from
   avatar?: AvatarOptions;
 };
 
@@ -417,7 +417,7 @@ export type AvatarOptions = {
   max: number;
 };
 
-/** One of the brand's own models: a fixed look reused on every shoot. */
+// One of the brand's own models: a fixed look reused on every shoot
 export type BrandAvatar = {
   id: string;
   name: string;
@@ -428,7 +428,7 @@ export type BrandAvatar = {
   ageRange: string;
   hair: string;
   notes: string | null;
-  /** The rendered reference portrait; null until one is rendered. */
+  // The rendered reference portrait; null until one is rendered
   portraitUrl: string | null;
   createdAt: string;
 };
@@ -439,13 +439,13 @@ export type PhotoToolId = "background" | "ghost" | "ad";
 export type PhotoTools = { tools: { id: PhotoToolId; label: string; blurb: string }[]; cost: number; available: boolean };
 export type PhotoToolInput = { tool: PhotoToolId; garmentId?: string; customImageUrl?: string; backdropId?: string; format?: "square" | "story"; headline?: string };
 
-/** Whether a shoot can run right now, and what one costs. */
+// Whether a shoot can run right now, and what one costs
 export type ModelShootStatus = { available: boolean; cost: number };
 
 export type ModelShotInput = {
   garmentId?: string;
   customImageUrl?: string;
-  /** One of the brand's own models; takes the place of modelId. */
+  // One of the brand's own models; takes the place of modelId
   avatarId?: string;
   modelId?: string;
   poseId: string;
@@ -454,12 +454,12 @@ export type ModelShotInput = {
   direction?: string;
 };
 
-/** A finished shot. An image render answers in one call, so there is no in-progress state. */
+// A finished shot. An image render answers in one call, so there is no in-progress state
 export type ModelShot = {
   id: string;
   garmentId: string | null;
   modelId: string;
-  /** Set when the shot was taken on one of the brand's own models. */
+  // Set when the shot was taken on one of the brand's own models
   avatarId?: string | null;
   modelLabel: string;
   poseId: string;
@@ -519,10 +519,10 @@ export type TeamMember = {
   lastLoginAt: string | null;
 };
 
-/** The category and occasion choices admins manage; a brand picks from these. */
+// The category and occasion choices admins manage; a brand picks from these
 export type Taxonomy = { categories: string[]; occasions: string[] };
 
-// ── Store Builder ─────────────────────────────────────────────────────────
+// Store Builder
 
 export type SectionType = "pinned" | "featured" | "new_arrivals" | "bestsellers" | "collection" | "occasion" | "category" | "launches" | "videos";
 
@@ -533,9 +533,9 @@ export type StoreSection = {
   collection?: string;
   occasion?: string;
   category?: string;
-  /** For "videos": which reels or clips, in order. Empty shows the newest. */
+  // For "videos": which reels or clips, in order. Empty shows the newest
   videoIds?: string[];
-  /** 4 to 24 pieces. */
+  // 4 to 24 pieces
   limit?: number;
   hidden?: boolean;
 };
@@ -553,7 +553,7 @@ export type StoreBuilderState = {
   shortUrl: string;
 };
 
-/** A piece as shoppers see it (no SKU or internal counters). */
+// A piece as shoppers see it (no SKU or internal counters)
 export type PublicPiece = {
   id: string;
   title: string;
@@ -578,13 +578,13 @@ export type ResolvedSection = {
   products?: PublicPiece[];
   drops?: Pick<LaunchDrop, "id" | "title" | "collectionName" | "launchDate" | "status" | "bannerUrl" | "waitlistCount">[];
   videos?: StoreVideo[];
-  /** Nothing to show right now; shoppers don't see empty sections. */
+  // Nothing to show right now; shoppers don't see empty sections
   empty: boolean;
 };
 
 export type StorePreviewData = { sections: ResolvedSection[]; coverVideo?: string };
 
-// ── Ranking & dashboard ───────────────────────────────────────────────────
+// Ranking & dashboard
 
 export type RankPart = "drapes" | "saves" | "shares" | "clicks" | "views" | "launches";
 export type RankBreakdown = { parts: Record<RankPart, { count: number; points: number }>; raw: number; catalogFactor: number; livePieces: number; score: number };
@@ -621,7 +621,7 @@ export type LaunchReport =
       clickRate: number | null;
     };
 
-// ── Campaigns ─────────────────────────────────────────────────────────────
+// Campaigns
 
 export type Campaign = {
   id: string;
@@ -659,7 +659,7 @@ export type DeepInsights = {
   searches: { term: string; visits: number }[];
 };
 
-// ── Community ─────────────────────────────────────────────────────────────
+// Community
 
 export type FollowerStats = { count: number; gainedLast30: number; weeks: { weekOf: string; gained: number }[]; last: number | null; next: number | null };
 export type PollResult = { total: number; myVote: number | null; options: { label: string; votes: number; share: number }[]; endsAt: string | null; open: boolean };
@@ -671,7 +671,7 @@ export type ReviewItem = { id: string; by: string; rating: number; body: string 
 export type QuestionItem = { id: string; by: string; body: string; brandReply: string | null; at: string; product: { title: string; image: string } };
 export type ShopperLook = { id: string; imageUrl: string; caption: string | null; by: string; status: "PENDING" | "APPROVED" | "DECLINED"; at: string };
 
-// ── Promotions ──
+// Promotions
 export type OfferKind = "COUPON" | "FLASH_SALE";
 export type Offer = {
   id: string;
@@ -706,7 +706,7 @@ export type PromotionReport = {
   offers: (Reach & { id: string; title: string; label: string; code: string | null; status: Offer["status"]; copies: number })[];
 };
 
-// ── Creators ──
+// Creators
 export type CollabKind = "DRAPE_LOOK" | "UNBOXING" | "LAUNCH_PROMO";
 export type CollabStatus = "PENDING" | "ACCEPTED" | "DECLINED" | "DONE" | "CANCELLED";
 export type CreatorCard = {

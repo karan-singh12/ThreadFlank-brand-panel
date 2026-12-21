@@ -26,7 +26,7 @@ function extractPrice(post: ApiBrandPost): number {
     const num = parseInt(raw.replace(/[^0-9]/g, ""), 10);
     if (!isNaN(num) && num > 0) return num;
   }
-  // Unknown: the UI shows "Price at store" instead of a made-up number.
+  // Unknown: the UI shows "Price at store" instead of a made-up number
   return 0;
 }
 
@@ -38,7 +38,7 @@ function extractFabric(caption: string = ""): string {
   return "Fine Silk";
 }
 
-/** Convert a backend ApiBrandPost into our ShelfOutfit shape */
+// Convert a backend ApiBrandPost into our ShelfOutfit shape
 export function mapApiPostToShelfOutfit(post: ApiBrandPost, index: number = 0): ShelfOutfit {
   const firstImage =
     Array.isArray(post.images) && post.images.length > 0
@@ -72,7 +72,7 @@ export function mapApiPostToShelfOutfit(post: ApiBrandPost, index: number = 0): 
   };
 }
 
-/** Convert an ApiBrand and its associated posts into BrandDetail shape */
+// Convert an ApiBrand and its associated posts into BrandDetail shape
 export function mapApiBrandToBrandDetail(brand: ApiBrand, posts: ApiBrandPost[]): BrandDetail {
   const brandPosts = posts.filter((p) => p.brandId === brand.id);
   const defaultBanner =
@@ -123,7 +123,7 @@ export function mapApiBrandToBrandDetail(brand: ApiBrand, posts: ApiBrandPost[])
   };
 }
 
-/** Hook that loads real brands & posts from backend and creates dynamic Spotify-style shelves */
+// Hook that loads real brands & posts from backend and creates dynamic Spotify-style shelves
 export function useDynamicDiscover(token?: string | null) {
   const [loading, setLoading] = useState(true);
   const [apiBrands, setApiBrands] = useState<ApiBrand[]>([]);

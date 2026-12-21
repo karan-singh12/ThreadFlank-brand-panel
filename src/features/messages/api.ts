@@ -9,7 +9,7 @@ import type {
 } from "./types";
 
 export const chatApi = {
-  // ─── Conversations (DMs) ──────────────────────────────────────────────────
+  // Conversations (DMs)
   async getConversations(token: string): Promise<ChatRoom[]> {
     const res = await apiRequest<{ conversations: ChatRoom[] }>(
       ENDPOINTS.chat.conversations,
@@ -47,7 +47,7 @@ export const chatApi = {
     return res.data?.messages ?? [];
   },
 
-  // ─── Groups ───────────────────────────────────────────────────────────────
+  // Groups
   async getGroups(token: string): Promise<ChatRoom[]> {
     const res = await apiRequest<{ groups: ChatRoom[] }>(
       ENDPOINTS.chat.groups,
@@ -85,7 +85,7 @@ export const chatApi = {
     return res.data?.messages ?? [];
   },
 
-  // ─── Messages HTTP fallback & actions ─────────────────────────────────────
+  // Messages HTTP fallback & actions
   async sendMessage(
     token: string,
     body: {
@@ -131,7 +131,7 @@ export const chatApi = {
     });
   },
 
-  // ─── Search ───────────────────────────────────────────────────────────────
+  // Search
   async searchChat(token: string, query: string): Promise<ChatSearchResult> {
     const res = await apiRequest<ChatSearchResult>(
       `${ENDPOINTS.chat.search}?query=${encodeURIComponent(query)}`,
@@ -140,7 +140,7 @@ export const chatApi = {
     return res.data ?? { users: [], groups: [], messages: [] };
   },
 
-  // ─── Friends System ───────────────────────────────────────────────────────
+  // Friends System
   async fetchFriendsList(token: string): Promise<FriendUser[]> {
     const res = await apiRequest<FriendUser[]>(
       ENDPOINTS.users.friends.list,
@@ -210,7 +210,7 @@ export const chatApi = {
     return res.data ?? [];
   },
 
-  // ─── Media Attachment Upload ──────────────────────────────────────────────
+  // Media Attachment Upload
   async uploadMedia(token: string, file: File): Promise<string> {
     const form = new FormData();
     form.append("file", file);

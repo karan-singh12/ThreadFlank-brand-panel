@@ -1,10 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-/**
- * Infinite horizontal loop. Children are rendered twice and the track slides
- * by exactly one copy, so the loop is seamless regardless of item widths.
- */
+// Children render twice and the track slides one copy, so the loop is seamless
 export function Marquee({
   children,
   duration = 40,

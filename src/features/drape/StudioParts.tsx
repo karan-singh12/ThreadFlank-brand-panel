@@ -15,7 +15,7 @@ export type Mode = "single" | "group";
 
 const MODE_ICONS: Record<Mode, LucideIcon> = { single: User, group: Users };
 
-/** Where a card's colour glow sits, as on the landing page's feature cards. */
+// Where a card's colour glow sits, as on the landing page's feature cards
 const GLOW_SPOTS = {
   "top-right": "-right-12 -top-16",
   "bottom-left": "-bottom-16 -left-12",
@@ -25,11 +25,7 @@ const GLOW_SPOTS = {
 
 export type Glow = { color: string; at: keyof typeof GLOW_SPOTS };
 
-/**
- * One card in the control rail: the landing page's violet glass with a soft colour glow
- * blurred inside it. The glow has its own clipping layer, so dropdowns can still overflow the card
- * (give that card a z-index in `className` so it stacks over the cards after it).
- */
+// Glass card with its own clipped glow layer, so dropdowns can overflow it (give it a z-index)
 export function Step({
   label,
   icon: Icon,
@@ -91,7 +87,7 @@ export function ModeSwitch({ value, onChange }: { value: Mode; onChange: (m: Mod
 
 const ENGINE_NAMES: Record<string, string> = { replicate: "Replicate", gemini: "Gemini", openai: "OpenAI", openrouter: "OpenRouter" };
 
-/** Whether the server can render right now. Engine names go in the tooltip for whoever runs the site. */
+// Whether the server can render right now. Engine names go in the tooltip for whoever runs the site
 export function EngineBadge({ engines }: { engines: StudioEngines | null | undefined }) {
   if (engines === undefined) return null;
   const exhausted = enginesExhausted(engines);
@@ -217,7 +213,7 @@ export function SceneGrid({ scenes, selectedId, onSelect }: { scenes: StudioScen
   );
 }
 
-/** Small filter tabs for the scene categories, shown in the Scene step header. */
+// Small filter tabs for the scene categories, shown in the Scene step header
 export function SceneTabs({ categories, value, onChange }: { categories: string[]; value: string; onChange: (c: string) => void }) {
   if (categories.length <= 2) return null;
   return (

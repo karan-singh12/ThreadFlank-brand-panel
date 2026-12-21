@@ -25,7 +25,7 @@ const loadDrops = brandApi.drops;
 
 const MAX_GARMENTS = 10_000;
 
-/** Today as YYYY-MM-DD in the browser's time zone, to match what the date input gives us. */
+// Today as YYYY-MM-DD in the browser's time zone, to match what the date input gives us
 const todayLocal = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -289,7 +289,7 @@ function DropForm({ drop, onSaved, onDone }: { drop?: LaunchDrop; onSaved: (d: L
       {serverError && <Notice tone="error">{serverError}</Notice>}
       {row("Drop title", errors.title?.message, <input type="text" autoFocus placeholder="e.g. Royal Banaras Capsule '26" aria-invalid={!!errors.title} className={input} {...register("title")} />)}
       {row("Collection name", errors.collectionName?.message, <input type="text" placeholder="e.g. The Heritage Weave" aria-invalid={!!errors.collectionName} className={input} list="drop-collections" {...register("collectionName", { onBlur: (e) => {
-          // Picking one of the brand's own collections fills in how many garments it holds.
+          // Picking one of the brand's own collections fills in how many garments it holds
           const hit = !drop && collections.find((c) => c.name.toLowerCase() === e.target.value.trim().toLowerCase());
           if (hit) setValue("productsCount", String(hit.count), { shouldValidate: true });
         } })} />)}

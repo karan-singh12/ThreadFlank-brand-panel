@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { API_BASE_URL } from "@/lib/api/config";
 
-/** Pings the backend's health endpoint once on load so a sleeping host is awake by the time the user acts. */
+// Pings the backend's health endpoint once on load so a sleeping host is awake by the time the user acts
 export function BackendWarmup() {
   useEffect(() => {
     const controller = new AbortController();

@@ -26,7 +26,7 @@ const STATUS: Record<Offer["status"], { label: string; cls: string }> = {
   off: { label: "Turned off", cls: "text-muted" },
 };
 
-/** Discount codes and flash sales on the store, and what sponsored slots and offers brought in. */
+// Discount codes and flash sales on the store, and what sponsored slots and offers brought in
 export function PromotionsView() {
   const offers = useResource(loadOffers);
   const report = useResource(loadReport);
@@ -149,7 +149,7 @@ function OfferCard({ o, onEdit, onChanged }: { o: Offer; onEdit: () => void; onC
   );
 }
 
-/** `datetime-local` wants local time without a zone. */
+// `datetime-local` wants local time without a zone
 const toLocalInput = (d: Date) => new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
 
 function OfferForm({ offer, onDone }: { offer: Offer | null; onDone: () => void }) {

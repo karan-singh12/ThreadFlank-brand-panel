@@ -5,29 +5,26 @@ import type { GarmentType } from "@/data/studio-content";
 import type { PoseId } from "@/data/look-edits";
 import { OutOfCreditsError, setCreditBalance } from "@/features/billing/api";
 
-/** Lets the AI routes attribute usage to the signed-in user. */
+// Lets the AI routes attribute usage to the signed-in user
 function authHeaders(): Record<string, string> {
   const token = getSessionSnapshot()?.token;
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
-/** The API's error message (its `error` field is only a code such as "Bad Request"). */
+// The API's error message (its `error` field is only a code such as "Bad Request")
 async function readError(res: Response, fallback: string) {
   const body = (await res.json().catch(() => null)) as { error?: string; message?: string | string[] } | null;
   if (Array.isArray(body?.message)) return body.message.join(", ");
   return (typeof body?.message === "string" && body.message) || body?.error || fallback;
 }
 
-/** Throws the API's error; a 402 becomes OutOfCreditsError so the UI can offer a credit pack. */
+// Throws the API's error; a 402 becomes OutOfCreditsError so the UI can offer a credit pack
 export async function throwApiError(res: Response, fallback: string): Promise<never> {
   const message = await readError(res, fallback);
   throw res.status === 402 ? new OutOfCreditsError(message) : new Error(message);
 }
 
-/**
- * Drape responses are wrapped by the API ({ success, data: { …, creditsLeft } }). Returns the
- * inner result and updates the shared credit balance.
- */
+// Unwraps { success, data } and updates the shared credit balance
 export async function readDrapeResult<T>(res: Response): Promise<T & { creditsLeft?: number }> {
   const body = (await res.json()) as { data?: T & { creditsLeft?: number } } & T & { creditsLeft?: number };
   const result = body.data ?? body;
@@ -35,7 +32,7 @@ export async function readDrapeResult<T>(res: Response): Promise<T & { creditsLe
   return result;
 }
 
-/** Render engines with keys on the server. */
+// Render engines with keys on the server
 export type StudioEngines = { image: string[]; cooling?: string[]; video: boolean };
 
 export const enginesExhausted = (e: StudioEngines | null | undefined) =>
@@ -47,7 +44,7 @@ export async function fetchStudioEngines(): Promise<StudioEngines> {
   return (await res.json()) as StudioEngines;
 }
 
-/** Finds the main product image on a store page (server-side scrape). */
+// Finds the main product image on a store page (server-side scrape)
 export async function fetchGarmentImage(url: string) {
   const res = await fetch("/api/fetch-garment", {
     method: "POST",
@@ -59,7 +56,7 @@ export async function fetchGarmentImage(url: string) {
   return data.garmentImageUrl;
 }
 
-/** Our own uploads (backend origin) are fetched in the browser; the try-on server can't reach localhost/private hosts. */
+// Own uploads are fetched in the browser, since the try-on server can't reach private hosts
 export function isOwnAsset(path: string) {
   return !/^https?:/.test(path) || path.startsWith(ASSET_ORIGIN);
 }
@@ -85,7 +82,7 @@ export type TryOnInput = {
   signal?: AbortSignal;
 };
 
-/** Convert a File to base64 Data URI */
+// Convert a File to base64 Data URI
 async function fileToDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -108,7 +105,7 @@ function mapGarmentTypeToSlot(garmentType: GarmentType): string {
   }
 }
 
-/** Runs the Drape render on the NestJS backend and resolves with the result image URL. */
+// Runs the Drape render on the NestJS backend and resolves with the result image URL
 export async function runTryOn(input: TryOnInput) {
   const modelImageUrl = await fileToDataUrl(input.person);
   const garmentUrl = typeof input.garment === "string" ? input.garment : await fileToDataUrl(input.garment);
@@ -134,7 +131,7 @@ export async function runTryOn(input: TryOnInput) {
   return (await readDrapeResult<{ imageUrl: string }>(res)).imageUrl;
 }
 
-/** Loads an image (resized so its longest side is at most `max`) and returns it as a JPEG data: URI. */
+// Loads an image (resized so its longest side is at most `max`) and returns it as a JPEG data: URI
 export async function toDataUrl(path: string, max = 1024) {
   const file = await toFile(path, "photo");
   const bitmap = await createImageBitmap(file);
@@ -147,10 +144,7 @@ export async function toDataUrl(path: string, max = 1024) {
   return canvas.toDataURL("image/jpeg", 0.9);
 }
 
-/**
- * Places several people's renders side by side on one scene. Returns a PNG blob,
- * or null when a source image can't be read.
- */
+// Composes several renders on one scene; null if an image can't be read
 export async function composeGroup(images: string[], stops: readonly string[]): Promise<Blob | null> {
   try {
     const bitmaps = await Promise.all(images.map(async (src) => createImageBitmap(await toFile(src, "part"))));
@@ -177,7 +171,7 @@ export async function composeGroup(images: string[], stops: readonly string[]): 
   }
 }
 
-/** Sends an image the edit/video routes can read: our own uploads are inlined, public URLs pass through. */
+// Sends an image the edit/video routes can read: our own uploads are inlined, public URLs pass through
 async function editableImage(path: string) {
   return isOwnAsset(path) || path.startsWith("blob:") ? toDataUrl(path, 1280) : path;
 }
@@ -187,7 +181,7 @@ export type LookEdit =
   | { mode: "makeup"; makeup: { lipstick?: string; eyeshadow?: string; blush?: number; finish?: string } }
   | { mode: "describe"; prompt: string };
 
-/** Re-poses a look, applies makeup, or dresses a person from a text prompt via backend API. */
+// Re-poses a look, applies makeup, or dresses a person from a text prompt via backend API
 export async function editLook(image: string, edit: LookEdit, signal?: AbortSignal) {
   const res = await fetch(`${API_BASE_URL}/drape/look-edit`, {
     method: "POST",
@@ -199,7 +193,7 @@ export async function editLook(image: string, edit: LookEdit, signal?: AbortSign
   return (await readDrapeResult<{ imageUrl: string }>(res)).imageUrl;
 }
 
-/** "Make it move": turns a look into a short video via backend API. */
+// "Make it move": turns a look into a short video via backend API
 export async function animateLook(image: string, motion: string, signal?: AbortSignal) {
   const res = await fetch(`${API_BASE_URL}/drape/animate`, {
     method: "POST",
@@ -211,7 +205,7 @@ export async function animateLook(image: string, motion: string, signal?: AbortS
   return (await readDrapeResult<{ videoUrl: string }>(res)).videoUrl;
 }
 
-/** Keeps our own copy of a generated video; falls back to the original URL. */
+// Keeps our own copy of a generated video; falls back to the original URL
 export async function persistVideo(token: string, url: string, folder = "looks") {
   try {
     const res = await fetch(assetUrl(url));
@@ -223,7 +217,7 @@ export async function persistVideo(token: string, url: string, folder = "looks")
   }
 }
 
-/** Keeps our own copy of a generated image; falls back to the original URL. */
+// Keeps our own copy of a generated image; falls back to the original URL
 export async function persistImage(token: string, url: string, folder: string) {
   try {
     return await workspaceApi.upload(token, await toFile(url, "image.jpg"), folder);

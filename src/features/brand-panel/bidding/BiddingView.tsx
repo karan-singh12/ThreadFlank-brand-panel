@@ -21,7 +21,7 @@ import { WinsSection } from "./WinsSection";
 
 const loadSlots = brandApi.slots;
 const loadWinners = brandApi.bidWinners;
-/** Fallback if the server does not say what the least bid is. */
+// Fallback if the server does not say what the least bid is
 const MIN_BID = 1000;
 const nextMin = (s: BidSlot) => s.minimumBid ?? Math.max(MIN_BID, s.currentHighestBid + 1);
 const QUICK_ADD = [1000, 5000, 10000];
@@ -37,7 +37,7 @@ export function BiddingView() {
   const [selected, setSelected] = useState<BidSlot | null>(null);
   const [notice, setNotice] = useState("");
 
-  // Development only: with nothing from the API, preview the page with sample data.
+  // Development only: with nothing from the API, preview the page with sample data
   const previewSlots = SHOW_SAMPLES && slots.status === "ready" && (slots.data ?? []).length === 0;
   const list = previewSlots ? sampleSlots() : slots.data ?? [];
   const previewWinners = SHOW_SAMPLES && winners.status !== "loading" && !winners.data?.period;
@@ -166,7 +166,7 @@ export function BiddingView() {
   );
 }
 
-/** What the top-bid figure means: the current leader, or the starting price when nobody has bid. */
+// What the top-bid figure means: the current leader, or the starting price when nobody has bid
 function TopBid({ slot, large }: { slot: BidSlot; large?: boolean }) {
   const hasBids = slot.currentHighestBid > 0;
   return (
@@ -187,7 +187,7 @@ function BidButton({ slot, approved, onBid, className }: { slot: BidSlot; approv
   );
 }
 
-/** Positions 1–3: a card each, with a big rank, the top bid and the button. */
+// Positions 1–3: a card each, with a big rank, the top bid and the button
 function FeaturedLot({ slot, approved, onBid }: { slot: BidSlot; approved: boolean; onBid: () => void }) {
   const m = MEDAL[slot.rankPosition];
   return (
@@ -213,7 +213,7 @@ function FeaturedLot({ slot, approved, onBid }: { slot: BidSlot; approved: boole
   );
 }
 
-/** Positions 4–10: one slim row each. */
+// Positions 4–10: one slim row each
 function LotRow({ slot, approved, onBid }: { slot: BidSlot; approved: boolean; onBid: () => void }) {
   return (
     <li className="flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-white/2 sm:gap-4 sm:px-5">

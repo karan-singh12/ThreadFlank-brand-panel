@@ -18,12 +18,12 @@ import { composeGroup, fetchStudioEngines, type StudioEngines } from "./tryon";
 import { cutoutFor } from "./cutout";
 import { OutOfCreditsError, useWallet } from "@/features/billing/api";
 
-/** Maximum people in one look (you plus one circle member). */
+// Maximum people in one look (you plus one circle member)
 const GROUP_MAX = LOOK_MAX_PEOPLE;
-/** How often the progress copy advances while a render runs. */
+// How often the progress copy advances while a render runs
 const STEP_MS = 5000;
 
-/** Colour stops for compositing group renders, pulled from the scene's CSS gradient. */
+// Colour stops for compositing group renders, pulled from the scene's CSS gradient
 function sceneStops(scene: StudioScene) {
   const stops = scene.cssGradient?.match(/#[0-9a-f]{6}\b/gi);
   return stops && stops.length >= 2 ? stops : ["#2a2548", "#0d0c1f"];
@@ -31,7 +31,7 @@ function sceneStops(scene: StudioScene) {
 
 const nameOf = (p: Person) => (p.isSelf ? "You" : p.name);
 
-/** Render engines on the server; `undefined` while loading, `null` if the check failed. `refresh` re-checks after a render. */
+// Server render engines: undefined while loading, null if the check failed
 function useStudioEngines() {
   const [engines, setEngines] = useState<StudioEngines | null | undefined>(undefined);
   const refresh = useCallback(() => {
@@ -53,7 +53,7 @@ export function DrapeView() {
   const wallet = useWallet();
   const [sceneId, chooseScene] = useScenePreference();
 
-  // You're in the look by default; circle members are added from the dropdown.
+  // You're in the look by default; circle members are added from the dropdown
   const initialPerson = params.get("person") || SELF_ID;
   const [selectedIds, setSelectedIds] = useState<string[]>([initialPerson]);
   const [activeMemberId, setActiveMemberId] = useState<string>(initialPerson);
@@ -102,7 +102,7 @@ export function DrapeView() {
       type,
     };
   }, [params, wardrobe.items]);
-  // Applied once when it appears (the wardrobe loads after the first render), setting or updating the slot for that person.
+  // Applied once when it appears, since the wardrobe loads after the first render
   const [preloaded, setPreloaded] = useState<string | null>(null);
   if (preload && preload.preview !== preloaded) {
     setPreloaded(preload.preview);
@@ -134,7 +134,7 @@ export function DrapeView() {
   const anyOutfit = selectedPeople.some((p) => filledPieces(members[p.id]).length > 0);
   const offline = Boolean(engines && engines.image.length === 0);
   const running = run.status === "running";
-  // 1 credit per finished image, and a group look is one image (rendered in one request).
+  // 1 credit per finished image, and a group look is one image (rendered in one request)
   const cost = 1;
   const shortOfCredits = Boolean(wallet && wallet.balance < cost);
   const canRun = !running && !offline && missingTwins.length === 0 && anyOutfit && !shortOfCredits;
@@ -175,11 +175,7 @@ export function DrapeView() {
 
   const finish = (image: string, extra: Partial<Result> = {}) => setRun({ status: "done", result: { image, poses: [], history: [], ...extra } });
 
-  /**
-   * One request for everyone: the backend dresses each twin in all of their pieces and places
-   * them in the scene (one person in a single pass; a group is composed and posed for their relations).
-   * If composing fails, the individual renders come back and are collaged here instead.
-   */
+  // One request dresses and places everyone; if composing fails, the single renders are collaged here
   const generate = async () => {
     const controller = start();
     setRun({ status: "running", label: "" });
@@ -224,7 +220,7 @@ export function DrapeView() {
   return (
     <main className="relative isolate mx-auto max-w-[1440px] sm:px-6 sm:pt-3 lg:h-[calc(100dvh-var(--app-header))] lg:overflow-hidden lg:py-3">
       <div className="grid gap-4 lg:h-full lg:grid-cols-[minmax(0,1fr)_420px] lg:gap-5 xl:grid-cols-[minmax(0,1fr)_460px] xl:gap-6">
-        {/* Stage: edge to edge on phones, like an app's media view; on desktop it fills the left column and never scrolls. */}
+        {/* Stage: edge to edge on phones, a fixed left column on desktop */}
         <div className="flex min-w-0 flex-col gap-3 lg:h-full lg:overflow-hidden">
           <div className="relative lg:min-h-0 lg:flex-1">
             <DrapeStage
@@ -259,7 +255,7 @@ export function DrapeView() {
           )}
         </div>
 
-        {/* Controls: their own scroll on desktop; on phones they follow the stage, with room at the end for the docked button. */}
+        {/* Controls scroll on their own on desktop */}
         <div className="no-scrollbar flex min-w-0 flex-col gap-3 px-3 pb-24 sm:px-0 lg:h-full lg:overflow-y-auto lg:pb-0">
           {result && token && (
             <ResultStudio
@@ -327,8 +323,7 @@ export function DrapeView() {
             <SceneGrid scenes={displayedScenes} selectedId={scene.id} onSelect={chooseScene} />
           </Step>
 
-          {/* Just the Drape button, docked: floating above the tab bar on phones, at the foot of the
-              scrolling panel on desktop. Out of credits, it becomes a link to buy more. */}
+          {/* Docked above the tab bar on phones, at the foot of the panel on desktop; links to credits when out */}
           <div className="pointer-events-none fixed inset-x-0 bottom-[calc(var(--app-tabbar)+0.75rem)] z-30 px-3 sm:px-6 md:bottom-4 lg:sticky lg:inset-x-auto lg:bottom-3 lg:z-20 lg:mt-auto lg:px-0">
             {!running && shortOfCredits ? (
               <Link

@@ -11,7 +11,7 @@ import { Icon } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 import { features, type FeatureCard } from "@/data/landing-page";
 
-/** Feature tabs (Try-on / Wardrobe / Together), each with three pin cards. */
+// Feature tabs (Try-on / Wardrobe / Together), each with three pin cards
 export function Artistry() {
   const [active, setActive] = useState(0);
   const tab = features.tabs[active];
@@ -121,7 +121,7 @@ function Pin({ icon }: { icon: string }) {
   );
 }
 
-// ─── Card illustrations (drawn in the 223×190 window above each pin) ────────
+// Card illustrations (drawn in the 223×190 window above each pin)
 
 function CardVisual({ id }: { id: string }) {
   switch (id) {

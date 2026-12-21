@@ -14,10 +14,7 @@ import { useResource } from "../useResource";
 const money = (n: number) => `₹${n.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
 
-/**
- * A GST invoice for one purchase, on a white page so it prints (or saves as PDF) like a paper
- * invoice. Printing hides the panel around it (see `.print-invoice` in globals.css).
- */
+// GST invoice on white so it prints like paper (.print-invoice in globals.css)
 export function InvoiceView({ paymentId }: { paymentId: string }) {
   const load = useCallback((token: string, signal: AbortSignal) => brandApi.invoice(token, paymentId, signal), [paymentId]);
   const invoice = useResource(load);

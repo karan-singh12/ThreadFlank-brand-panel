@@ -26,7 +26,7 @@ const STATUS: Record<Campaign["status"], { label: string; cls: string }> = {
   ended: { label: "Ended", cls: "text-muted" },
 };
 
-/** Platform campaigns to join with your pieces, a planning calendar, and how your entries did. */
+// Platform campaigns to join with your pieces, a planning calendar, and how your entries did
 export function CampaignsView() {
   const campaigns = useResource(loadCampaigns);
   const calendar = useResource(loadCalendar);

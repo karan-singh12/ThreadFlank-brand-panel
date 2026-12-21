@@ -10,7 +10,7 @@ const H = 180;
 const PAD_TOP = 12;
 const day = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
 
-/** A smooth path through the points (Catmull-Rom turned into cubic Béziers), kept inside the plot. */
+// A smooth path through the points (Catmull-Rom turned into cubic Béziers), kept inside the plot
 function smooth(xy: [number, number][]) {
   if (xy.length < 2) return xy.length ? `M${xy[0][0]},${xy[0][1]}` : "";
   let d = `M${xy[0][0]},${xy[0][1]}`;
@@ -26,10 +26,7 @@ function smooth(xy: [number, number][]) {
   return d;
 }
 
-/**
- * One measure over the period: a 2px line over a soft fill, faint gridlines, and a crosshair with
- * the day's value on hover or touch. A hidden table carries the same numbers for screen readers.
- */
+// Line over a soft fill with a hover crosshair; a hidden table repeats the values for screen readers
 export function TrendChart({ points, label }: { points: TrendPoint[]; label: string }) {
   const gradient = useId();
   const plot = useRef<HTMLDivElement>(null);
@@ -57,7 +54,7 @@ export function TrendChart({ points, label }: { points: TrendPoint[]; label: str
   return (
     <figure className="m-0">
       <div className="flex gap-3">
-        {/* Y ticks: top, middle, zero. Recessive, in the muted text ink. */}
+        {/* Y ticks: top, middle, zero. Recessive, in the muted text ink */}
         <div className="flex h-[180px] flex-col justify-between pb-0 pt-1.5 text-right text-[10px] tabular-nums text-dim" aria-hidden>
           <span>{formatCompactNumber(top)}</span>
           <span>{formatCompactNumber(top / 2)}</span>

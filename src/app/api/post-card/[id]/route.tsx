@@ -5,7 +5,7 @@ import type { ApiBrandPost } from "@/features/discover/api";
 
 const price = (p: string) => (/^[^\d]/.test(p) ? p : `$${p}`);
 
-/** Branded share card for a Discover post, same design and formats as the look card. */
+// Branded share card for a Discover post, same design and formats as the look card
 export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }) {
   const { id } = await ctx.params;
   const url = new URL(req.url);

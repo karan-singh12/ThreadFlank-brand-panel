@@ -68,7 +68,6 @@ export function MessagesView() {
   const [roomMenuOpen, setRoomMenuOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
-  // Show Toast
   const showToast = useCallback((msg: string) => {
     setToast(msg);
     setTimeout(() => setToast(null), 3500);
@@ -88,7 +87,7 @@ export function MessagesView() {
       combined.sort((a, b) => new Date(b.lastMessageAt).getTime() - new Date(a.lastMessageAt).getTime());
       setRooms(combined);
 
-      // Keep active room in sync
+      // Keep the open room in step with the refreshed list
       if (activeRoom) {
         const found = combined.find((r) => r.id === activeRoom.id);
         if (found) setActiveRoom(found);
@@ -100,7 +99,6 @@ export function MessagesView() {
     }
   }, [token, activeRoom?.id]);
 
-  // Fetch Friends and Requests
   const loadFriendsData = useCallback(async () => {
     if (!token) return;
     setLoadingFriends(true);
@@ -118,7 +116,6 @@ export function MessagesView() {
     }
   }, [token, user?.id]);
 
-  // Fetch Messages for active room
   const loadMessages = useCallback(
     async (room: ChatRoom) => {
       if (!token) return;
@@ -141,7 +138,7 @@ export function MessagesView() {
     [token]
   );
 
-  // Load older messages when the reader scrolls to the top (the list keeps their place).
+  // Load older messages when the reader scrolls to the top (the list keeps their place)
   const loadOlderMessages = async () => {
     if (!token || !activeRoom || messages.length === 0 || olderBusy.current) return;
     olderBusy.current = true;
@@ -215,7 +212,6 @@ export function MessagesView() {
     [loadFriendsData, loadRooms, showToast]
   );
 
-  // Hook into WebSocket
   const { isConnected, onlineUsers, typingUsers, sendMessageSocket, emitTyping } = useChatSocket({
     token,
     activeRoom,
@@ -233,7 +229,7 @@ export function MessagesView() {
   }, [token, loadRooms, loadFriendsData]);
 
   // Load messages when another room opens. Keyed on the id: refreshing the sidebar replaces the
-  // room object, and reloading then would flash the thread.
+  // room object, and reloading then would flash the thread
   const activeRoomId = activeRoom?.id;
   useEffect(() => {
     if (activeRoom) loadMessages(activeRoom);
@@ -281,7 +277,6 @@ export function MessagesView() {
     }
   };
 
-  // Handle Remove Friend
   const handleRemoveFriend = async (friend: FriendUser) => {
     if (!token) return;
     const name = friend.username || friend.email;
@@ -297,7 +292,6 @@ export function MessagesView() {
     }
   };
 
-  // Handle delete message
   const handleDeleteMessage = async (messageId: string) => {
     if (!token) return;
     try {
@@ -325,7 +319,6 @@ export function MessagesView() {
     setAttachmentPreview(null);
   };
 
-  // Send message handler
   const sendMessage = async () => {
     if (!token || !activeRoom) return;
 
@@ -379,13 +372,12 @@ export function MessagesView() {
     [friends, q]
   );
   const isFriendOnline = useCallback((f: FriendUser) => onlineUsers.has(f.id) || Boolean(f.isOnline), [onlineUsers]);
-  // The row of friends above the chats, online first, like Instagram's active strip.
+  // The row of friends above the chats, online first, like Instagram's active strip
   const activeStrip = useMemo(
     () => [...friends].sort((a, b) => Number(isFriendOnline(b)) - Number(isFriendOnline(a))).slice(0, 16),
     [friends, isFriendOnline]
   );
 
-  // Determine if active contact is online
   const isContactOnline = useMemo(() => {
     if (!activeRoom || activeRoom.type === "group") return false;
     if (activeRoom.otherId && onlineUsers.has(activeRoom.otherId)) return true;
@@ -407,20 +399,19 @@ export function MessagesView() {
 
   return (
     <>
-      {/* Phones: pinned between the top bar and the tab bar, edge to edge, so only the lists and
-          the thread scroll. Desktop: a glass panel that fills the window below the header. */}
+      {/* Phones: pinned between the bars so only the lists and thread scroll; desktop: a glass panel */}
       <div
         data-chat-frame
         className="fixed inset-x-0 bottom-(--app-tabbar) top-(--app-header) flex md:static md:mx-auto md:h-[calc(100dvh-var(--app-header))] md:max-w-[1400px] md:p-4 lg:p-6"
       >
         <div className="relative isolate flex min-w-0 flex-1 overflow-hidden md:rounded-(--radius-frame) md:border md:border-white/10 md:bg-[linear-gradient(180deg,rgba(102,69,235,0.1)_0%,rgba(14,15,27,0.6)_100%)] md:shadow-[0_24px_60px_-36px_rgba(0,0,0,0.9)] md:backdrop-blur-xl">
-          {/* Colour glows blurred inside the panel, as on the landing page's cards. */}
+          {/* Colour glows blurred inside the panel, as on the landing page's cards */}
           <span aria-hidden className="pointer-events-none absolute inset-0 -z-10 hidden overflow-hidden md:block">
             <span className="absolute -left-20 -top-24 size-72 rounded-full bg-[#1f8fff] opacity-15 blur-[90px]" />
             <span className="absolute -bottom-28 right-[20%] size-80 rounded-full bg-[#d61fff] opacity-10 blur-[100px]" />
           </span>
 
-          {/* ─── Conversations ─────────────────────────────────────── */}
+          {/* Conversations */}
           <aside className={cn("min-w-0 flex-1 flex-col md:w-[340px] md:flex-none md:border-r md:border-white/8 lg:w-[380px]", mobileChatOpen ? "hidden md:flex" : "flex")}>
             <div className="flex shrink-0 flex-col gap-3 px-4 pb-3 pt-2 md:px-5 md:pt-5">
               <div className="flex items-center justify-between gap-3">
@@ -629,7 +620,7 @@ export function MessagesView() {
             )}
           </aside>
 
-          {/* ─── Thread ────────────────────────────────────────────── */}
+          {/* Thread */}
           <section className={cn("relative min-w-0 flex-1 flex-col", mobileChatOpen ? "flex" : "hidden md:flex")}>
             {activeRoom ? (
               <>

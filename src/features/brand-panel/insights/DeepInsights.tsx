@@ -33,7 +33,7 @@ function Bars({ rows }: { rows: { label: string; share: number }[] }) {
   );
 }
 
-/** Where this month's score came from, part by part, and what would raise it. */
+// Where this month's score came from, part by part, and what would raise it
 export function RankingBreakdown() {
   const r = useResource(loadRanking);
   if (r.status === "loading") return <Skeleton className="h-56" />;
@@ -79,7 +79,7 @@ export function RankingBreakdown() {
   );
 }
 
-/** Conversion by piece, occasion demand, wardrobe gaps, trends, audience, benchmark and search terms. */
+// Conversion by piece, occasion demand, wardrobe gaps, trends, audience, benchmark and search terms
 export function DeepInsights({ days }: { days: number }) {
   const load = useCallback((token: string, signal: AbortSignal) => brandApi.deepInsights(token, days, signal), [days]);
   const r = useResource(load);

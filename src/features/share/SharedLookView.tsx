@@ -15,18 +15,18 @@ export type SharedLook = {
   sharedBy: { name: string; avatar: string | null };
 };
 
-/** Landing page for a shared look: the deep-link target of every WhatsApp/Instagram card. */
+// Landing page for a shared look: the deep-link target of every WhatsApp/Instagram card
 export function SharedLookView({ shared }: { shared: SharedLook }) {
   const { status } = useAuth();
 
-  // Count one open per browser session, so refreshes don't inflate the numbers.
+  // Count one open per browser session, so refreshes don't inflate the numbers
   useEffect(() => {
     const key = `tf_share_open:${shared.token}`;
     try {
       if (sessionStorage.getItem(key)) return;
       sessionStorage.setItem(key, "1");
     } catch {
-      // Storage blocked: still count it.
+      // Storage blocked: still count it
     }
     apiRequest(ENDPOINTS.share.open(shared.token), { method: "POST" }).catch(() => undefined);
   }, [shared.token]);

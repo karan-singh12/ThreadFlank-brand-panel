@@ -13,19 +13,19 @@ import { fetchGarmentImage } from "./tryon";
 
 export type OutfitSource = "link" | "upload" | "wardrobe" | "describe";
 
-/** One garment chosen for one person. */
+// One garment chosen for one person
 export type Outfit = {
   source: OutfitSource;
-  /** Image shown in the UI and sent to the try-on (URL, upload path or blob: preview). */
+  // Image shown in the UI and sent to the try-on (URL, upload path or blob: preview)
   preview: string;
   label: string;
   type: GarmentType;
-  /** The original file for uploads. */
+  // The original file for uploads
   file?: File;
   itemId?: string;
-  /** Ethnic garment kind (saree, lehenga…) for drape-aware rendering. */
+  // Ethnic garment kind (saree, lehenga…) for drape-aware rendering
   kind?: string;
-  /** For "describe": the outfit as text, rendered straight onto the twin. */
+  // For "describe": the outfit as text, rendered straight onto the twin
   prompt?: string;
 };
 
@@ -59,11 +59,7 @@ export function outfitFromItem(item: WardrobeItem): Outfit {
   return { source: "wardrobe", preview: item.image, label: item.name, type: typeForCategory(item.category), itemId: item.id };
 }
 
-/**
- * Pick a garment from a brand link, an upload, the wardrobe or a description, plus its garment type.
- * With `slotType` the slot decides the garment type: a type limits the Indian-wear kinds to it,
- * and null (accessories) hides both.
- */
+// Garment from a link, upload, wardrobe or description; `slotType` fixes the garment type
 export function OutfitPicker({
   value,
   onChange,
@@ -77,7 +73,7 @@ export function OutfitPicker({
   wardrobe: WardrobeItem[];
   wardrobeLoading: boolean;
   slotType?: GarmentType | null;
-  /** Wardrobe tab to open on, when the wardrobe has that category. */
+  // Wardrobe tab to open on, when the wardrobe has that category
   initialCategory?: string | null;
 }) {
   const [source, setSource] = useState<OutfitSource>(value?.source ?? (initialCategory && wardrobe.length ? "wardrobe" : "link"));

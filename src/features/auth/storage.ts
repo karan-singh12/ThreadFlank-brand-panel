@@ -1,6 +1,6 @@
 import type { AuthSession } from "./types";
 
-// Brand-panel keys: deliberately different from the shopper app's, so the two sessions never mix.
+// Brand-panel keys: deliberately different from the shopper app's, so the two sessions never mix
 const TOKEN_KEY = "tfb_token";
 const USER_KEY = "tfb_user";
 const REFRESH_KEY = "tfb_refresh";
@@ -13,7 +13,7 @@ function safeStorage(): Storage | null {
   }
 }
 
-/** Reads the JWT `exp` claim without verifying the signature (the server does that). */
+// Reads the JWT `exp` claim without verifying the signature (the server does that)
 function isExpired(token: string) {
   try {
     const payload = JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
@@ -23,7 +23,7 @@ function isExpired(token: string) {
   }
 }
 
-// ─── External store consumed via useSyncExternalStore ────────────────────────
+// External store consumed via useSyncExternalStore
 
 const listeners = new Set<() => void>();
 let cache: { raw: string | null; session: AuthSession | null } = { raw: null, session: null };
@@ -32,7 +32,7 @@ function notify() {
   listeners.forEach((listener) => listener());
 }
 
-/** Returns a referentially stable session object until the stored values change. */
+// Returns a referentially stable session object until the stored values change
 export function getSessionSnapshot(): AuthSession | null {
   const store = safeStorage();
   const token = store?.getItem(TOKEN_KEY) ?? null;
@@ -42,7 +42,7 @@ export function getSessionSnapshot(): AuthSession | null {
   if (raw === cache.raw) return cache.session;
 
   let session: AuthSession | null = null;
-  // An expired access token is fine while a refresh token exists: the API client swaps it on the next 401.
+  // An expired access token is fine while a refresh token exists: the API client swaps it on the next 401
   if (token && rawUser && (refreshToken || !isExpired(token))) {
     try {
       session = { token, user: JSON.parse(rawUser), refreshToken };
@@ -54,14 +54,14 @@ export function getSessionSnapshot(): AuthSession | null {
   return session;
 }
 
-/** `undefined` on the server means "not known yet" (rendered as loading). */
+// `undefined` on the server means "not known yet" (rendered as loading)
 export function getServerSessionSnapshot(): AuthSession | null | undefined {
   return undefined;
 }
 
 export function subscribeSession(listener: () => void) {
   listeners.add(listener);
-  // Other tabs changing the session fire `storage`; keep every tab in sync.
+  // Other tabs changing the session fire `storage`; keep every tab in sync
   const onStorage = (event: StorageEvent) => {
     if (event.key === null || event.key === TOKEN_KEY || event.key === USER_KEY) listener();
   };
@@ -93,7 +93,7 @@ export function getRefreshToken() {
   return safeStorage()?.getItem(REFRESH_KEY) ?? null;
 }
 
-/** True when storage holds credentials that aren't usable (expired or corrupt). */
+// True when storage holds credentials that aren't usable (expired or corrupt)
 export function hasStaleCredentials() {
   const store = safeStorage();
   return Boolean(store?.getItem(TOKEN_KEY)) && getSessionSnapshot() === null;

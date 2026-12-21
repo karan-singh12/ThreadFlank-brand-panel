@@ -11,7 +11,7 @@ type Choices = { collections: readonly string[]; occasions: readonly string[]; c
 
 const LIMITS = [4, 8, 12, 16, 24];
 
-/** The store's sections, in order. Drag a row, or use the arrows (keyboard and touch friendly). */
+// The store's sections, in order. Drag a row, or use the arrows (keyboard and touch friendly)
 export function SectionList({ sections, onChange, choices }: { sections: StoreSection[]; onChange: (s: StoreSection[]) => void; choices: Choices }) {
   const [dragging, setDragging] = useState<number | null>(null);
   const [over, setOver] = useState<number | null>(null);
@@ -144,7 +144,7 @@ function IconButton({ label, onClick, disabled, danger, children }: { label: str
 }
 
 function Select({ label, value, options, empty, onChange }: { label: string; value: string; options: readonly string[]; empty: string; onChange: (v: string) => void }) {
-  // A value saved earlier that's no longer in the list stays selectable, so it isn't silently changed.
+  // A value saved earlier that's no longer in the list stays selectable, so it isn't silently changed
   const list = value && !options.includes(value) ? [value, ...options] : options;
   if (list.length === 0) return <p className="text-xs text-muted">{empty}</p>;
   return (

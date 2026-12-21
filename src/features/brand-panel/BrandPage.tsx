@@ -3,10 +3,7 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-/**
- * The frame of every brand page: `head` (title, actions, tabs, filters) over the body. The page
- * scrolls the window like any website. Only AI Studio (video and model shoot) is one fixed screen.
- */
+// Page frame: `head` over the body; scrolls the window, only AI Studio is fixed
 export function BrandPage({ head, children, className, bodyClassName }: { head?: ReactNode; children: ReactNode; className?: string; bodyClassName?: string }) {
   return (
     <div className={cn("flex flex-col gap-6", className)}>
@@ -18,9 +15,9 @@ export function BrandPage({ head, children, className, bodyClassName }: { head?:
   );
 }
 
-/** The scroll container a page element sits in, for code that scrolls back to the top. */
+// The scroll container a page element sits in, for code that scrolls back to the top
 export function scrollParent(el: Element | null): Element | Window {
   const box = el?.closest("[data-page-scroll]");
-  // Brand pages scroll the window; a box only counts if it was given its own overflow.
+  // Brand pages scroll the window; a box only counts if it was given its own overflow
   return box && /auto|scroll/.test(getComputedStyle(box).overflowY) ? box : window;
 }

@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 
 // Lengths are design pixels at 1440px, multiplied by --s (scale) and
-// positioned relative to --cy (the arc's centre line inside the parent).
+// positioned relative to --cy (the arc's centre line inside the parent)
 const s = (n: number) => `calc(${n}px * var(--s))`;
 const fromCenter = (n: number) => `calc(var(--cy) + ${n}px * var(--s))`;
 

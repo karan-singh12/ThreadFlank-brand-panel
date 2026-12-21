@@ -17,10 +17,7 @@ const hostOf = (url: string) => {
   }
 };
 
-/**
- * The photo check, as one badge. A piece that hasn't been checked yet shows nothing rather than a
- * guess; older data without a check result falls back to "has a photo".
- */
+// Unchecked pieces show no badge; older data without a result falls back to "has a photo"
 function photoBadge(product: ProductItem) {
   const cls = "bg-canvas/80 backdrop-blur-md";
   const status = product.photo?.status ?? (product.isDrapeReady ? "unchecked" : "missing");
@@ -30,7 +27,7 @@ function photoBadge(product: ProductItem) {
   return null;
 }
 
-/** One garment: photo first, then price, the buy-redirect and its numbers. */
+// One garment: photo first, then price, the buy-redirect and its numbers
 export function ProductCard({
   product,
   selected,
@@ -41,7 +38,7 @@ export function ProductCard({
 }: {
   product: ProductItem;
   selected: boolean;
-  /** Select mode: the checkbox shows on every card. Otherwise only on hover or keyboard focus. */
+  // Select mode: the checkbox shows on every card. Otherwise only on hover or keyboard focus
   selecting?: boolean;
   onToggleSelect: () => void;
   onEdit: () => void;
@@ -64,7 +61,7 @@ export function ProductCard({
           </span>
         )}
         <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-[#010214]/80 via-transparent to-transparent" />
-        {/* A 40px hit area around a 24px box. Off the photo until select mode or hover. */}
+        {/* A 40px hit area around a 24px box. Off the photo until select mode or hover */}
         <button
           type="button"
           role="checkbox"
@@ -97,7 +94,7 @@ export function ProductCard({
       </div>
 
       <div className="px-1 pt-3">
-        {/* Up to two lines, with the full name on hover, so long names aren't cut to "HRX by Hrithik Ro…". */}
+        {/* Up to two lines, with the full name on hover, so long names aren't cut to "HRX by Hrithik Ro…" */}
         <h3 className="line-clamp-2 text-sm leading-snug text-white" title={product.title}>
           {product.title}
         </h3>

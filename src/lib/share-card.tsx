@@ -1,13 +1,7 @@
 import { ImageResponse } from "next/og";
 
-/**
- * Branded share cards (feature #22), rendered on the server for looks and Discover posts.
- *  - whatsapp 1080×1350: portrait 4:5, survives WhatsApp compression and crops
- *  - story    1080×1920: Instagram Stories / Reels cover
- *  - og       1200×630:  link-preview image for the share pages
- * Branding stays a small corner mark so the card gets forwarded rather than cropped, and the
- * short link is printed on the card so it still leads back to the look when shared as an image.
- */
+// Server-rendered share cards: whatsapp 1080×1350, story 1080×1920, og 1200×630
+// A small corner mark and a printed short link, so a forwarded image still leads back
 export const CARD_SIZES = { whatsapp: [1080, 1350], story: [1080, 1920], og: [1200, 630] } as const;
 export type CardFormat = keyof typeof CARD_SIZES;
 
@@ -22,11 +16,7 @@ const C = {
   muted: "#a9a3c9",
 };
 
-/**
- * Loads an image for the card as a JPEG data URI the renderer can always decode (WebP and
- * other uploads are converted with sharp). Returns null when it can't be loaded, so the card
- * still renders, just without the photo, instead of failing.
- */
+// JPEG data URI (sharp converts WebP); null so the card still renders without the photo
 export async function loadPhoto(url: string | null | undefined, maxWidth = 1200): Promise<string | null> {
   if (!url) return null;
   try {
@@ -48,7 +38,7 @@ export async function loadPhoto(url: string | null | undefined, maxWidth = 1200)
       const jpeg = await sharp(bytes).rotate().resize({ width: maxWidth, withoutEnlargement: true }).jpeg({ quality: 84 }).toBuffer();
       return `data:image/jpeg;base64,${jpeg.toString("base64")}`;
     } catch {
-      // sharp unavailable or couldn't decode: PNG and JPEG still render as they are.
+      // sharp unavailable or couldn't decode: PNG and JPEG still render as they are
       return /^image\/(png|jpe?g)$/.test(type) ? `data:${type};base64,${bytes.toString("base64")}` : null;
     }
   } catch {
@@ -59,10 +49,7 @@ export async function loadPhoto(url: string | null | undefined, maxWidth = 1200)
 type CardFont = { name: string; data: ArrayBuffer; weight: 400 | 600 | 700; style: "normal" };
 let fontsPromise: Promise<CardFont[]> | null = null;
 
-/**
- * Poppins (the wordmark's typeface) in the weights the card uses, fetched once per server
- * process. Offline or blocked, the card falls back to the renderer's built-in font.
- */
+// Poppins, fetched once per process; falls back to the built-in font offline
 function loadFonts(): Promise<CardFont[]> {
   fontsPromise ??= Promise.all(
     ([400, 600, 700] as const).map(async (weight) => {
@@ -80,19 +67,19 @@ function loadFonts(): Promise<CardFont[]> {
 }
 
 export type CardContent = {
-  /** Data URI from `loadPhoto`, or null for the placeholder. */
+  // Data URI from `loadPhoto`, or null for the placeholder
   photo: string | null;
-  /** Data URI of the logo mark, or null for a lettermark. */
+  // Data URI of the logo mark, or null for a lettermark
   logo: string | null;
   brandName: string;
-  /** Small line above the title, e.g. "Styled by Karan · Festive". */
+  // Small line above the title, e.g. "Styled by Karan · Festive"
   eyebrow: string;
   title: string;
-  /** Up to three short chips (pieces, tagged products). */
+  // Up to three short chips (pieces, tagged products)
   chips: string[];
-  /** Call to action, e.g. "Try it on your own twin". */
+  // Call to action, e.g. "Try it on your own twin"
   cta: string;
-  /** Short link printed on the card, without the protocol. */
+  // Short link printed on the card, without the protocol
   link: string;
 };
 
@@ -178,7 +165,7 @@ function Chips({ chips, scale }: { chips: string[]; scale: number }) {
   );
 }
 
-/** CTA and the printed short link; `stacked` puts them on two lines for the narrow link-preview column. */
+// CTA and the printed short link; `stacked` puts them on two lines for the narrow link-preview column
 function Footer({ cta, link, scale, stacked = false }: { cta: string; link: string; scale: number; stacked?: boolean }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: Math.round(22 * scale) }}>

@@ -4,7 +4,7 @@ import { useEffect, useRef, type ButtonHTMLAttributes, type ReactNode } from "re
 import { LoaderCircle, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-/** Closes a popover on an outside click or Escape. */
+// Closes a popover on an outside click or Escape
 export function useDismiss<T extends HTMLElement>(open: boolean, close: () => void) {
   const ref = useRef<T>(null);
   useEffect(() => {
@@ -21,25 +21,17 @@ export function useDismiss<T extends HTMLElement>(open: boolean, close: () => vo
   return ref;
 }
 
-/**
- * AI Studio's building blocks. Each tool is one navy workspace (`Workspace`) split into panes by
- * hairlines, never boxes inside boxes. Fields sit a step lighter than the panel; "selected" and the
- * main action are white in dark (the indigo button and an indigo ring in light). No purple,
- * gradients or glows.
- */
+// Each tool is one dark workspace split into panes by hairlines, never boxes inside boxes
 
-/** `bare`: no box at all; the workspace sits straight on the page (it keeps the desk's colours). */
+// `bare`: no box at all; the workspace sits straight on the page (it keeps the desk's colours)
 export function Workspace({ className, bare, children }: { className?: string; bare?: boolean; children: ReactNode }) {
   return <div className={cn("desk", bare ? "bg-transparent! bg-none! shadow-none!" : "rounded-(--radius-panel) border border-edge", className)}>{children}</div>;
 }
 
-/** The ring on a pickable tile: the pick colour when chosen, a hairline otherwise. */
+// The ring on a pickable tile: the pick colour when chosen, a hairline otherwise
 export const pickRing = (on: boolean) => (on ? "ring-2 ring-pick" : "ring-1 ring-edge hover:ring-fg-3");
 
-/**
- * One pane of an editor: a header row (title, meta, actions) over a body that scrolls on its own,
- * so the page around it never has to. `area` names its slot in the editor grid (globals.css).
- */
+// Editor pane: header row over a body that scrolls on its own; `area` names its grid slot
 export function Pane({
   area,
   title,
@@ -71,7 +63,7 @@ export function Pane({
   );
 }
 
-/** A labelled group of controls inside a pane. */
+// A labelled group of controls inside a pane
 export function Section({ label, meta, action, className, children }: { label: string; meta?: ReactNode; action?: ReactNode; className?: string; children: ReactNode }) {
   return (
     <div className={cn("space-y-2.5", className)}>
@@ -87,7 +79,7 @@ export function Section({ label, meta, action, className, children }: { label: s
 
 export type PaneTab<T extends string> = { id: T; label: ReactNode; className?: string; disabled?: boolean };
 
-/** Which pane is showing, where only one fits: a full-width segmented row. */
+// Which pane is showing, where only one fits: a full-width segmented row
 export function PaneTabs<T extends string>({
   area,
   value,
@@ -143,7 +135,7 @@ export function Chip({ on, onClick, children, className, ...rest }: { on: boolea
   );
 }
 
-/** A pill row where exactly one option is on. */
+// A pill row where exactly one option is on
 export function Switcher<T extends string>({ value, onChange, options, label, className }: { value: T; onChange: (v: T) => void; options: readonly { id: T; label: ReactNode }[]; label: string; className?: string }) {
   return (
     <div role="radiogroup" aria-label={label} className={cn("no-scrollbar inline-flex max-w-full gap-1 overflow-x-auto rounded-full border border-edge bg-field p-1 seg-track", className)}>
@@ -163,7 +155,7 @@ export function Switcher<T extends string>({ value, onChange, options, label, cl
   );
 }
 
-/** A round icon button for pane headers and tool rows. */
+// A round icon button for pane headers and tool rows
 export function IconButton({ label, className, children, ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { label: string }) {
   return (
     <button
@@ -225,12 +217,12 @@ export function StudioButton({ loading, variant = "primary", className, children
   );
 }
 
-/** A short status line under a control: plain text, never a coloured banner. */
+// A short status line under a control: plain text, never a coloured banner
 export function Hint({ tone = "faint", children, className }: { tone?: "faint" | "warn" | "error" | "ok"; children: ReactNode; className?: string }) {
   return <p className={cn("text-xs", tone === "warn" ? "text-gold" : tone === "error" ? "text-red-300" : tone === "ok" ? "text-green" : "text-fg-3", className)}>{children}</p>;
 }
 
-/** A problem with the last action, over the top of the workspace so nothing below it moves. */
+// A problem with the last action, over the top of the workspace so nothing below it moves
 export function ErrorBar({ message, onClose }: { message: string; onClose: () => void }) {
   return (
     <div role="alert" className="absolute left-1/2 top-3 z-40 flex w-max max-w-[min(560px,calc(100%-1.5rem))] -translate-x-1/2 items-start gap-3 rounded-xl border border-red-400/30 bg-panel py-2.5 pl-3.5 pr-2 text-sm text-red-300 shadow-(--shadow-pop)">
@@ -242,7 +234,7 @@ export function ErrorBar({ message, onClose }: { message: string; onClose: () =>
   );
 }
 
-/** A small label on a photo or video: dark glass whatever the theme. */
+// A small label on a photo or video: dark glass whatever the theme
 export function MediaBadge({ children, className }: { children: ReactNode; className?: string }) {
   return <span className={cn("rounded-full bg-black/60 px-1.5 py-0.5 text-[10px] font-medium text-snow tabular-nums backdrop-blur-sm", className)}>{children}</span>;
 }

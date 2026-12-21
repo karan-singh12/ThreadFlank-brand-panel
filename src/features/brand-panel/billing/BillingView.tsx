@@ -21,7 +21,7 @@ import { buyPack } from "./checkout";
 const loadOverview = (token: string, signal: AbortSignal) => brandApi.billing(token, signal);
 const loadHistory = (token: string, signal: AbortSignal) => brandApi.billingPayments(token, signal);
 
-/** Rupees with paise only when there are some: 1,499 and 1,199.20. */
+// Rupees with paise only when there are some: 1,499 and 1,199.20
 const formatRupee = (n: number) => `₹${n.toLocaleString("en-IN", { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 })}`;
 
 const USAGE: { key: keyof PlanLimits; label: string }[] = [
@@ -34,7 +34,7 @@ const limitText = (l: PlanLimits) => `${l.garments.toLocaleString("en-IN")} piec
 
 const when = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 
-/** Credits and billing: the balance, packs, a promo code, and past purchases. Only the owner can pay. */
+// Credits and billing: the balance, packs, a promo code, and past purchases. Only the owner can pay
 export function BillingView() {
   const { token, user } = useAuth();
   const { brand, setCredits } = useReadyPanel();
@@ -60,7 +60,7 @@ export function BillingView() {
     setCodeError("");
     setQuote(null);
     try {
-      // Any pack works for validating: the discount is the same percentage on all of them.
+      // Any pack works for validating: the discount is the same percentage on all of them
       setQuote(await brandApi.billingQuote(token, data.packs[0].id, code.trim()));
     } catch (e) {
       setCodeError(errorMessage(e));

@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Reveal } from "@/components/motion/Reveal";
 import { cn } from "@/lib/utils";
 
-/** Cyan eyebrow + 70px chrome title, centered — the reference's standard section header. */
+// Cyan eyebrow + 70px chrome title, centered — the reference's standard section header
 export function SectionHeading({
   eyebrow,
   title,

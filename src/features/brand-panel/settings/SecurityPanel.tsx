@@ -7,7 +7,7 @@ import { useAuth } from "@/features/auth/AuthProvider";
 import { brandApi } from "../api";
 import { errorMessage } from "../useResource";
 
-/** Change the password while signed in. Every device, including this one, is signed out afterwards. */
+// Change the password while signed in. Every device, including this one, is signed out afterwards
 export function SecurityPanel({ onDone }: { onDone: () => void }) {
   const { token, logout } = useAuth();
   const [current, setCurrent] = useState("");

@@ -12,7 +12,7 @@ const VISUALS: Record<string, () => React.ReactElement> = {
   decide: DecideVisual,
 };
 
-/** "How it works": the three steps from selfie to a decided look. */
+// "How it works": the three steps from selfie to a decided look
 export function Growth() {
   return (
     <section id="how" className="relative pt-32 lg:pt-[164px]">
@@ -69,7 +69,7 @@ export function Growth() {
   );
 }
 
-/** Curved light "bowl" hovering above the heading. */
+// Curved light "bowl" hovering above the heading
 function Bowl() {
   return (
     <div aria-hidden className="pointer-events-none absolute inset-x-0 flex justify-center overflow-hidden">

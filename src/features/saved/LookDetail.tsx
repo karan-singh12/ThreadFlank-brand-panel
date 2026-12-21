@@ -14,7 +14,7 @@ import { assetUrl } from "@/lib/api/config";
 import { cn } from "@/lib/utils";
 import { POSES } from "@/data/look-edits";
 
-/** A saved look with its poses and video, stylist feedback (#21) and sharing (#22). */
+// A saved look with its poses and video, stylist feedback (#21) and sharing (#22)
 export function LookDetail({ look, onChange }: { look: Look; onChange: (next: Look) => void }) {
   const { token } = useAuth();
   const [view, setView] = useState<string>("main");

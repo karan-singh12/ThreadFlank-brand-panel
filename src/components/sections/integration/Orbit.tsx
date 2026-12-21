@@ -3,7 +3,7 @@ import { LogoMark } from "@/components/ui/LogoMark";
 import { Icon } from "@/lib/icons";
 import { forBrands } from "@/data/landing-page";
 
-// 840×840 design box; ring radii and starting angles measured from the reference.
+// 840×840 design box; ring radii and starting angles measured from the reference
 const SIZE = 840;
 const OUTER_R = 365;
 const INNER_R = 175;

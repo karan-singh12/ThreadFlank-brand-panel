@@ -47,7 +47,7 @@ const chipCls = (active: boolean) =>
     active ? "chip-on font-medium" : "glass-pill text-subtle hover:text-white"
   );
 
-/** A numbered step of the planner form. */
+// A numbered step of the planner form
 function Step({ n, title, children }: { n: number; title: string; children: ReactNode }) {
   return (
     <section className="card-violet rounded-(--radius-panel) p-5 sm:p-6">
@@ -131,7 +131,7 @@ export function OccasionPlannerView({ items }: { items: WardrobeItem[] }) {
 
   return (
     <div className="grid gap-8 lg:grid-cols-[1.05fr_0.95fr]">
-      {/* Left: the planner as four short steps. */}
+      {/* Left: the planner as four short steps */}
       <div className="flex flex-col gap-4">
         <Step n={1} title="What's the occasion?">
           <div role="group" aria-label="Occasion" className="flex flex-wrap gap-2">
@@ -253,7 +253,7 @@ export function OccasionPlannerView({ items }: { items: WardrobeItem[] }) {
         </button>
       </div>
 
-      {/* Right: results, pinned beside the form on desktop. */}
+      {/* Right: results, pinned beside the form on desktop */}
       <section aria-live="polite" className="flex flex-col gap-4 lg:sticky lg:top-40 lg:h-fit">
         <div>
           <h2 className="chrome-soft text-h3 font-medium">Your looks</h2>

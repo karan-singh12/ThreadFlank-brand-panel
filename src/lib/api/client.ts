@@ -1,6 +1,6 @@
 import { API_BASE_URL, API_TIMEOUT_MS } from "./config";
 
-/** Success envelope produced by the backend's TransformInterceptor. */
+// Success envelope produced by the backend's TransformInterceptor
 export type ApiResponse<T> = {
   success: true;
   statusCode: number;
@@ -12,7 +12,7 @@ export type ApiResponse<T> = {
 
 export type ApiFieldError = { field: string; message: string };
 
-/** Error envelope produced by the backend's HttpExceptionFilter. */
+// Error envelope produced by the backend's HttpExceptionFilter
 type ApiErrorBody = {
   success: false;
   statusCode: number;
@@ -32,7 +32,7 @@ export class ApiError extends Error {
     this.fieldErrors = fieldErrors;
   }
 
-  /** Status 0 means the request never got a response (offline, DNS, CORS, timeout). */
+  // Status 0 means the request never got a response (offline, DNS, CORS, timeout)
   get isNetworkError() {
     return this.status === 0;
   }
@@ -45,7 +45,7 @@ function friendlyServerMessage(status: number) {
   return "Something went wrong on our side. Please try again in a moment.";
 }
 
-/** Registered by the auth feature: swaps an expired access token for a new one, or returns null. */
+// Registered by the auth feature: swaps an expired access token for a new one, or returns null
 let refreshToken: (() => Promise<string | null>) | null = null;
 export function setTokenRefresher(fn: () => Promise<string | null>) {
   refreshToken = fn;
@@ -57,7 +57,7 @@ type RequestOptions = {
   token?: string | null;
   signal?: AbortSignal;
   timeoutMs?: number;
-  /** Internal: set once a request has been retried after a token refresh. */
+  // Internal: set once a request has been retried after a token refresh
   retried?: boolean;
 };
 
@@ -67,7 +67,7 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
   const timeout = AbortSignal.timeout(timeoutMs);
   const combined = signal ? AbortSignal.any([signal, timeout]) : timeout;
 
-  // FormData sets its own multipart boundary header; everything else is JSON.
+  // FormData sets its own multipart boundary header; everything else is JSON
   const isForm = body instanceof FormData;
   const headers: Record<string, string> = { Accept: "application/json" };
   if (body !== undefined && !isForm) headers["Content-Type"] = "application/json";
@@ -90,7 +90,7 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
     );
   }
 
-  // An expired access token: get a fresh one once and replay the request.
+  // An expired access token: get a fresh one once and replay the request
   if (response.status === 401 && token && refreshToken && !options.retried) {
     const fresh = await refreshToken();
     if (fresh) return apiRequest<T>(path, { ...options, token: fresh, retried: true });
@@ -101,7 +101,7 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
   if (!response.ok || (payload && payload.success === false)) {
     const errorBody = payload as ApiErrorBody | null;
     // 5xx messages are server internals, not copy for users — log them for
-    // debugging and show a friendly line instead.
+    // debugging and show a friendly line instead
     if (response.status >= 500) {
       console.error(`[api] ${method} ${path} → ${response.status}`, errorBody?.message);
       throw new ApiError(response.status, friendlyServerMessage(response.status));

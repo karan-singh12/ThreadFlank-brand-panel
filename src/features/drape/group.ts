@@ -7,7 +7,7 @@ import { DRAPE_SLOTS, GROUP_POSTURES, type DrapeSlot, type GroupPosture } from "
 import { isOwnAsset, readDrapeResult, throwApiError, toDataUrl } from "./tryon";
 import type { Outfit } from "./OutfitPicker";
 
-/** Everything one person wears in a Drape render. */
+// Everything one person wears in a Drape render
 export type MemberSpec = { pieces: Partial<Record<DrapeSlot, Outfit>>; notes: string };
 
 export const emptyMember = (): MemberSpec => ({ pieces: {}, notes: "" });
@@ -15,7 +15,7 @@ export const emptyMember = (): MemberSpec => ({ pieces: {}, notes: "" });
 export const filledPieces = (m: MemberSpec | undefined) =>
   DRAPE_SLOTS.flatMap((s) => (m?.pieces[s.id] ? [{ slot: s.id, outfit: m.pieces[s.id]! }] : []));
 
-/** Sets one slot. A full outfit and a top/bottom can't both be worn, so picking one clears the other. */
+// Sets one slot. A full outfit and a top/bottom can't both be worn, so picking one clears the other
 export function withPiece(m: MemberSpec, slot: DrapeSlot, outfit: Outfit | null): MemberSpec {
   const pieces = { ...m.pieces };
   if (outfit) {
@@ -32,7 +32,7 @@ export function withPiece(m: MemberSpec, slot: DrapeSlot, outfit: Outfit | null)
   return { ...m, pieces };
 }
 
-/** Which slot a wardrobe item or a garment type belongs in. */
+// Which slot a wardrobe item or a garment type belongs in
 export function slotForOutfit(outfit: Outfit, category?: string): DrapeSlot {
   const byCategory = DRAPE_SLOTS.find((s) => s.wardrobe && s.wardrobe === category);
   if (byCategory) return byCategory.id;
@@ -44,7 +44,7 @@ export function slotForOutfit(outfit: Outfit, category?: string): DrapeSlot {
 const PARTNER = ["partner", "spouse", "wife", "husband", "girlfriend", "boyfriend", "fiance", "fiancé", "fiancée"];
 const FAMILY = ["parent", "child", "family", "mother", "father", "son", "daughter"];
 
-/** Mirrors the backend: Partner → couple, Parent/Child/Family → family, all siblings → siblings, else friends. */
+// Mirrors the backend: Partner → couple, Parent/Child/Family → family, all siblings → siblings, else friends
 export function resolvePosture(people: Person[], posture: GroupPosture): Exclude<GroupPosture, "auto"> | null {
   if (people.length < 2) return null;
   if (posture !== "auto") return posture;
@@ -57,7 +57,7 @@ export function resolvePosture(people: Person[], posture: GroupPosture): Exclude
 
 export const postureLabel = (id: GroupPosture | null) => GROUP_POSTURES.find((p) => p.id === id)?.label ?? "";
 
-/** Our own uploads and blob: previews are inlined; remote URLs are converted to data URL if possible, otherwise passed through. */
+// Own uploads and blob: previews are inlined; remote URLs become data URLs when possible
 async function sendable(path: string, max: number) {
   if (path.startsWith("data:")) return path;
   if (isOwnAsset(path)) return toDataUrl(path, max);
@@ -89,7 +89,7 @@ export type GroupDrapeInput = {
   styling: string;
 };
 
-/** The request body for POST /drape/group: one entry per person with their twin, body and every piece. */
+// The request body for POST /drape/group: one entry per person with their twin, body and every piece
 export async function buildGroupPayload({ people, members, posture, scene, styling }: GroupDrapeInput) {
   const specs = await Promise.all(
     people.map(async (p) => {
@@ -132,7 +132,7 @@ export type GroupDrapeResult = {
   composeError?: string;
 };
 
-/** Renders everyone in one request: each twin is dressed, then the group is composed into one photo. */
+// Renders everyone in one request: each twin is dressed, then the group is composed into one photo
 export async function runGroupDrape(input: GroupDrapeInput, signal?: AbortSignal): Promise<GroupDrapeResult> {
   const token = getSessionSnapshot()?.token;
   const res = await fetch(`${API_BASE_URL}/drape/group`, {

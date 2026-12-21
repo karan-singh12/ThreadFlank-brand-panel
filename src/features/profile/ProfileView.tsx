@@ -23,7 +23,6 @@ import { AiUsageCard } from "./AiUsageCard";
 const TABS = ["twin", "circle", "stylist", "account"] as const;
 type Tab = (typeof TABS)[number];
 
-
 const str = (n: number | null | undefined) => (n ? String(n) : "");
 
 function twinToBody(t: TwinProfile | null): BodyValues {
@@ -37,7 +36,6 @@ function twinToBody(t: TwinProfile | null): BodyValues {
     skinTone: t.skinTone ?? "",
   };
 }
-
 
 export function ProfileView() {
   const { user } = useAuth();
@@ -138,7 +136,7 @@ export function ProfileView() {
   );
 }
 
-// ─── My twin ─────────────────────────────────────────────────────────────────
+// My twin
 
 function TwinTab() {
   const { twin, loading, save, generate } = useTwin();
@@ -156,7 +154,7 @@ function TwinEditor({
   generate: ReturnType<typeof useTwin>["generate"];
 }) {
   const [body, setBody] = useState<BodyValues>(() => twinToBody(initial));
-  // The generated twin: a clean portrait and the full-body photo Drape dresses.
+  // The generated twin: a clean portrait and the full-body photo Drape dresses
   const [built, setBuilt] = useState({ portrait: initial?.avatarUrl ?? "", body: initial?.baseAvatarUrl ?? "" });
   const [building, setBuilding] = useState(false);
   const scenes = useScenes();
@@ -165,8 +163,8 @@ function TwinEditor({
   const [notice, setNotice] = useState<{ tone: "success" | "error"; text: string } | null>(null);
   const scene = scenes.find((b) => b.id === sceneId) ?? scenes.find((b) => b.isDefault) ?? scenes[0];
 
-  // A new selfie is saved straight away, so it's never lost and Drape can use it at once.
-  // It also clears the old twin, which was built from the previous face.
+  // A new selfie is saved straight away, so it's never lost and Drape can use it at once
+  // It also clears the old twin, which was built from the previous face
   const changeBody = (next: BodyValues) => {
     setBody(next);
     if (next.photo !== body.photo) {
@@ -177,7 +175,7 @@ function TwinEditor({
     }
   };
 
-  // Builds the portrait and full-body twin from the selfie. The server stores both and saves them on the profile.
+  // Builds the portrait and full-body twin from the selfie; the server saves both on the profile
   const build = async () => {
     if (!body.photo) {
       setNotice({ tone: "error", text: copy.generate.needSelfie });
@@ -214,7 +212,7 @@ function TwinEditor({
         heightCm: toNumber(body.heightCm),
         weightKg: toNumber(body.weightKg),
         skinTone: body.skinTone || undefined,
-        // An empty string clears a removed selfie.
+        // An empty string clears a removed selfie
         selfieUrl: body.photo,
       });
       setNotice({ tone: "success", text: copy.saved });
@@ -312,7 +310,7 @@ function TwinEditor({
   );
 }
 
-// ─── Account ─────────────────────────────────────────────────────────────────
+// Account
 
 function AccountTab({ profile, onRefresh }: { profile: AuthUser | null; onRefresh?: () => void }) {
   const { user, token } = useAuth();
@@ -353,7 +351,7 @@ function AccountTab({ profile, onRefresh }: { profile: AuthUser | null; onRefres
   };
 
   // A new photo is saved to the profile straight away, so it shows everywhere (header, menu)
-  // without pressing Save; the other fields still save with the form.
+  // without pressing Save; the other fields still save with the form
   const pickAvatar = async (file: File | undefined) => {
     if (!file || !token || !user) return;
     setUploading(true);

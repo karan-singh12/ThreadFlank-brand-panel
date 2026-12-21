@@ -13,7 +13,7 @@ import { rupees } from "./WardrobeView";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-/** Wardrobe value, cost-per-wear and under-used items (feature #5). */
+// Wardrobe value, cost-per-wear and under-used items (feature #5)
 export function InsightsPanel() {
   const { token } = useAuth();
   const [data, setData] = useState<WardrobeAnalytics | null>(null);

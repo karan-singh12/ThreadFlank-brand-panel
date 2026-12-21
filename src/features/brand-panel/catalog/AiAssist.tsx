@@ -11,7 +11,7 @@ import { errorMessage } from "../useResource";
 import type { DescribeLanguage, DescribeTone, ListingDraft, TagSuggestion } from "../types";
 import { fieldClass } from "./styles";
 
-/** What the form hands over so suggestions can be applied field by field. */
+// What the form hands over so suggestions can be applied field by field
 export type TagTarget = {
   category: (v: string) => void;
   occasions: (v: string[]) => void;
@@ -24,10 +24,7 @@ export type TagTarget = {
 
 const credits = (n: number, left: number) => `Used ${n} credit${n === 1 ? "" : "s"} · ${left.toLocaleString("en-IN")} left`;
 
-/**
- * Reads the main photo and suggests category, occasions, colours, fabric, pattern and tags. Nothing
- * is changed until the brand chooses: each line has its own Use button, and Use all applies them.
- */
+// Suggests attributes from the main photo; nothing changes until the brand uses a line
 export function AutoFill({ image, title, categories, apply }: { image?: string; title: string; categories: readonly string[]; apply: TagTarget }) {
   const { token } = useAuth();
   const { setCredits } = useBrandPanel();
@@ -141,7 +138,7 @@ const TONES: { id: DescribeTone; label: string }[] = [
   { id: "minimal", label: "Minimal" },
 ];
 
-/** Writes the title, description and SEO keywords in English or Hinglish. The brand picks Use, or tries again. */
+// Writes the title, description and SEO keywords in English or Hinglish. The brand picks Use, or tries again
 export function WriteListing({
   context,
   onUse,

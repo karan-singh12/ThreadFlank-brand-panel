@@ -24,7 +24,7 @@ const isBusy = (r: BrandReel) => r.status === "RENDERING" || r.status === "COMPO
 const bucket = (r: BrandReel): Exclude<Filter, "all"> => (r.status === "READY" ? "ready" : r.status === "FAILED" ? "failed" : "busy");
 const shortDate = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
 
-/** Every reel the brand has made, newest first. Open one to watch it, post it to the story, or delete it. */
+// Every reel the brand has made, newest first. Open one to watch it, post it to the story, or delete it
 export function ReelsView() {
   const { token } = useAuth();
   const router = useRouter();
@@ -36,12 +36,12 @@ export function ReelsView() {
   const [note, setNote] = useState("");
   const [error, setError] = useState("");
 
-  // Samples stand in (development only) when the brand has no reels yet.
+  // Samples stand in (development only) when the brand has no reels yet
   const realReels = useMemo(() => reels.data ?? [], [reels.data]);
   const all = useMemo(() => (SHOW_SAMPLES && reels.status === "ready" && realReels.length === 0 ? sampleReels() : realReels), [reels.status, realReels]);
   const anyBusy = realReels.some(isBusy);
 
-  // Reels finish in the background; listing them is what advances them server-side.
+  // Reels finish in the background; listing them is what advances them server-side
   useEffect(() => {
     if (!token || !anyBusy) return;
     const t = setInterval(() => {

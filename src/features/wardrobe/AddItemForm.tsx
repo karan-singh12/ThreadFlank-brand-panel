@@ -25,7 +25,7 @@ export function AddItemForm({ onAdded }: { onAdded: (item: WardrobeItem) => void
   const [cost, setCost] = useState("");
   const [similar, setSimilar] = useState<WardrobeItem[]>([]);
 
-  // "You already own something similar": check as the name/category/colour settle.
+  // "You already own something similar": check as the name/category/colour settle
   useEffect(() => {
     if (!token || name.trim().length < 3) return;
     const id = window.setTimeout(() => {

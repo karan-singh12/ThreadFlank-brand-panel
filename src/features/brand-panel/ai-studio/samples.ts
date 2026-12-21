@@ -1,13 +1,9 @@
 import type { BrandAvatar, BrandReel, ModelShot } from "../types";
 
-/**
- * Sample reels, models and shoots for previewing AI Studio in development when the API has none
- * (or no engine is connected). Never shown in a production build. Every photo is one of the
- * panel's own public images.
- */
+// Dev-only sample data for when the API has none; never in a production build
 export const SHOW_SAMPLES = process.env.NODE_ENV !== "production";
 
-/** Full-length outfit photos: what a finished clip or model shot looks like. */
+// Full-length outfit photos: what a finished clip or model shot looks like
 export const LOOKS = {
   saree: "/images/feed/rangrez-saree.jpg",
   suit: "/images/feed/celestial-suit.jpg",
@@ -19,7 +15,7 @@ export const LOOKS = {
   floral: "/images/look_brunch.png",
 } as const;
 
-/** Flat product shots: what a design looks like before it is shot on a model. */
+// Flat product shots: what a design looks like before it is shot on a model
 export const DESIGNS = [
   { name: "Floral maxi", url: "/images/floral_dress.png" },
   { name: "Satin slip", url: "/images/satin_dress.png" },
@@ -29,7 +25,7 @@ export const DESIGNS = [
   { name: "Velvet skirt", url: "/images/velvet_skirt.png" },
 ];
 
-/** The photo each reel style is shown with, since the style itself is only words. */
+// The photo each reel style is shown with, since the style itself is only words
 export const STYLE_COVER: Record<string, string> = {
   lookbook: LOOKS.suit,
   drop_teaser: LOOKS.street,

@@ -42,7 +42,7 @@ export function useChatSocket({
   const onFriendNotificationRef = useRef(onFriendNotification);
   onFriendNotificationRef.current = onFriendNotification;
 
-  // Initialize Socket connection
+  // Connect once per token
   useEffect(() => {
     if (!token) {
       if (socket) {
@@ -73,7 +73,7 @@ export function useChatSocket({
       setIsConnected(false);
     });
 
-    // Online Presence
+    // Online presence
     s.on("initialOnlineUsers", (userIds: string[]) => {
       setOnlineUsers(new Set(userIds));
     });
@@ -103,7 +103,7 @@ export function useChatSocket({
       onMessageDeletedRef.current?.(data);
     });
 
-    // Typing Indicators
+    // Typing indicators
     s.on("typingStart", (data: { userId: string; conversationId?: string; groupId?: string }) => {
       setTypingUsers((prev) => (prev.includes(data.userId) ? prev : [...prev, data.userId]));
     });
@@ -157,7 +157,6 @@ export function useChatSocket({
     };
   }, [socket, activeRoom?.conversationId, activeRoom?.groupId]);
 
-  // Emit Send Message
   const sendMessageSocket = useCallback(
     (content: string, attachmentUrl?: string, attachmentType?: string) => {
       if (!socket || !activeRoom) return false;
@@ -215,7 +214,6 @@ export function useChatSocket({
     }, 3500);
   }, [socket, activeRoom]);
 
-  // Emit Read Receipt
   const markMessageRead = useCallback(
     (messageId: string) => {
       if (!socket) return;

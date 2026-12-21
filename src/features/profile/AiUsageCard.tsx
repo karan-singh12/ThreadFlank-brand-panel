@@ -19,7 +19,7 @@ const TASK_LABELS: Record<string, string> = {
   "rag-answer": "Answers",
 };
 
-/** Your own AI usage over the last 30 days (per-user LLM observability). */
+// Your own AI usage over the last 30 days (per-user LLM observability)
 export function AiUsageCard() {
   const { token } = useAuth();
   const [data, setData] = useState<AiUsageSummary | null>(null);

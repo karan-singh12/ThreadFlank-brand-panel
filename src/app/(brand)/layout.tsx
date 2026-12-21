@@ -9,11 +9,11 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-/** Every signed-in brand tab (dashboard, catalog, AI studio, drops, bidding) shares this data and frame. */
+// Every signed-in brand tab (dashboard, catalog, AI studio, drops, bidding) shares this data and frame
 export default function BrandLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
-      {/* Outside the auth guard so it's in the server HTML and sets the light / dark theme before paint. */}
+      {/* Outside the auth guard so it's in the server HTML and sets the light / dark theme before paint */}
       <ThemeScope />
       <RequireAuth signedOutTo="/">
         <BrandPanelProvider>

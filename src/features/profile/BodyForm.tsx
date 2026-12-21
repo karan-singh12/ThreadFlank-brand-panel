@@ -12,7 +12,7 @@ import { GENDERS, SKIN_TONES, profileContent as copy } from "@/data/studio-conte
 import { SelfieCamera } from "./SelfieCamera";
 
 export type BodyValues = {
-  /** The person's selfie (upload path). Drape keeps their face from it. */
+  // The person's selfie (upload path). Drape keeps their face from it
   photo: string;
   gender: string;
   age: string;
@@ -32,10 +32,7 @@ export function skinLabel(hex?: string | null) {
   return SKIN_TONES.find((t) => t.hex === hex)?.label;
 }
 
-/**
- * A selfie plus body details, shared by your own profile and circle members. Drape renders the
- * person from these directly: the face from the selfie, the build from the details.
- */
+// Drape takes the face from the selfie and the build from these details
 export function BodyForm({ value, onChange }: { value: BodyValues; onChange: (next: BodyValues) => void }) {
   const set = <K extends keyof BodyValues>(key: K, v: BodyValues[K]) => onChange({ ...value, [key]: v });
 
@@ -85,7 +82,7 @@ export function BodyForm({ value, onChange }: { value: BodyValues; onChange: (ne
   );
 }
 
-/** The selfie: taken live with the front camera, or picked from the gallery. */
+// The selfie: taken live with the front camera, or picked from the gallery
 function SelfiePicker({ value, onChange }: { value: string; onChange: (photo: string) => void }) {
   const { token } = useAuth();
   const galleryRef = useRef<HTMLInputElement>(null);

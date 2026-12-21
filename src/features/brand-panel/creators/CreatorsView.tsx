@@ -30,7 +30,7 @@ const STATUS: Record<CollabStatus, { label: string; cls: string }> = {
   CANCELLED: { label: "Called off", cls: "text-muted" },
 };
 
-/** Find verified stylists, send collab requests, and see what each collab's link brought in. */
+// Find verified stylists, send collab requests, and see what each collab's link brought in
 export function CreatorsView() {
   const [q, setQ] = useState("");
   const [niche, setNiche] = useState("");
@@ -259,7 +259,7 @@ function CollabCard({ c, onChanged }: { c: Collab; onChanged: () => void }) {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      // The link is on screen to copy by hand.
+      // The link is on screen to copy by hand
     }
   };
 

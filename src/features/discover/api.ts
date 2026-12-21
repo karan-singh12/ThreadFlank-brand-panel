@@ -46,9 +46,9 @@ export interface ApiBrandPost {
   commentsCount: number;
   sharesCount?: number;
   likedByMe: boolean;
-  /** Saved to the viewer's Saved looks. */
+  // Saved to the viewer's Saved looks
   savedByMe?: boolean;
-  /** The two newest comments, oldest first, for the preview under the post. */
+  // The two newest comments, oldest first, for the preview under the post
   latestComments?: ApiPostComment[];
   publishedAt: string;
   brand: {
@@ -69,7 +69,7 @@ export interface ApiBrandStory {
   expiresAt: string;
   createdAt: string;
   viewsCount?: number;
-  /** Whether the signed-in viewer has seen it. */
+  // Whether the signed-in viewer has seen it
   viewed?: boolean;
   brand: {
     id: string;
@@ -86,7 +86,7 @@ export interface ApiPostComment {
   userId: string;
   content: string;
   createdAt: string;
-  /** Public author fields; the API never sends emails with comments. */
+  // Public author fields; the API never sends emails with comments
   user?: {
     id: string;
     username: string;
@@ -104,7 +104,7 @@ export const toPostComment = (c: ApiPostComment): PostComment => ({
 });
 
 export const discoverApi = {
-  /** Fetch all active partner brands */
+  // Fetch all active partner brands
   async listBrands(token?: string | null): Promise<ApiBrand[]> {
     try {
       const res = await apiRequest<ApiBrand[]>(ENDPOINTS.discover.brands, {
@@ -117,7 +117,7 @@ export const discoverApi = {
     }
   },
 
-  /** Fetch published brand posts for discover/trending feed */
+  // Fetch published brand posts for discover/trending feed
   async listBrandPosts(
     token?: string | null,
     params: { brandId?: string; category?: string; page?: number; limit?: number } = {}
@@ -141,7 +141,7 @@ export const discoverApi = {
     }
   },
 
-  /** Toggle like on a brand post */
+  // Toggle like on a brand post
   async toggleLike(
     token: string,
     postId: string
@@ -156,34 +156,34 @@ export const discoverApi = {
     return res.data;
   },
 
-  /** Counts a share of a post (fire and forget). */
+  // Counts a share of a post (fire and forget)
   async recordShare(token: string | null | undefined, postId: string): Promise<void> {
     await apiRequest<unknown>(ENDPOINTS.discover.share(postId), { method: "POST", token }).catch(() => undefined);
   },
 
-  /** Save a brand post to the user's Saved looks, or remove it. */
+  // Save a brand post to the user's Saved looks, or remove it
   async toggleSave(token: string, postId: string): Promise<{ saved: boolean; lookId?: string }> {
     const res = await apiRequest<{ saved: boolean; lookId?: string }>(ENDPOINTS.discover.save(postId), { method: "POST", token });
     return res.data;
   },
 
-  /** One published post, in the feed's shape. */
+  // One published post, in the feed's shape
   async getPost(token: string | null | undefined, postId: string): Promise<ApiBrandPost> {
     return (await apiRequest<ApiBrandPost>(ENDPOINTS.discover.post(postId), { token })).data;
   },
 
-  /** List comments on a brand post, oldest first. */
+  // List comments on a brand post, oldest first
   async listComments(token: string | null | undefined, postId: string): Promise<ApiPostComment[]> {
     const res = await apiRequest<ApiPostComment[]>(ENDPOINTS.discover.comments(postId), { token });
     return res.data ?? [];
   },
 
-  /** Delete one of your own comments; returns the post's new comment count. */
+  // Delete one of your own comments; returns the post's new comment count
   async deleteComment(token: string, postId: string, commentId: string): Promise<{ commentsCount: number }> {
     return (await apiRequest<{ commentsCount: number }>(ENDPOINTS.discover.comment(postId, commentId), { method: "DELETE", token })).data;
   },
 
-  /** Add comment to a brand post */
+  // Add comment to a brand post
   async addComment(
     token: string,
     postId: string,
@@ -200,7 +200,7 @@ export const discoverApi = {
     return res.data;
   },
 
-  /** Fetch active brand stories */
+  // Fetch active brand stories
   async listBrandStories(
     token?: string | null,
     brandId?: string
@@ -217,7 +217,7 @@ export const discoverApi = {
     }
   },
 
-  /** Record view on a brand story */
+  // Record view on a brand story
   async recordStoryView(token: string, storyId: string): Promise<void> {
     try {
       await apiRequest<unknown>(ENDPOINTS.discover.storyView(storyId), {

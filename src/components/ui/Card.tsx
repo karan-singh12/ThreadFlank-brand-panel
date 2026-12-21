@@ -18,7 +18,7 @@ export function SectionHeader({ title, hint, action }: { title: string; hint?: s
   );
 }
 
-/** A single metric: label, big value and the change versus the previous period. */
+// A single metric: label, big value and the change versus the previous period
 export function StatCard({ label, value, change, hint }: { label: string; value: string; change?: number | null; hint?: string }) {
   const up = (change ?? 0) >= 0;
   return (

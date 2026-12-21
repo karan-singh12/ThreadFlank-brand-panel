@@ -12,10 +12,7 @@ const initials = (name: string) =>
     .map((w) => w.charAt(0).toUpperCase())
     .join("") || "?";
 
-/**
- * Brand logo filling its circle (object-cover, edge to edge). With no logo, or one that fails to
- * load, the brand's initials on the accent colour.
- */
+// Logo fills the circle; initials on the accent colour when it's missing or broken
 export function BrandAvatar({ name, src, className }: { name: string; src?: string; className?: string }) {
   const [failed, setFailed] = useState<string | null>(null);
   const show = Boolean(src) && failed !== src;

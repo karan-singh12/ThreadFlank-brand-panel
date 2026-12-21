@@ -21,7 +21,7 @@ import { PhotoCheckPanel } from "./PhotoCheckPanel";
 
 const MAX_IMAGES = 8;
 
-/** The backend requires a SKU; one is made when the brand leaves it empty. */
+// The backend requires a SKU; one is made when the brand leaves it empty
 function newSku() {
   return `SKU-${Date.now().toString(36).slice(-6).toUpperCase()}${Math.floor(Math.random() * 36).toString(36).toUpperCase()}`;
 }
@@ -29,7 +29,7 @@ function newSku() {
 function Row({ label, hint, error, children }: { label: string; hint?: string; error?: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-2">
-      {/* The label wraps its input, so clicking the text focuses it and screen readers announce it. */}
+      {/* The label wraps its input, so clicking the text focuses it and screen readers announce it */}
       <label className="flex flex-col gap-2">
         <span className="text-xs font-medium uppercase tracking-[0.08em] text-muted">{label}</span>
         {children}
@@ -39,14 +39,14 @@ function Row({ label, hint, error, children }: { label: string; hint?: string; e
   );
 }
 
-/** Adds new labels to a comma list, keeping what was there and ignoring case for duplicates. */
+// Adds new labels to a comma list, keeping what was there and ignoring case for duplicates
 const mergeList = (current: string, more: string[]) => {
   const list = splitList(current);
   for (const m of more) if (!list.some((x) => x.toLowerCase() === m.toLowerCase())) list.push(m);
   return list.join(", ");
 };
 
-/** Only what the brand enters is saved; unknown numbers stay zero rather than invented. */
+// Only what the brand enters is saved; unknown numbers stay zero rather than invented
 export function GarmentForm({
   defaultBuyUrl,
   garment,
@@ -58,12 +58,12 @@ export function GarmentForm({
   onDone,
 }: {
   defaultBuyUrl: string;
-  /** The choices admins manage. A piece that already has a category outside the list keeps it as an extra option. */
+  // The choices admins manage. A piece that already has a category outside the list keeps it as an extra option
   categories: readonly string[];
   occasions: readonly string[];
-  /** Collections the brand already uses, offered as suggestions. */
+  // Collections the brand already uses, offered as suggestions
   collections?: readonly string[];
-  /** When set, the form edits this garment instead of adding a new one. */
+  // When set, the form edits this garment instead of adding a new one
   garment?: ProductItem;
   onAdd?: (g: CreateGarmentInput) => Promise<unknown>;
   onSave?: (id: string, patch: Partial<CreateGarmentInput>) => Promise<unknown>;
@@ -139,7 +139,7 @@ export function GarmentForm({
     const picked = Array.from(files).slice(0, Math.max(0, room));
     if (files.length > room) setImageError(`Only ${MAX_IMAGES} images fit; the rest were skipped.`);
     setUploading((n) => n + picked.length);
-    // One at a time keeps memory low on phones and the uploads in the order the files were picked.
+    // One at a time keeps memory low on phones and the uploads in the order the files were picked
     for (const file of picked) {
       try {
         const url = (await brandApi.uploadBase64(token, await resizeImage(file), file.name)).url;
@@ -188,12 +188,12 @@ export function GarmentForm({
       if (garment && onSave) {
         await onSave(garment.id, {
           ...common,
-          // Sending the SKU back unchanged would trip the "already used" check against itself.
+          // Sending the SKU back unchanged would trip the "already used" check against itself
           ...(v.sku.trim() && v.sku.trim() !== garment.sku ? { sku: v.sku.trim() } : {}),
           description: v.description.trim(),
-          // A product with no store link yet stays that way until the brand adds one.
+          // A product with no store link yet stays that way until the brand adds one
           ...(v.buyUrl || defaultBuyUrl ? { buyUrl: v.buyUrl || defaultBuyUrl } : {}),
-          // Switching variants off clears the table; leaving it untouched sends nothing.
+          // Switching variants off clears the table; leaving it untouched sends nothing
           ...(usingVariants ? { variants: rows } : (garment.variants?.length ?? 0) > 0 ? { variants: [] } : {}),
           ...(sizeChart ? { sizeChart } : garment.sizeChart ? { sizeChart: null } : {}),
         });

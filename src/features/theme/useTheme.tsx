@@ -16,7 +16,7 @@ function readStoredTheme(): Theme {
   }
 }
 
-/** Sets <html data-theme> and the browser chrome colour; null puts the site back to its default dark. */
+// Sets <html data-theme> and the browser chrome colour; null puts the site back to its default dark
 function applyTheme(theme: Theme | null) {
   const root = document.documentElement;
   if (theme) root.setAttribute("data-theme", theme);
@@ -26,7 +26,7 @@ function applyTheme(theme: Theme | null) {
 
 function subscribe(onChange: () => void) {
   listeners.add(onChange);
-  // Another tab switched the theme.
+  // Another tab switched the theme
   const onStorage = (e: StorageEvent) => {
     if (e.key !== THEME_KEY) return;
     applyTheme(readStoredTheme());
@@ -45,7 +45,7 @@ export function useTheme() {
     try {
       localStorage.setItem(THEME_KEY, next);
     } catch {
-      // Private mode: the switch still applies for this visit.
+      // Private mode: the switch still applies for this visit
     }
     applyTheme(next);
     listeners.forEach((l) => l());
@@ -53,11 +53,7 @@ export function useTheme() {
   return { theme, setTheme };
 }
 
-/**
- * Puts the stored theme on <html> for as long as the brand panel is mounted. The inline script covers
- * full page loads before paint; the layout effect covers client-side navigation into the panel and
- * React's dev remount, which clears attributes it doesn't own. Leaving the panel restores dark.
- */
+// The inline script covers full loads; this effect covers client navigation and dev remounts
 export function ThemeScope() {
   useLayoutEffect(() => {
     applyTheme(readStoredTheme());
@@ -65,7 +61,7 @@ export function ThemeScope() {
   }, []);
   return (
     <script
-      // Executes in the server HTML only; React warns about (and never runs) scripts it renders on the client.
+      // Executes in the server HTML only; React warns about (and never runs) scripts it renders on the client
       type={typeof window === "undefined" ? "text/javascript" : "text/plain"}
       suppressHydrationWarning
       dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }}
@@ -73,7 +69,7 @@ export function ThemeScope() {
   );
 }
 
-/** Sun / moon button that flips the brand panel between light and dark. */
+// Sun / moon button that flips the brand panel between light and dark
 export function ThemeToggle({ className }: { className?: string }) {
   const { theme, setTheme } = useTheme();
   const light = theme === "light";

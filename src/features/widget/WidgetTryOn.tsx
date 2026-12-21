@@ -10,10 +10,7 @@ import { GARMENT_TYPES, type GarmentType } from "@/data/studio-content";
 
 type Config = { brand: { id: string; name: string; logoUrl: string | null; isVerified: boolean } };
 
-/**
- * The iframe behind public/widget.js (D2C try-on widget): a shopper uploads a
- * photo and sees the brand's product on themselves. Metered per brand key.
- */
+// Iframe behind public/widget.js: a shopper tries the brand's product on a photo; metered per brand key
 export function WidgetTryOn() {
   const params = useSearchParams();
   const key = params.get("key") ?? "";
@@ -48,7 +45,7 @@ export function WidgetTryOn() {
       form.append("garmentUrl", garment);
       form.append("garmentCategory", type);
       form.append("productUrl", product);
-      // The backend checks the key and this site, renders, and records the session. The selfie is not stored.
+      // The backend checks the key and this site, renders, and records the session. The selfie is not stored
       const res = await fetch(`${API_BASE_URL}/widget/tryon`, { method: "POST", body: form, headers: { Accept: "application/json", "x-widget-key": key, "x-widget-origin": origin } });
       const body = (await res.json().catch(() => ({}))) as { data?: { resultImageUrl?: string }; message?: string };
       if (!res.ok || !body.data?.resultImageUrl) throw new Error(body.message || "The try-on failed. Please try again.");

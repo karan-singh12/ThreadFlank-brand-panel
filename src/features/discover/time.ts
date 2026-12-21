@@ -1,4 +1,4 @@
-/** Compact relative time for feed items: "just now", "5m", "3h", "2d". */
+// Compact relative time for feed items: "just now", "5m", "3h", "2d"
 export function timeAgo(dateString?: string): string {
   if (!dateString) return "1h";
   const diffMins = Math.floor((Date.now() - new Date(dateString).getTime()) / (60 * 1000));

@@ -10,7 +10,7 @@ export function errorMessage(error: unknown) {
 
 type State<T> = { data: T | null; status: "loading" | "ready" | "error"; error: string };
 
-/** Loads one resource for the signed-in user. `setData` applies a server response after a write. */
+// Loads one resource for the signed-in user. `setData` applies a server response after a write
 export function useResource<T>(load: (token: string, signal: AbortSignal) => Promise<T>) {
   const { token } = useAuth();
   const [version, setVersion] = useState(0);

@@ -17,7 +17,7 @@ export function AuthShowcase() {
         <ArcGlow />
       </div>
 
-      {/* Arc and copy take the free height (the arc stays at the top, under its glow); spacing tightens on short screens and the testimonial only shows when there is room, so nothing is cut off. */}
+      {/* Spacing tightens on short screens and the testimonial hides, so nothing is cut off */}
       <div className="flex flex-1 flex-col">
         <div className="relative mx-auto mt-6 w-[500px] [@media(min-height:860px)]:mt-[48px]">
           <DotArc />
@@ -28,7 +28,7 @@ export function AuthShowcase() {
 
         <div className="relative mt-10 px-12 text-center [@media(min-height:860px)]:mt-16">
           <p className="text-body-lg text-cyan">{showcase.eyebrow}</p>
-          {/* One line, to keep the panel short enough that nothing is cut off. */}
+          {/* One line, to keep the panel short enough that nothing is cut off */}
           <h2 className="mt-3 text-[clamp(2.25rem,1.25rem+1.8vw,3.25rem)] font-medium leading-[1.1] tracking-[-0.04em]">
             <span className="chrome-soft">{showcase.title[0]}</span> <span className="chrome-dim">{showcase.title[1]}</span>
           </h2>

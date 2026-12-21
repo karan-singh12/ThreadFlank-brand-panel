@@ -3,10 +3,10 @@
 import { useEffect, useState } from "react";
 import { toFile } from "./tryon";
 
-/** A person with the studio backdrop removed, plus where they sit in the frame (fractions). */
+// A person with the studio backdrop removed, plus where they sit in the frame (fractions)
 export type CutoutResult = { url: string; box: { x: number; y: number; w: number; h: number } | null };
 
-// One request per image per session; null means "couldn't cut out, show the original".
+// One request per image per session; null means "couldn't cut out, show the original"
 const cutouts = new Map<string, Promise<CutoutResult | null>>();
 
 export function cutoutFor(src: string): Promise<CutoutResult | null> {
@@ -33,15 +33,12 @@ export function cutoutFor(src: string): Promise<CutoutResult | null> {
   return pending;
 }
 
-/**
- * Starts the cut-out and waits for it (at most `maxMs`), so a new render can be
- * revealed already standing in the scene instead of flashing its studio backdrop.
- */
+// Waits up to maxMs so a new render appears already standing in its scene
 export async function prepareCutout(src: string, maxMs = 10_000) {
   await Promise.race([cutoutFor(src), new Promise((resolve) => setTimeout(resolve, maxMs))]);
 }
 
-/** `undefined` while working, `null` if the cut-out failed, otherwise the cut-out. */
+// `undefined` while working, `null` if the cut-out failed, otherwise the cut-out
 export function useCutout(src: string | undefined, enabled = true) {
   const [state, setState] = useState<{ src?: string; result: CutoutResult | null | undefined }>({ result: undefined });
 

@@ -13,7 +13,7 @@ export type SelectFieldProps = SelectHTMLAttributes<HTMLSelectElement> & {
   ref?: Ref<HTMLSelectElement>;
 };
 
-/** Native select styled like TextField, so it keeps the platform picker on phones. */
+// Native select styled like TextField, so it keeps the platform picker on phones
 export function SelectField({ label, options, icon: Icon, error, hint, className, id, ref, ...props }: SelectFieldProps) {
   const autoId = useId();
   const selectId = id ?? autoId;

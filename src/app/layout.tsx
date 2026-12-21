@@ -24,7 +24,7 @@ export const metadata: Metadata = {
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
     url: "/",
-    // Square logo until a 1200x630 social image is added at src/app/opengraph-image.png.
+    // Square logo until a 1200x630 social image is added at src/app/opengraph-image.png
     images: [{ url: "/logo.png", width: 1252, height: 1252, alt: SITE_NAME }],
   },
   twitter: { card: "summary", title: SITE_TITLE, description: SITE_DESCRIPTION, images: ["/logo.png"] },
@@ -55,7 +55,7 @@ export const viewport: Viewport = { themeColor: "#010214" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    // The brand panel's theme script sets data-theme on <html> before React hydrates.
+    // The brand panel's theme script sets data-theme on <html> before React hydrates
     <html lang="en" data-scroll-behavior="smooth" className={`${familjen.variable} h-full antialiased`} suppressHydrationWarning>
       <body className="min-h-full overflow-x-clip bg-canvas text-ink">
         <JsonLd data={structuredData} />

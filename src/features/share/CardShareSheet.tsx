@@ -9,9 +9,9 @@ import { cn } from "@/lib/utils";
 import { SendToChat } from "./SendToChat";
 
 export type ShareChannel = "whatsapp" | "instagram" | "link";
-/** Card formats the sheet offers (the link-preview `og` format is only used by the share pages). */
+// Card formats the sheet offers (the link-preview `og` format is only used by the share pages)
 type CardFormat = "whatsapp" | "story";
-/** A share link and its branded card. `card(format)` is the card image URL for that format. */
+// A share link and its branded card. `card(format)` is the card image URL for that format
 export type PreparedShare = { url: string; card: (format: CardFormat) => string };
 
 const FORMATS: { id: CardFormat; label: string; ratio: string }[] = [
@@ -36,15 +36,10 @@ function download(file: File) {
   window.setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
-/** The OS share sheet with the card attached, when this browser can share files (mostly phones). */
+// The OS share sheet with the card attached, when this browser can share files (mostly phones)
 const canShareFiles = (file: File) => typeof navigator !== "undefined" && Boolean(navigator.canShare?.({ files: [file] }));
 
-/**
- * Branded share cards (feature #22): a live preview of the designed card, and sharing that
- * card itself rather than a screenshot. On phones WhatsApp and Instagram get the card image
- * with the deep link; on desktop WhatsApp gets the link, which unfurls into the same card.
- * `prepare(channel)` creates (or reuses) the share link for a channel.
- */
+// Shares the designed card itself, not a screenshot; desktop WhatsApp gets a link that unfurls into it
 export function CardShareSheet({
   open,
   onClose,
@@ -59,12 +54,12 @@ export function CardShareSheet({
   open: boolean;
   onClose: () => void;
   title: string;
-  /** What's being shared, for the caption and file names. */
+  // What's being shared, for the caption and file names
   name: string;
-  /** Plain image sent with in-app chat messages. */
+  // Plain image sent with in-app chat messages
   image: string;
   video?: string | null;
-  /** Message that goes with the link, e.g. "Ivory kurta — what do you think?". */
+  // Message that goes with the link, e.g. "Ivory kurta — what do you think?"
   shareText: string;
   prepare: (channel: ShareChannel) => Promise<PreparedShare>;
   note?: ReactNode;
@@ -76,7 +71,7 @@ export function CardShareSheet({
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
 
-  // One share link per channel for the life of the sheet, so retries and double taps reuse it.
+  // One share link per channel for the life of the sheet, so retries and double taps reuse it
   const prepared = useRef(new Map<ShareChannel, Promise<PreparedShare>>());
   const prepareOnce = (channel: ShareChannel) => {
     let pending = prepared.current.get(channel);
@@ -97,7 +92,7 @@ export function CardShareSheet({
     return () => {
       cancelled = true;
     };
-    // prepareOnce caches by channel, so it's safe to leave out of the deps.
+    // prepareOnce caches by channel, so it's safe to leave out of the deps
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, preview]);
 
@@ -107,7 +102,7 @@ export function CardShareSheet({
     try {
       await fn();
     } catch (e) {
-      // Closing the OS share sheet without picking an app isn't an error.
+      // Closing the OS share sheet without picking an app isn't an error
       if (!(e instanceof DOMException && e.name === "AbortError")) setError(e instanceof Error ? e.message : String(e));
     } finally {
       setBusy(null);
@@ -126,7 +121,7 @@ export function CardShareSheet({
       }
     });
 
-  // Instagram has no web share URL: hand the story-sized card to the OS share sheet, or download it.
+  // Instagram has no web share URL: hand the story-sized card to the OS share sheet, or download it
   const instagram = () =>
     run("instagram", async () => {
       const share = await prepareOnce("instagram");

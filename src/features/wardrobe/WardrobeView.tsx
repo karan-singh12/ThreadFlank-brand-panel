@@ -30,7 +30,7 @@ const DAY_MS = 86_400_000;
 
 export const rupees = (n: number | null | undefined) => (n == null ? "—" : `₹${n.toLocaleString("en-IN")}`);
 
-/** Owned for 90+ days and never worn, or last worn 90+ days ago. */
+// Owned for 90+ days and never worn, or last worn 90+ days ago
 export function isUnworn(item: WardrobeItem) {
   const ref = item.lastWornAt ?? item.createdAt;
   return Date.now() - new Date(ref).getTime() > UNWORN_DAYS * DAY_MS;
@@ -46,7 +46,7 @@ export function WardrobeView() {
 
   return (
     <div className="relative">
-      {/* Segmented tabs, pinned under the app header. */}
+      {/* Segmented tabs, pinned under the app header */}
       <div className="sticky top-(--app-header) z-30 border-b border-white/8 bg-canvas/80 backdrop-blur-xl">
         <div className="mx-auto max-w-[1280px] px-3.5 py-2.5 sm:px-8">
           <div role="tablist" aria-label="Wardrobe sections" className="glass-pill no-scrollbar flex w-full gap-1 overflow-x-auto rounded-full p-1 sm:w-fit">
@@ -300,7 +300,7 @@ function ItemsTab({ wardrobe }: { wardrobe: ReturnType<typeof useWardrobe> }) {
   );
 }
 
-/** Garment card: the piece on a soft studio plate, name beneath. Tapping opens the detail sheet. */
+// Garment card: the piece on a soft studio plate, name beneath. Tapping opens the detail sheet
 function ItemCard({ item, onClick }: { item: WardrobeItem; onClick: () => void }) {
   const unworn = isUnworn(item);
 

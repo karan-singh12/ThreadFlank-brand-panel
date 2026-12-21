@@ -42,7 +42,7 @@ import type { Move } from "./PhonePreview";
 import { STYLE_COVER } from "./samples";
 import { Chip, Hint, IconButton, MediaBadge, Pane, Section, StudioButton, StudioInput, StudioTextArea, pickRing, useDismiss } from "./studio-ui";
 
-/** One outfit lined up for the reel, from the catalog, a model shoot or an upload. */
+// One outfit lined up for the reel, from the catalog, a model shoot or an upload
 export type Clip = {
   key: string;
   image: string;
@@ -50,13 +50,13 @@ export type Clip = {
   caption: string;
   garmentId?: string;
   upload?: { dataUrl: string; name: string };
-  /** The camera move for this outfit alone; left out, the style picks it. */
+  // The camera move for this outfit alone; left out, the style picks it
   presetId?: string;
 };
 
 export const clipOfProduct = (p: ProductItem): Clip => ({ key: `p-${p.id}`, image: p.images?.[0] ?? "", label: p.title.slice(0, 60), caption: formatRupee(p.price), garmentId: p.id });
 
-/** The move the server gives outfit `i` when the brand leaves it to the style (presetForShot in reel-styles.ts). */
+// The default move for outfit `i` when left to the style (presetForShot in reel-styles.ts)
 export function autoPresetId(style: ReelStyle | undefined, i: number, known: MotionPreset[]) {
   const ids = style?.presetIds ?? [];
   for (let k = 0; k < ids.length; k += 1) {
@@ -67,20 +67,17 @@ export function autoPresetId(style: ReelStyle | undefined, i: number, known: Mot
 }
 
 const MOVE_BY_CAMERA: Record<string, Move> = { orbit: "orbit", dolly: "push", track: "rise", turn: "pull", sway: "drift" };
-/** The preview stand-in for a preset's camera: read from its words, like the motion tiles. */
+// The preview stand-in for a preset's camera: read from its words, like the motion tiles
 export const moveOf = (p: MotionPreset | undefined): Move => (p ? (MOVE_BY_CAMERA[cameraKind(`${p.cameraMovement} ${p.name}`)] ?? "drift") : "drift");
 const MOVE_ANIMATION: Record<Move, string> = { drift: "reel-drift", push: "move-push", pull: "move-pull", rise: "move-rise", orbit: "move-orbit" };
 
-// ─── Add outfits ─────────────────────────────────────────────────────────────
+// Add outfits
 
 type Source = "catalog" | "shoots" | "upload";
 type Narrow = { collection: string; category: string };
 const NO_NARROW: Narrow = { collection: "", category: "" };
 
-/**
- * Where outfits come from: the catalog, the brand's model shoots, or photos. The catalog is searched
- * and narrowed by collection or category from one Filter menu; a narrowed collection can be added whole.
- */
+// Outfits from the catalog, model shoots or photos; a filtered collection can be added whole
 export function MediaPane({
   area,
   className,
@@ -106,7 +103,7 @@ export function MediaPane({
   onUpload: () => void;
   onFiles: (files: File[]) => void;
   onError: (message: string) => void;
-  /** Photos uploaded into this reel, shown under the Upload tab. */
+  // Photos uploaded into this reel, shown under the Upload tab
   uploads?: Clip[];
 }) {
   const { token } = useAuth();
@@ -120,7 +117,7 @@ export function MediaPane({
   const collections = (facets?.collections ?? []).filter((c) => c.count > 0);
   const categories = (facets?.categories ?? []).filter((c) => c.count > 0);
 
-  // Narrowed: the server answers for the collection / category (and the search, if any).
+  // Narrowed: the server answers for the collection / category (and the search, if any)
   const narrowed = Boolean(narrow.collection || narrow.category);
   const q = picker.query.trim();
   const key = `${q}|${narrow.collection}|${narrow.category}`;
@@ -141,7 +138,7 @@ export function MediaPane({
   }, [narrowed, token, q, narrow.collection, narrow.category, key]);
   const list: ProductItem[] | null = narrowed ? (found?.key === key ? found.items : null) : picker.searching ? null : picker.list;
 
-  /** A whole collection in one go: its newest pieces, in order, until the reel is full. */
+  // A whole collection in one go: its newest pieces, in order, until the reel is full
   const fill = async (name: string) => {
     if (!token || full) return;
     setFilling(name);
@@ -176,13 +173,12 @@ export function MediaPane({
         onFiles(Array.from(e.dataTransfer.files));
       }}
     >
-      {/* Not a scroller of its own: the studio's workspace column scrolls. A second scroller inside it
-          (with overscroll contained) caught the mouse wheel on desktop and the list would not move. */}
+      {/* No scroller of its own: a nested one caught the mouse wheel on desktop */}
       <Pane
         className="min-h-0 flex-1"
         bodyClassName="space-y-4 overflow-visible p-4"
       >
-        {/* Where from: plain text tabs with an underline, crisp rather than a second pill track. */}
+        {/* Where from: plain text tabs with an underline, crisp rather than a second pill track */}
         <div role="tablist" aria-label="Add from" className="-mx-4 -mt-4 flex border-b border-edge px-4">
           {([
             { id: "catalog", label: "Catalog", icon: Shirt },
@@ -337,7 +333,7 @@ export function MediaPane({
   );
 }
 
-/** One menu beside the search for every way to narrow the catalog: collection and category. */
+// One menu beside the search for every way to narrow the catalog: collection and category
 function FilterButton({
   collections,
   categories,
@@ -422,7 +418,7 @@ function CardGrid({ children }: { children: ReactNode }) {
   return <ul className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(150px,1fr))]">{children}</ul>;
 }
 
-/** A pickable outfit: a tall photo over a footer with its name, SKU and an add button. */
+// A pickable outfit: a tall photo over a footer with its name, SKU and an add button
 function PickCard({ image, title, sub, on, disabled, onClick }: { image: string; title: string; sub?: string; on: boolean; disabled: boolean; onClick: () => void }) {
   return (
     <button
@@ -438,7 +434,7 @@ function PickCard({ image, title, sub, on, disabled, onClick }: { image: string;
       </span>
       <span className="flex items-start gap-2 px-2.5 py-2">
         <span className="min-w-0 flex-1">
-          {/* Two lines for long names; the button's title shows the whole name on hover. */}
+          {/* Two lines for long names; the button's title shows the whole name on hover */}
           <span className="line-clamp-2 text-xs font-medium leading-snug text-fg">{title}</span>
           {sub && <span className="block truncate text-[11px] text-fg-3 tabular-nums">{sub}</span>}
         </span>
@@ -461,7 +457,7 @@ function Empty({ icon: Icon, title, text, children }: { icon: typeof Shirt; titl
   );
 }
 
-// ─── The reel as a whole ─────────────────────────────────────────────────────
+// The reel as a whole
 
 const LENGTHS: Record<number, { name: string; use: string }> = {
   15: { name: "Teaser", use: "Stories and ads" },
@@ -469,7 +465,7 @@ const LENGTHS: Record<number, { name: string; use: string }> = {
   45: { name: "Lookbook", use: "The full collection" },
 };
 
-/** Settings ideas that fill the direction box in one tap. */
+// Settings ideas that fill the direction box in one tap
 const DIRECTIONS = ["Golden hour on a palace terrace", "Clean white studio, soft shadows", "Rain-washed city street at dusk", "Candle-lit courtyard at night"];
 
 export function StylePane({
@@ -588,7 +584,7 @@ export function StylePane({
   );
 }
 
-// ─── One outfit ──────────────────────────────────────────────────────────────
+// One outfit
 
 export function ClipPane({
   area,
@@ -617,7 +613,7 @@ export function ClipPane({
   onShift: (by: number) => void;
   onRemove: () => void;
   onAdd: () => void;
-  /** Closes the settings and goes back to picking outfits. */
+  // Closes the settings and goes back to picking outfits
   onClose?: () => void;
 }) {
   if (!clip) {
@@ -683,7 +679,7 @@ export function ClipPane({
   );
 }
 
-/** A camera move shown on the outfit's own photo; it plays while hovered or chosen. */
+// A camera move shown on the outfit's own photo; it plays while hovered or chosen
 function MoveTile({ image, name, sub, title, move, on, onClick }: { image: string; name: string; sub: string; title?: string; move: Move; on: boolean; onClick: () => void }) {
   return (
     <button type="button" role="radio" aria-checked={on} onClick={onClick} title={title} className={cn("group min-w-0 text-left", on && "move-on")}>
@@ -703,14 +699,11 @@ function MoveTile({ image, name, sub, title, move, on, onClick }: { image: strin
   );
 }
 
-// ─── Timeline ────────────────────────────────────────────────────────────────
+// Timeline
 
 export type TimelineHandle = { tick: (t: number) => void };
 
-/**
- * The reel end to end, to scale: opening card, every outfit, closing card, and the time a short
- * line-up leaves unfilled. A playhead follows the preview; outfits can be dragged into a new order.
- */
+// The reel to scale with a playhead; outfits can be dragged into a new order
 export function Timeline({
   ref,
   clips,
@@ -734,7 +727,7 @@ export function Timeline({
   outro: number;
   target: number;
   selected: string | null;
-  /** Show the playhead (the preview is playing this line-up, not a finished reel). */
+  // Show the playhead (the preview is playing this line-up, not a finished reel)
   live: boolean;
   canAdd: boolean;
   onSelect: (key: string) => void;
@@ -750,7 +743,7 @@ export function Timeline({
   const short = clips.length > 0 ? target - total : 0;
   const count = clips.length;
 
-  // Moves the playhead straight on the DOM: once a frame, without re-rendering the editor.
+  // Moves the playhead straight on the DOM: once a frame, without re-rendering the editor
   useImperativeHandle(
     ref,
     () => ({
@@ -839,9 +832,9 @@ export function Timeline({
   );
 }
 
-// ─── Player extras ───────────────────────────────────────────────────────────
+// Player extras
 
-/** The brand's latest reels, to open one in the preview; the library manages them all. */
+// The brand's latest reels, to open one in the preview; the library manages them all
 export function RecentReels({ reels, openId, onOpen }: { reels: BrandReel[]; openId: string | null; onOpen: (id: string) => void }) {
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
@@ -902,7 +895,7 @@ export function RecentReels({ reels, openId, onOpen }: { reels: BrandReel[]; ope
   );
 }
 
-/** The phone before any outfit is added: switched on, with a lit wallpaper, not a dead black screen. */
+// The phone before any outfit is added: switched on, with a lit wallpaper, not a dead black screen
 export function EmptyPhone({ onAdd, brandName }: { onAdd: () => void; brandName: string }) {
   return (
     <button
@@ -935,7 +928,7 @@ export function EmptyPhone({ onAdd, brandName }: { onAdd: () => void; brandName:
   );
 }
 
-/** A reel in progress or failed, over its own preview. */
+// A reel in progress or failed, over its own preview
 export function ReelState({ reel }: { reel: BrandReel }) {
   const pct = reel.status === "COMPOSING" ? 100 : reel.shotsTotal ? Math.round((reel.shotsReady / reel.shotsTotal) * 100) : 0;
   if (reel.status === "FAILED") {
@@ -963,11 +956,7 @@ export function ReelState({ reel }: { reel: BrandReel }) {
   );
 }
 
-/**
- * Saves a file to the device. The video lives on the API's origin, where `<a download>` is ignored
- * (the browser just opens the video), so it is fetched and saved from a local blob; if that is
- * blocked, it opens in a new tab where it can be saved by hand.
- */
+// <a download> is ignored cross-origin, so fetch to a blob; if blocked, open in a new tab
 export async function downloadFile(url: string, name: string) {
   try {
     const res = await fetch(url);
@@ -983,7 +972,7 @@ export async function downloadFile(url: string, name: string) {
   }
 }
 
-/** What can be done with a reel: Download first. While it renders, the button says how far along it is. */
+// What can be done with a reel: Download first. While it renders, the button says how far along it is
 export function ReelActions({ reel, onCopy, onShare, onNew }: { reel: BrandReel; onCopy: (url: string) => void; onShare: (r: BrandReel) => void; onNew: () => void }) {
   const [saving, setSaving] = useState(false);
   const file = `${reel.title.replace(/[^\w-]+/g, "-").replace(/^-+|-+$/g, "").toLowerCase() || "reel"}.mp4`;

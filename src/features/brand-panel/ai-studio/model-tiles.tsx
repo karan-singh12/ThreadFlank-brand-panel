@@ -5,33 +5,17 @@ import { Camera, Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { brandApi } from "../api";
 
-/**
- * The model and pose pickers: photographs, not drawings.
- *
- * Every preset the studio offers comes from the backend with the photo that represents it, rendered
- * once by `npm run studio:previews` and served from this panel's own `public/ai-studio/models/`
- * folder. A brand choosing a body should be looking at a body — a drawn mannequin tells you nothing
- * about what the shot will actually come back as.
- *
- * Preset photos are our own static files, so they load as plain `<img>` elements; `Photo` is for
- * user-generated imagery and rewrites its source to the API host, which these must not be.
- */
+// Preset photos rendered by `npm run studio:previews` into public/ai-studio/models
+// Plain <img> since they're our static files; Photo would rewrite them to the API host
 
 export const loadModelPresets = brandApi.modelPresets;
 export const loadModelStatus = brandApi.modelStatus;
 export const loadModelShots = brandApi.modelShots;
 
-/**
- * A preset's photograph, or an empty studio frame when it has not been rendered yet. The frame is
- * deliberately an obvious blank rather than a stand-in drawing: a missing photo should read as
- * "no photo here", never as the model you are about to pay to shoot.
- */
+// A plain empty frame when no photo exists yet, so it never passes for the model you're paying for
 export function PresetPhoto({ src, alt, className }: { src?: string; alt: string; className?: string }) {
   const [failed, setFailed] = useState(false);
-  /**
-   * Previews are rendered as WebP when the rendering script can encode them and as PNG when it
-   * cannot, so a missing `.webp` is worth one try at `.png` before giving up on the photo.
-   */
+  // Previews are WebP when the script can encode it, else PNG, so try .png once before giving up
   const [fallback, setFallback] = useState(false);
   const url = src && fallback ? src.replace(/\.webp$/, ".png") : src;
 
@@ -59,7 +43,7 @@ export function PresetPhoto({ src, alt, className }: { src?: string; alt: string
   );
 }
 
-/** One pickable preset: its photograph, its name, and a tick when it is the chosen one. */
+// One pickable preset: its photograph, its name, and a tick when it is the chosen one
 export function PresetTile({
   previewUrl,
   label,
@@ -110,7 +94,7 @@ export function PresetTile({
   );
 }
 
-/** A backdrop: its colour, its name, and a tick. No photo needed — the colour is the thing. */
+// A backdrop: its colour, its name, and a tick. No photo needed — the colour is the thing
 export function BackdropTile({ swatch, label, selected, onSelect }: { swatch: string; label: string; selected: boolean; onSelect: () => void }) {
   return (
     <button

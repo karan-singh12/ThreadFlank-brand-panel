@@ -4,9 +4,7 @@ import { parsePublicUrl } from "@/lib/server/public-url";
 
 export const maxDuration = 30;
 
-// ─── Helpers ──────────────────────────────────────────────────────────────────
-
-/** Resolve a potentially relative URL against a base URL */
+// Resolve a potentially relative URL against a base URL
 function resolveUrl(src: string, base: string): string {
   try {
     return new URL(src, base).href;
@@ -15,7 +13,7 @@ function resolveUrl(src: string, base: string): string {
   }
 }
 
-/** Score an image URL by how likely it is to be a product image */
+// Score an image URL by how likely it is to be a product image
 function scoreImageUrl(url: string): number {
   const lower = url.toLowerCase();
   let score = 0;
@@ -42,7 +40,7 @@ function scoreImageUrl(url: string): number {
   return score;
 }
 
-/** Extract the best product image from parsed HTML */
+// Extract the best product image from parsed HTML
 function extractBestImage(html: string, pageUrl: string): string | null {
   const $ = cheerio.load(html);
 
@@ -130,7 +128,6 @@ function extractBestImage(html: string, pageUrl: string): string | null {
 
   if (candidates.length === 0) return null;
 
-  // Return the highest-scored unique URL
   const seen = new Set<string>();
   const unique = candidates.filter(({ url }) => {
     if (seen.has(url)) return false;
@@ -141,8 +138,6 @@ function extractBestImage(html: string, pageUrl: string): string | null {
   unique.sort((a, b) => b.score - a.score);
   return unique[0]?.url ?? null;
 }
-
-// ─── Route Handler ────────────────────────────────────────────────────────────
 
 export async function POST(req: NextRequest) {
   let body: { url?: string };
@@ -162,7 +157,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Please enter a valid product URL (starting with http or https)." }, { status: 400 });
   }
 
-  // Fetch the product page
   let html: string;
   try {
     const res = await fetch(parsedUrl.href, {
@@ -194,7 +188,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "We couldn't open that product page. Try a different link." }, { status: 502 });
   }
 
-  // Extract best garment image
   const garmentImageUrl = extractBestImage(html, parsedUrl.href);
   if (!garmentImageUrl) {
     return NextResponse.json(

@@ -4,10 +4,7 @@ import { useState } from "react";
 import { assetUrl } from "@/lib/api/config";
 import { cn } from "@/lib/utils";
 
-/**
- * User-generated imagery (uploads, try-on results, product links) comes from
- * arbitrary hosts, so it renders as a plain <img> with graceful error fallback.
- */
+// User images come from any host, so a plain <img> with an error fallback
 export function Photo({ src, alt, className, fit = "cover", onFail }: { src: string; alt: string; className?: string; fit?: "cover" | "contain"; onFail?: () => void }) {
   const [error, setError] = useState(false);
 

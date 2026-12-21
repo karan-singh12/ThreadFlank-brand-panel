@@ -1,11 +1,9 @@
-// All copy and list data for the landing page. Replace values here —
-// components read only from this file. Icon names map to src/lib/icons.tsx.
-// Image fields accept a path under /public; leave empty to render the
-// built-in gradient placeholder for that slot.
+// All landing page copy lives here; icon names map to src/lib/icons.tsx
+// An empty image field renders the gradient placeholder
 
 export const brand = {
   name: "Threadflank",
-  // Set NEXT_PUBLIC_LEGAL_ENTITY to the registered company name (e.g. "Threadflank Technologies Pvt Ltd").
+  // Set NEXT_PUBLIC_LEGAL_ENTITY to the registered company name (e.g. "Threadflank Technologies Pvt Ltd")
   copyright: `© ${new Date().getFullYear()} ${process.env.NEXT_PUBLIC_LEGAL_ENTITY || "Threadflank"}. All rights reserved.`,
 };
 
@@ -32,7 +30,7 @@ export const hero = {
   secondaryCta: { label: "How it works", href: "#how" },
 };
 
-/** The product mock under the hero: Threadflank's Drape studio. */
+// The product mock under the hero: Threadflank's Drape studio
 export const studio = {
   menu: [
     { label: "Discover", icon: "compass" },
@@ -74,7 +72,7 @@ export const studio = {
 };
 
 export const mission = {
-  // One entry per desktop line; lines reflow naturally on smaller screens.
+  // One entry per desktop line; lines reflow naturally on smaller screens
   statementLines: [
     "Shoppers hesitate when they can't picture it.",
     "Threadflank puts every piece in your catalog",
@@ -123,7 +121,7 @@ export const features = {
       ],
     },
   ],
-  // Visual props for each card's mini illustration.
+  // Visual props for each card's mini illustration
   scenes: [
     { id: "studio", label: "Studio", image: "/images/scenes/studio.svg" },
     { id: "daylight", label: "Daylight", image: "/images/scenes/daylight.svg" },
@@ -134,7 +132,7 @@ export const features = {
   ],
   closet: ["/images/white_oxford.png", "/images/silk_blouse.png", "/images/blazer.png", "/images/black_jeans.png", "/images/floral_dress.png", "/images/white_sneakers.png"],
   combo: ["/images/graphic_tee.png", "/images/black_jeans.png", "/images/white_sneakers.png"],
-  // Same outfit in every frame; "flip" mirrors the shot for the walking angle.
+  // Same outfit in every frame; "flip" mirrors the shot for the walking angle
   poses: [
     { label: "Front", image: "/images/look_office.png", flip: false },
     { label: "Side", image: "/images/look_formal.png", flip: false },
@@ -348,7 +346,7 @@ export const footer = {
     success: "You're on the list — watch your inbox.",
   },
   followLabel: "Follow us on",
-  // Add the real profile URLs; icons without an href are hidden.
+  // Add the real profile URLs; icons without an href are hidden
   social: [
     { label: "X", icon: "x-social", href: "" },
     { label: "Instagram", icon: "instagram", href: "" },
@@ -357,7 +355,7 @@ export const footer = {
   backToTop: "Back to top",
 };
 
-/** Feature-by-feature detail grid under the feature tabs. Describe only what the app does today. */
+// Feature-by-feature detail grid under the feature tabs. Describe only what the app does today
 export const featureDetails = {
   eyebrow: "What you get",
   title: "Every part of the brand panel, in plain words",

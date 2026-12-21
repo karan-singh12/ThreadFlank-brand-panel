@@ -34,7 +34,7 @@ export function Hero() {
       </NotchGlow>
 
       <div className="pointer-events-none absolute inset-x-0 top-0" aria-hidden>
-        {/* White-light boundary: brightest under the logo, fading out toward the sides. */}
+        {/* White-light boundary: brightest under the logo, fading out toward the sides */}
         <div
           className="absolute inset-x-0 h-px"
           style={{
@@ -44,7 +44,7 @@ export function Hero() {
             boxShadow: "0 0 18px 1px rgba(255,255,255,0.28)",
           }}
         />
-        {/* Clipped, so shooting stars never stretch the page sideways on phones. */}
+        {/* Clipped, so shooting stars never stretch the page sideways on phones */}
         <div className="absolute inset-x-0 top-0 h-(--notch-top) overflow-hidden">
           <Starfield />
         </div>
@@ -67,7 +67,7 @@ export function Hero() {
             />
           ))}
           <HeroEmblem className="size-full" />
-          {/* White-light ring on the emblem's edge. */}
+          {/* White-light ring on the emblem's edge */}
           <span className="absolute inset-0 rounded-full border border-white/80 shadow-[0_0_22px_rgba(255,255,255,0.45),inset_0_0_14px_rgba(255,255,255,0.25)]" />
         </motion.div>
       </div>

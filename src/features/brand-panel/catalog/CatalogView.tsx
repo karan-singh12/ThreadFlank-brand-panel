@@ -40,7 +40,7 @@ const SORTS: { id: CatalogSort; label: string }[] = [
 export function CatalogView() {
   const { token } = useAuth();
   const { brand, addProduct, updateProduct, deleteProduct, facets, refreshFacets } = useReadyPanel();
-  // Admins manage these lists; the built-in ones only cover the moment before any exist.
+  // Admins manage these lists; the built-in ones only cover the moment before any exist
   const taxonomy = useResource(brandApi.taxonomy);
   const categoryChoices = taxonomy.data?.categories.length ? taxonomy.data.categories : CATEGORIES;
   const occasionChoices = taxonomy.data?.occasions.length ? taxonomy.data.occasions : OCCASIONS;
@@ -50,19 +50,19 @@ export function CatalogView() {
   const feed = useCatalogFeed(query);
   const patch = useCallback((p: Partial<CatalogQuery>) => setQuery((q) => ({ ...q, ...p })), []);
 
-  // Typing waits a beat so a fast typist sends one request, not one per key.
+  // Typing waits a beat so a fast typist sends one request, not one per key
   useEffect(() => {
     const t = setTimeout(() => patch({ q: searchText }), 300);
     return () => clearTimeout(t);
   }, [searchText, patch]);
 
-  // Infinite scroll: load the next page when the end of the grid scrolls into view.
+  // Infinite scroll: load the next page when the end of the grid scrolls into view
   const sentinel = useRef<HTMLDivElement>(null);
   const { hasMore, phase, loadMore } = feed;
   useEffect(() => {
     const el = sentinel.current;
     if (!el || !hasMore) return;
-    // On desktop the grid scrolls inside the page, so watch that box rather than the window.
+    // On desktop the grid scrolls inside the page, so watch that box rather than the window
     const box = scrollParent(el);
     const io = new IntersectionObserver((entries) => entries[0]?.isIntersecting && loadMore(), { root: box instanceof Element ? box : null, rootMargin: "600px" });
     io.observe(el);
@@ -80,7 +80,7 @@ export function CatalogView() {
   const [categoryName, setCategoryName] = useState("");
   const [collectionName, setCollectionName] = useState("");
   const [selected, setSelected] = useState<Set<string>>(new Set());
-  // Checkboxes stay off the photos until you choose Select (or tick one on hover on desktop).
+  // Checkboxes stay off the photos until you choose Select (or tick one on hover on desktop)
   const [selectMode, setSelectMode] = useState(false);
   const selecting = selectMode || selected.size > 0;
   const [busy, setBusy] = useState(false);
@@ -113,7 +113,7 @@ export function CatalogView() {
       const { affected } = await brandApi.bulk(token, ids, action, extra);
       setSelected(new Set());
       setToast(`${affected} ${affected === 1 ? "garment" : "garments"} updated`);
-      // Filters can hide or reveal pieces after a change, so reload the page and the counts.
+      // Filters can hide or reveal pieces after a change, so reload the page and the counts
       feed.refresh();
       refreshFacets();
       return true;
@@ -125,7 +125,7 @@ export function CatalogView() {
     }
   };
 
-  /** The try-on photo check for the selected pieces. The server takes up to 25 at a time. */
+  // The try-on photo check for the selected pieces. The server takes up to 25 at a time
   const checkPhotos = async () => {
     if (!token || selected.size === 0) return;
     setBusy(true);
@@ -149,7 +149,7 @@ export function CatalogView() {
     }
   };
 
-  /** Every piece that matches the current filters, a page at a time, as a CSV the importer can read back. */
+  // Every piece that matches the current filters, a page at a time, as a CSV the importer can read back
   const exportCsv = async () => {
     if (!token) return;
     setExporting(true);
@@ -204,7 +204,7 @@ export function CatalogView() {
 
   const onSave = async (id: string, p: Parameters<typeof updateProduct>[1]) => {
     await updateProduct(id, p);
-    // The edit may have changed its collection, stock or visibility, so counts and filters need a fresh read.
+    // The edit may have changed its collection, stock or visibility, so counts and filters need a fresh read
     feed.refresh();
     refreshFacets();
   };
@@ -224,7 +224,7 @@ export function CatalogView() {
     "Shoppers can try each garment on and head to your website to buy."
   );
 
-  // "Needs work" folds two query fields (no image, photo check) into one dropdown.
+  // "Needs work" folds two query fields (no image, photo check) into one dropdown
   const needsWork: "" | "no_image" | "photo" = query.notReady ? "no_image" : query.photo === "needs_work" ? "photo" : "";
   const needsWorkOptions: FilterOption<"no_image" | "photo">[] = facets
     ? [{ value: "no_image", label: "No image", count: facets.notReady }, ...(facets.photo ? [{ value: "photo" as const, label: "Photo needs work", count: facets.photo.needsWork }] : [])]
@@ -234,7 +234,7 @@ export function CatalogView() {
 
   return (
     <BrandPage
-      // Room under the last row for the floating bulk-action bar.
+      // Room under the last row for the floating bulk-action bar
       bodyClassName={selected.size > 0 ? "pb-32 md:pb-32" : undefined}
       head={
         <>
@@ -264,7 +264,7 @@ export function CatalogView() {
             }
           />
 
-          {/* Stays above the grid, which scrolls under it. */}
+          {/* Stays above the grid, which scrolls under it */}
           {!empty && (
             <div className="flex flex-col gap-3 xl:flex-row xl:items-center">
               <SearchField value={searchText} onChange={setSearchText} label="Search garments" placeholder="Search name, SKU or collection" className="xl:w-80" />
