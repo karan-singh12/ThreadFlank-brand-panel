@@ -50,7 +50,7 @@ export function OutfitQuickModal({ outfit, onClose }: OutfitQuickModalProps) {
         });
         return;
       } catch {
-        // Ignored
+        // Sharing cancelled
       }
     }
     await navigator.clipboard.writeText(window.location.href);
@@ -67,7 +67,6 @@ export function OutfitQuickModal({ outfit, onClose }: OutfitQuickModalProps) {
         className="relative flex flex-col md:flex-row w-full max-w-3xl max-h-[90vh] bg-[#0c0d1e] border border-white/10 rounded-2xl md:rounded-3xl shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Floating Close Button */}
         <button
           onClick={onClose}
           className="absolute top-3.5 right-3.5 z-30 p-2 rounded-full bg-black/70 hover:bg-black/90 text-white/80 hover:text-white border border-white/15 backdrop-blur-md transition-colors"
@@ -76,7 +75,6 @@ export function OutfitQuickModal({ outfit, onClose }: OutfitQuickModalProps) {
           <X className="w-4 h-4" />
         </button>
 
-        {/* Visual Preview */}
         <div className="relative w-full md:w-1/2 h-72 sm:h-96 md:h-auto min-h-[320px] bg-black/60 overflow-hidden">
           <Image
             src={outfit.imageUrl}
@@ -106,10 +104,8 @@ export function OutfitQuickModal({ outfit, onClose }: OutfitQuickModalProps) {
           </div>
         </div>
 
-        {/* Details & Actions */}
         <div className="flex-1 p-5 sm:p-7 flex flex-col justify-between overflow-y-auto">
           <div>
-            {/* Brand Header */}
             <div className="flex items-center justify-between pb-3 border-b border-white/10">
               <div className="flex items-center gap-2">
                 <div className="relative w-8 h-8 rounded-full overflow-hidden border border-white/15 bg-white p-1 shrink-0">
@@ -144,7 +140,6 @@ export function OutfitQuickModal({ outfit, onClose }: OutfitQuickModalProps) {
               </div>
             </div>
 
-            {/* Title & Price */}
             <div className="mt-4">
               <h3 className="text-lg sm:text-xl font-semibold text-white leading-snug">
                 {outfit.title}
@@ -173,7 +168,6 @@ export function OutfitQuickModal({ outfit, onClose }: OutfitQuickModalProps) {
               </div>
             </div>
 
-            {/* Detailed Look Description */}
             <div className="mt-3 p-3 rounded-xl border border-white/8 bg-white/[0.02]">
               <span className="text-[10px] uppercase tracking-wider text-muted block font-semibold mb-1">
                 Outfit Overview
@@ -190,7 +184,6 @@ export function OutfitQuickModal({ outfit, onClose }: OutfitQuickModalProps) {
             )}
           </div>
 
-          {/* Action CTAs */}
           <div className="mt-6 pt-4 border-t border-white/10 flex flex-col sm:flex-row gap-2.5">
             <Link
               href={`/drape?image=${encodeURIComponent(outfit.imageUrl)}&garmentUrl=${encodeURIComponent(

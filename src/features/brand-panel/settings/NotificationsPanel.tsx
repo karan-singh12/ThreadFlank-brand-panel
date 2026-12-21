@@ -9,7 +9,7 @@ import { brandApi } from "../api";
 import type { NotifyKind } from "../types";
 import { errorMessage, useResource } from "../useResource";
 
-/** Which emails the owner and managers get. Each switch saves on its own. */
+// Which emails the owner and managers get. Each switch saves on its own
 export function NotificationsPanel() {
   const { token } = useAuth();
   const settings = useResource(brandApi.notifySettings);
@@ -20,7 +20,7 @@ export function NotificationsPanel() {
     if (!token) return;
     setBusy(kind);
     setError("");
-    // Show the change at once; put it back if saving fails.
+    // Show the change at once; put it back if saving fails
     settings.setData((prev) => (prev ? { ...prev, prefs: { ...prev.prefs, [kind]: on } } : prev));
     try {
       const saved = await brandApi.setNotifySettings(token, { [kind]: on });

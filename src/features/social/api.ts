@@ -5,7 +5,7 @@ export type UserSummary = { id: string; username: string | null; email: string; 
 
 export const nameOf = (u?: { username?: string | null; email?: string } | null) => u?.username || u?.email?.split("@")[0] || "Someone";
 
-// ─── Twin circle ───────────────────────────────────────────────────────────
+// Twin circle
 
 export type CircleMemberRow = {
   id: string;
@@ -70,7 +70,7 @@ export type BorrowRow = {
   requester: UserSummary | null;
 };
 
-// ─── Events ────────────────────────────────────────────────────────────────
+// Events
 
 export type EventSummary = {
   id: string;
@@ -125,7 +125,7 @@ export type EventInput = {
   notes?: string;
 };
 
-// ─── Stylists ──────────────────────────────────────────────────────────────
+// Stylists
 
 export type StylistProfile = {
   id: string;
@@ -160,7 +160,7 @@ export type QueueLook = {
   reviewedByMe: boolean;
 };
 
-// ─── Notifications, share, AI usage ────────────────────────────────────────
+// Notifications, share, AI usage
 
 export type AppNotification = {
   id: string;

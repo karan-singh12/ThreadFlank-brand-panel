@@ -11,9 +11,9 @@ type PanelValue = {
   error: string;
   reload: () => void;
   brand: BrandProfile | null;
-  /** The newest 100 pieces: enough for the pickers in AI Studio. The Catalog tab pages through everything. */
+  // The newest 100 pieces: enough for the pickers in AI Studio. The Catalog tab pages through everything
   products: ProductItem[];
-  /** Counts for the whole catalog, however large. */
+  // Counts for the whole catalog, however large
   facets: CatalogFacets | null;
   refreshFacets: () => void;
   updateBrand: (updates: BrandProfileUpdate) => Promise<void>;
@@ -30,7 +30,7 @@ const loadProfile = brandApi.profile;
 const loadCatalog = (token: string, signal: AbortSignal) => brandApi.catalogPage(token, {}, { limit: 100, signal }).then((p) => p.items);
 const loadFacets = brandApi.facets;
 
-/** Owns the brand profile and catalog (shared by several tabs) and every write to them. Nothing is applied until the server confirms it. */
+// Owns the shared brand profile and catalog and every write; nothing applies until the server confirms
 export function BrandPanelProvider({ children }: { children: ReactNode }) {
   const { token } = useAuth();
   const profile = useResource(loadProfile);
@@ -123,7 +123,7 @@ export function useBrandPanel() {
   return ctx;
 }
 
-/** For tab views: the shell only renders them once the profile and catalog have loaded. */
+// For tab views: the shell only renders them once the profile and catalog have loaded
 export function useReadyPanel() {
   const panel = useBrandPanel();
   if (!panel.brand) throw new Error("useReadyPanel called before the panel finished loading");

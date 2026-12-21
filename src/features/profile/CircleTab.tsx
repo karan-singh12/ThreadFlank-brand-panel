@@ -21,7 +21,7 @@ export function bodySummary(p: { heightCm?: number | null; weightKg?: number | n
   return [p.age && `${p.age}y`, p.heightCm && `${p.heightCm} cm`, p.weightKg && `${p.weightKg} kg`, skinLabel(p.skinTone)].filter(Boolean).join(" · ");
 }
 
-/** Your Twin Circle: managed profiles for family without an account, and friends linked by invite. */
+// Your Twin Circle: managed profiles for family without an account, and friends linked by invite
 export function CircleTab() {
   const circle = useCircle();
   const [editing, setEditing] = useState<CircleMember | "new" | null>(null);

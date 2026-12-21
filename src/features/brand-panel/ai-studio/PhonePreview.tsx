@@ -30,16 +30,16 @@ import { cn } from "@/lib/utils";
 
 export type Platform = "instagram" | "threadflank" | "shorts";
 
-/** How an outfit's photo moves while it is on screen: a stand-in for the camera move it is rendered with. */
+// How an outfit's photo moves while it is on screen: a stand-in for the camera move it is rendered with
 export type Move = "drift" | "push" | "pull" | "rise" | "orbit";
 
-/** One stretch of the reel: the brand's opening card, an outfit, or the closing card. */
+// One stretch of the reel: the brand's opening card, an outfit, or the closing card
 export type Segment =
   | { kind: "intro"; sec: number }
   | { kind: "clip"; sec: number; image: string; label: string; caption: string; move?: Move }
   | { kind: "outro"; sec: number; line: string; site: string };
 
-/** A request to jump the preview to `at` seconds. `n` changes every time, so the same spot can be asked for twice. */
+// Jump request to `at` seconds; `n` changes each time so the same spot can be asked twice
 export type Cue = { at: number; n: number };
 
 type BrandMark = { name: string; logo?: string; handle: string; verified?: boolean };
@@ -47,16 +47,16 @@ type BrandMark = { name: string; logo?: string; handle: string; verified?: boole
 export const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
 // The phone: a metal rim (2px), a slim black bezel (4px) and a 9:19.5 screen; 12px of frame in all, which
-// .fit-phone allows for. Radii are percentages so it keeps a modern phone's shape at any size.
+// .fit-phone allows for. Radii are percentages so it keeps a modern phone's shape at any size
 const SCREEN = "relative aspect-[9/19.5] overflow-hidden rounded-[12%/5.6%] bg-black";
 const KEY = "absolute w-[3px] bg-[linear-gradient(90deg,#24262c,#6a6e7a_50%,#24262c)]";
 
-/** The light on the opening and closing cards: the site's indigo from the top, its blue from a corner. */
+// The light on the opening and closing cards: the site's indigo from the top, its blue from a corner
 function CardGlow() {
   return <span aria-hidden className="absolute inset-0 bg-[radial-gradient(120%_60%_at_50%_-8%,rgba(102,69,235,0.55),transparent_68%),radial-gradient(95%_55%_at_100%_100%,rgba(31,143,255,0.28),transparent_66%)]" />;
 }
 
-/** A small ThreadFlank badge, the same line the rendered video carries on these cards. */
+// A small ThreadFlank badge, the same line the rendered video carries on these cards
 function OnThreadFlank({ label, className }: { label: string; className?: string }) {
   return (
     <span className={cn("mt-1 inline-flex items-center gap-1.5 rounded-full bg-white/10 py-1 pl-1 pr-2.5 text-[10px] font-semibold text-white/90 ring-1 ring-white/15 backdrop-blur-sm", className)}>
@@ -66,10 +66,7 @@ function OnThreadFlank({ label, className }: { label: string; className?: string
   );
 }
 
-/**
- * A real phone around any screen: titanium rim with side keys, a black bezel, the Dynamic Island,
- * a status bar, the home indicator and a faint glass sheen. Always dark, whatever the page theme.
- */
+// Phone frame around any screen, always dark whatever the page theme
 function PhoneFrame({ children, screenClassName }: { children: ReactNode; screenClassName?: string }) {
   return (
     <div className="fit-phone relative">
@@ -101,7 +98,7 @@ function PhoneFrame({ children, screenClassName }: { children: ReactNode; screen
   );
 }
 
-/** The same phone around any screen, for previews that aren't a reel (a model shoot). */
+// The same phone around any screen, for previews that aren't a reel (a model shoot)
 export function PhoneShell({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <div data-theme="dark" className={cn("flex min-h-0 flex-col items-center", className)}>
@@ -112,14 +109,8 @@ export function PhoneShell({ children, className }: { children: ReactNode; class
   );
 }
 
-/**
- * The reel as it will look in someone's feed: a phone, the platform's own chrome, and the reel
- * playing inside it. Before a reel is rendered the "playback" is the outfit photos moving the way
- * their camera moves will, in order, with the brand's cards around them, timed exactly as the
- * finished film will be; once a reel is ready, its real video plays in the same frame.
- *
- * The phone fits the box it is given (any shape), so it can fill a pane without making it scroll.
- */
+// Reel preview in a phone: before rendering, the outfit photos play with their timed camera moves
+// Fits any box it's given, so it fills a pane without scrolling
 export function PhonePreview({
   segments,
   platform,
@@ -139,20 +130,20 @@ export function PhonePreview({
   platform: Platform;
   brand: BrandMark;
   caption: string;
-  /** A finished reel: played instead of the photo preview. */
+  // A finished reel: played instead of the photo preview
   videoUrl?: string | null;
-  /** Drawn over everything (rendering progress, a failure). */
+  // Drawn over everything (rendering progress, a failure)
   overlay?: ReactNode;
-  /** Shown inside the screen when there is nothing to play yet. */
+  // Shown inside the screen when there is nothing to play yet
   empty?: ReactNode;
   cue?: Cue;
-  /** Called on every frame of the photo preview, for a playhead elsewhere. */
+  // Called on every frame of the photo preview, for a playhead elsewhere
   onTick?: (t: number, total: number) => void;
-  /** Holds playback while the preview is out of sight. */
+  // Holds playback while the preview is out of sight
   paused?: boolean;
-  /** Shown in the row under the phone, beside play / pause (the platform picker). */
+  // Shown in the row under the phone, beside play / pause (the platform picker)
   controls?: ReactNode;
-  /** The style's card colour, as the server gives it ("0x0B0B1E"): behind the opening and closing cards. */
+  // The style's card colour, as the server gives it ("0x0B0B1E"): behind the opening and closing cards
   cardColor?: string;
   className?: string;
 }) {
@@ -167,7 +158,7 @@ export function PhonePreview({
   const timeRef = useRef(0);
   const tickRef = useRef(onTick);
 
-  // A new line-up starts from the top; a cue jumps to its spot (both adjusted during render).
+  // A new line-up starts from the top; a cue jumps to its spot (both adjusted during render)
   if (seen !== signature) {
     setSeen(signature);
     setT(0);
@@ -177,7 +168,7 @@ export function PhonePreview({
     setT(Math.min(Math.max(0, cue.at), Math.max(0, total - 0.05)));
   }
 
-  // Layout effects, so a jump (a cue, a new line-up) is in the clock before the next frame reads it.
+  // Layout effects, so a jump (a cue, a new line-up) is in the clock before the next frame reads it
   useLayoutEffect(() => {
     tickRef.current = onTick;
   }, [onTick]);
@@ -207,7 +198,7 @@ export function PhonePreview({
     else v.pause();
   }, [running, videoUrl]);
 
-  // Which stretch is on screen, and how far into it.
+  // Which stretch is on screen, and how far into it
   let at = 0;
   let index = 0;
   for (let i = 0; i < segments.length; i += 1) {
@@ -223,7 +214,7 @@ export function PhonePreview({
   const hasContent = Boolean(videoUrl) || segments.some((s) => s.kind === "clip");
 
   return (
-    // A real phone screen: it stays dark in the light theme.
+    // A real phone screen: it stays dark in the light theme
     <div data-theme="dark" className={cn("flex min-h-0 flex-col items-center gap-3", className)}>
       <div className="fit-box flex min-h-0 w-full flex-1 items-center justify-center">
         <PhoneFrame screenClassName={cn(!running && "reel-paused")}>
@@ -237,7 +228,7 @@ export function PhonePreview({
                   <Photo src={seg.image} alt="" className="object-top" />
                 </div>
                 <div className="absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t from-black/85 via-black/30 to-transparent" />
-                {/* The lower-third the stitch burns in. */}
+                {/* The lower-third the stitch burns in */}
                 <div className="reel-rise absolute bottom-[24%] left-[6%] right-[20%] space-y-1">
                   {seg.label && <p className="w-fit max-w-full truncate rounded-md bg-black/45 px-2 py-1 text-[13px] font-semibold leading-tight text-white">{seg.label}</p>}
                   {seg.caption && <p className="w-fit max-w-full truncate rounded-md bg-black/45 px-2 py-0.5 text-[11px] text-white/85">{seg.caption}</p>}
@@ -310,7 +301,7 @@ export function PhonePreview({
   );
 }
 
-/** The buttons and text each platform lays over a reel, so the brand sees what covers what. */
+// The buttons and text each platform lays over a reel, so the brand sees what covers what
 function PlatformChrome({ platform, brand, caption }: { platform: Platform; brand: BrandMark; caption: string }) {
   const avatar = (
     <span className="block size-7 shrink-0 overflow-hidden rounded-full ring-1 ring-white/40">
@@ -390,7 +381,7 @@ function PlatformChrome({ platform, brand, caption }: { platform: Platform; bran
     );
   }
 
-  // ThreadFlank: the shopper app's own feed, where every look can be tried on.
+  // ThreadFlank: the shopper app's own feed, where every look can be tried on
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 z-20">
       <div className="absolute inset-x-0 top-[7.5%] flex justify-center gap-4 text-[12px] text-white drop-shadow">

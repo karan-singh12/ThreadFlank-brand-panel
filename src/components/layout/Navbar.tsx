@@ -11,7 +11,7 @@ import { useAuth } from "@/features/auth/AuthProvider";
 import { assetUrl } from "@/lib/api/config";
 import type { AuthUser } from "@/features/auth/types";
 
-/** True once the page has scrolled past the top, so the bar can pick up a backdrop. */
+// True once the page has scrolled past the top, so the bar can pick up a backdrop
 function useScrolled(threshold = 12) {
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
@@ -23,10 +23,7 @@ function useScrolled(threshold = 12) {
   return scrolled;
 }
 
-/**
- * In-page links scroll in code: closing the mobile menu in the same click
- * otherwise cancels the browser's smooth scroll before it starts.
- */
+// Scroll in code: closing the mobile menu would otherwise cancel the smooth scroll
 function scrollToHash(e: MouseEvent<HTMLAnchorElement>, href: string) {
   if (!href.startsWith("#")) return;
   const target = document.getElementById(href.slice(1));
@@ -37,7 +34,7 @@ function scrollToHash(e: MouseEvent<HTMLAnchorElement>, href: string) {
   requestAnimationFrame(() => target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }));
 }
 
-/** Simple circular profile avatar with zero dropdown error and graceful image error fallback */
+// Circular profile avatar that falls back gracefully when the image fails
 function ProfileCircle({ user, size = "md" }: { user: AuthUser | null; size?: "sm" | "md" }) {
   const [avatarFailed, setAvatarFailed] = useState(false);
   const name = user?.username || user?.email?.split("@")[0] || "User";
@@ -75,7 +72,7 @@ export function Navbar() {
 
   return (
     <header className="fixed inset-x-0 top-0 z-50">
-      {/* Backdrop fades in on scroll so section content never collides with the bar. */}
+      {/* Backdrop fades in on scroll so section content never collides with the bar */}
       <div
         aria-hidden
         className={cn(

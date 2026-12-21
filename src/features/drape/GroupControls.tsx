@@ -33,10 +33,7 @@ function Avatar({ person, className }: { person: Person; className?: string }) {
   );
 }
 
-/**
- * Who's in the look. You're in by default; everyone else is added from the Twin Circle
- * dropdown, and the relation set there (Partner, Friend, Sibling…) drives the group pose.
- */
+// You're in by default; each member's relation drives the group pose
 export function MemberPicker({
   people,
   selected,
@@ -165,7 +162,7 @@ export function MemberPicker({
   );
 }
 
-/** Group pose chips. "Auto" shows the pose the relations resolve to. */
+// Group pose chips. "Auto" shows the pose the relations resolve to
 export function PosturePicker({ people, value, onChange }: { people: Person[]; value: GroupPosture; onChange: (p: GroupPosture) => void }) {
   const auto = resolvePosture(people, "auto");
   return (
@@ -193,7 +190,7 @@ export function PosturePicker({ people, value, onChange }: { people: Person[]; v
   );
 }
 
-/** Per-person outfit: a tab per person, a grid of slots, and the picker for the active slot. */
+// Per-person outfit: a tab per person, a grid of slots, and the picker for the active slot
 export function MemberOutfits({
   people,
   members,

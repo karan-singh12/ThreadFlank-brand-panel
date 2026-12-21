@@ -11,10 +11,7 @@ import { buyPack } from "../billing/checkout";
 import { errorMessage, useResource } from "../useResource";
 import { cleanTitle, roundName } from "./parts";
 
-/**
- * A slim banner for each slot this brand won and hasn't paid for yet; paying confirms the placement
- * (owner only). Paid wins drop off here; their invoices are in Billing.
- */
+// Unpaid wins for this brand; paying confirms the placement (owner only)
 export function WinsSection() {
   const { token, user } = useAuth();
   const { brand } = useReadyPanel();

@@ -42,7 +42,7 @@ const COLOURS = [
 ];
 const hexOf = (name: string | null) => COLOURS.find((c) => c.name === name)?.hex;
 
-/** One event: every circle member's planned look, clash warnings, and the Get Ready With Me session (#10, #11). */
+// One event: each member's planned look, clash warnings and the Get Ready With Me session
 export function EventDetailView({ id }: { id: string }) {
   const { token } = useAuth();
   const router = useRouter();
@@ -71,7 +71,7 @@ export function EventDetailView({ id }: { id: string }) {
       .catch((e) => setError(errorMessage(e)));
   }, [token, id]);
 
-  // Live updates while people pick outfits.
+  // Live updates while people pick outfits
   useSocketEvent<{ eventId: string }>("event:planUpdated", (p) => p.eventId === id && load());
   useSocketEvent<{ eventId: string }>("event:grwm", (p) => p.eventId === id && load());
 
@@ -421,7 +421,7 @@ function Suggestions({ eventId, planId }: { eventId: string; planId: string }) {
   );
 }
 
-/** The event's group chat, live (reuses the existing chat backend). */
+// The event's group chat, live (reuses the existing chat backend)
 function GrwmChat({ groupId }: { groupId: string }) {
   const { token, user } = useAuth();
   const [messages, setMessages] = useState<ChatMessage[] | null>(null);

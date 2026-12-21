@@ -3,11 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-/**
- * Renders children at a fixed design size and uniformly scales them down to
- * the available width — used for detailed product mockups that should shrink
- * like an image rather than reflow.
- */
+// Scales a fixed-size mockup down like an image instead of letting it reflow
 export function ScaleToFit({
   width,
   height,

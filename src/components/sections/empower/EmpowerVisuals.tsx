@@ -6,7 +6,7 @@ import { empower, features } from "@/data/landing-page";
 
 const { speed, vote, stores, occasions, scenes, value, discover } = empower.cards;
 
-// Chips around the speed arc: [angle°, size] measured on the reference.
+// Chips around the speed arc: [angle°, size] measured on the reference
 const SPEED_CHIPS: [number, number][] = [
   [-156, 36],
   [-127, 44],
@@ -15,7 +15,7 @@ const SPEED_CHIPS: [number, number][] = [
   [-24, 36],
 ];
 
-/** 640×320 */
+// 640×320
 export function SpeedVisual() {
   const cx = 320;
   const cy = 244;
@@ -55,7 +55,7 @@ export function SpeedVisual() {
   );
 }
 
-/** 640×320 */
+// 640×320
 export function VoteVisual() {
   return (
     <div className="relative h-[320px] w-[640px]">
@@ -73,7 +73,7 @@ export function VoteVisual() {
   );
 }
 
-/** 459×234 */
+// 459×234
 export function StoresVisual() {
   return (
     <div className="flex h-[234px] w-[459px] items-center">
@@ -88,7 +88,7 @@ export function StoresVisual() {
   );
 }
 
-/** 459×234 */
+// 459×234
 export function OccasionsVisual() {
   return (
     <div className="flex h-[234px] w-[459px] items-center">
@@ -106,7 +106,7 @@ export function OccasionsVisual() {
   );
 }
 
-/** 821×320 */
+// 821×320
 export function ScenesVisual() {
   const [nodes, zap, spark, dots] = scenes.icons;
   return (
@@ -138,7 +138,7 @@ export function ScenesVisual() {
   );
 }
 
-/** 640×320 */
+// 640×320
 export function ValueVisual() {
   return (
     <div className="relative h-[320px] w-[640px]">
@@ -177,7 +177,7 @@ export function ValueVisual() {
   );
 }
 
-/** 640×320 */
+// 640×320
 export function DiscoverVisual() {
   return (
     <div className="relative h-[320px] w-[640px]">

@@ -23,7 +23,7 @@ const LABEL: Record<ContentType, string> = {
 
 const load = (token: string, signal: AbortSignal) => brandApi.library(token, signal);
 
-/** Copy the brand saved from the writer: filter by kind, copy again, delete what is no longer wanted. */
+// Copy the brand saved from the writer: filter by kind, copy again, delete what is no longer wanted
 export function ContentLibrary() {
   const { token } = useAuth();
   const items = useResource(load);

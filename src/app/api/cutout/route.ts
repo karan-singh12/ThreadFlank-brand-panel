@@ -1,10 +1,6 @@
 import { API_BASE_URL } from '@/lib/api/config';
 
-/**
- * Thin proxy: forwards the raw image body to the backend /drape/cutout endpoint
- * and mirrors the X-Subject-Box response header back to the client.
- * No ML model code runs here.
- */
+// Proxies the image to the backend /drape/cutout and passes X-Subject-Box back
 export const maxDuration = 60;
 
 export async function POST(req: Request) {

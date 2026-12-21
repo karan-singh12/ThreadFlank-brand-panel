@@ -11,7 +11,7 @@ import { contactContent as copy, SUPPORT_EMAIL } from "@/data/site-content";
 
 const CHANNEL_ICONS: Record<string, LucideIcon> = { email: Mail, brands: Handshake, privacy: ShieldCheck };
 
-/** Remounts once the session resolves so name and email prefill for signed-in visitors. */
+// Remounts once the session resolves so name and email prefill for signed-in visitors
 export function ContactView() {
   const { user } = useAuth();
   return <ContactForm key={user?.id ?? "guest"} />;

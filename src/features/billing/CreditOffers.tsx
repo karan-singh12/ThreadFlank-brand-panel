@@ -15,7 +15,7 @@ import { buyPack } from "./checkout";
 const copy = pricingContent.credits;
 const rupees = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 
-/** Live packs and free allowance from the API; the built-in defaults show until it answers. */
+// Live packs and free allowance from the API; the built-in defaults show until it answers
 export function useCatalogue(): Catalogue {
   const [catalogue, setCatalogue] = useState<Catalogue>(copy.fallback);
   useEffect(() => {
@@ -31,11 +31,7 @@ export function useCatalogue(): Catalogue {
   return catalogue;
 }
 
-/**
- * The shopper offer: the free allowance plus every credit pack on sale. Signed-out visitors
- * go to sign-up; signed-in people pay in Razorpay Checkout (or see “Coming soon” until
- * payments are switched on).
- */
+// Free allowance plus credit packs; guests go to sign-up, members pay with Razorpay
 export function CreditOffers({ className }: { className?: string }) {
   const catalogue = useCatalogue();
   const { status, user, token } = useAuth();

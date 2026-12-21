@@ -17,7 +17,7 @@ const MAX_BYTES = 5 * 1024 * 1024;
 type Totals = Omit<ImportResult, "received" | "errors"> & { errors: { line: number; sku?: string; message: string }[]; sent: number };
 const EMPTY: Totals = { created: 0, updated: 0, skipped: 0, failed: 0, errors: [], sent: 0 };
 
-/** Bulk import: pick a CSV, check it, send it 250 rows at a time, and report every row that could not be added. */
+// Bulk import: pick a CSV, check it, send it 250 rows at a time, and report every row that could not be added
 export function ImportDialog({ open, onClose, categories, occasions, onFinished }: { open: boolean; onClose: () => void; categories: readonly string[]; occasions: readonly string[]; onFinished: () => void }) {
   const { token } = useAuth();
   const fileRef = useRef<HTMLInputElement>(null);
@@ -68,7 +68,7 @@ export function ImportDialog({ open, onClose, categories, occasions, onFinished 
         acc.skipped += res.skipped;
         acc.failed += res.failed;
         acc.sent += part.length;
-        // Row 1 of the sheet is line 2 of the file, because line 1 is the header.
+        // Row 1 of the sheet is line 2 of the file, because line 1 is the header
         for (const e of res.errors) acc.errors.push({ line: at + e.row + 1, sku: e.sku, message: e.message });
         setTotals({ ...acc, errors: [...acc.errors] });
       }

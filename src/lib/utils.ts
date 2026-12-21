@@ -1,8 +1,8 @@
 import { clsx, type ClassValue } from "clsx";
 import { extendTailwindMerge } from "tailwind-merge";
 
-// Teach tailwind-merge the custom type scale from globals.css so e.g.
-// `text-h1` and `text-muted` are not treated as conflicting colour classes.
+// Teach tailwind-merge the custom type scale from globals.css so e.g
+// `text-h1` and `text-muted` are not treated as conflicting colour classes
 const twMerge = extendTailwindMerge({
   extend: {
     classGroups: {
@@ -27,7 +27,7 @@ export function formatCompactNumber(value: number): string {
   return value.toLocaleString("en-IN");
 }
 
-/** "12 Nov 2026" (with the time when asked). Empty for a missing or unreadable date. */
+// "12 Nov 2026" (with the time when asked). Empty for a missing or unreadable date
 export function formatDate(value: string | Date | null | undefined, withTime = false): string {
   if (!value) return "";
   const d = typeof value === "string" ? new Date(value) : value;
@@ -44,7 +44,7 @@ const RELATIVE_STEPS: [Intl.RelativeTimeFormatUnit, number][] = [
   ["minute", 60_000],
 ];
 
-/** "3 days ago", "in 2 hours", "just now". Works for past and future dates. */
+// "3 days ago", "in 2 hours", "just now". Works for past and future dates
 export function formatRelative(value: string | Date | null | undefined, now = Date.now()): string {
   if (!value) return "";
   const t = (typeof value === "string" ? new Date(value) : value).getTime();

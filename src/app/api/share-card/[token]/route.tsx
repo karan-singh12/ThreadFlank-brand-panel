@@ -8,7 +8,7 @@ type Shared = {
   sharedBy: { name: string };
 };
 
-/** Branded card for a shared look (feature #22); see `lib/share-card` for the formats. */
+// Branded card for a shared look (feature #22); see `lib/share-card` for the formats
 export async function GET(req: Request, ctx: { params: Promise<{ token: string }> }) {
   const { token } = await ctx.params;
   const url = new URL(req.url);

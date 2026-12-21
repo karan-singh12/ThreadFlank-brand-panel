@@ -6,11 +6,7 @@ import { cn } from "@/lib/utils";
 
 export type FilterOption<T extends string = string> = { value: T; label: string; count?: number };
 
-/**
- * Labelled dropdown for list filters (ported from the shopper app's store filters). The trigger
- * shows the label until a value is picked, then the value itself; `allLabel` (when given) is the
- * "no filter" option, whose value is "".
- */
+// Dropdown for list filters; shows the label until a value is picked, and `allLabel` is the "" option
 export function FilterMenu<T extends string>({
   label,
   value,
@@ -48,7 +44,7 @@ export function FilterMenu<T extends string>({
   }, [open]);
 
   const toggle = () => {
-    // Open towards the side with room, so the menu never runs off a phone screen.
+    // Open towards the side with room, so the menu never runs off a phone screen
     const r = ref.current?.getBoundingClientRect();
     if (r) setAlignRight(r.left + 256 > window.innerWidth - 16);
     setOpen((v) => !v);

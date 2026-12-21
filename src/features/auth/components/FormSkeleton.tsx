@@ -1,4 +1,4 @@
-/** Placeholder shown while a search-param–dependent form hydrates. */
+// Placeholder shown while a search-param–dependent form hydrates
 export function FormSkeleton({ fields = 2 }: { fields?: number }) {
   return (
     <div aria-hidden className="animate-pulse">

@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-/** Public page for a shared Discover post: the deep-link target of every post share card. */
+// Public page for a shared Discover post: the deep-link target of every post share card
 export default async function SharedPostPage({ params }: Props) {
   const { id } = await params;
   const post = await load(id);

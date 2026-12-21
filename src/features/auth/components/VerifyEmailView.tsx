@@ -11,10 +11,10 @@ const copy = authContent.verifyEmail;
 
 type State = "verifying" | "done" | "invalid";
 
-/** Landing page for the emailed /verify-email/<token> link. */
+// Landing page for the emailed /verify-email/<token> link
 export function VerifyEmailView({ token }: { token: string }) {
   const [state, setState] = useState<State>("verifying");
-  // The token is single-use, so React strict mode's second effect run must not call it again.
+  // The token is single-use, so React strict mode's second effect run must not call it again
   const started = useRef(false);
 
   useEffect(() => {

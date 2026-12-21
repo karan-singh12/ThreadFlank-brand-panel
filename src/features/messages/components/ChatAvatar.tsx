@@ -2,7 +2,7 @@ import { assetUrl } from "@/lib/api/config";
 import { Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-/** A person's photo or initial, or the group mark; `online` adds the presence dot (true/false), omitted for none. */
+// Photo, initial or group mark; `online` adds the presence dot
 export function ChatAvatar({
   name,
   avatar,

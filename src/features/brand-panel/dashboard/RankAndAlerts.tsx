@@ -16,7 +16,7 @@ const loadMissed = (token: string, signal: AbortSignal) => brandApi.missedPieces
 
 const monthName = (key: string) => new Date(`${key}-01T00:00:00`).toLocaleDateString("en-IN", { month: "long" });
 
-/** This month's rank, the move since last month, and the points to the next place. */
+// This month's rank, the move since last month, and the points to the next place
 export function RankCard() {
   const r = useResource(loadRanking);
   if (r.status === "loading") return <Skeleton className="h-64" />;
@@ -107,7 +107,7 @@ export function AlertsCard() {
   );
 }
 
-/** Pieces tried on often but rarely clicked: usually price, sizes or the first photo. */
+// Pieces tried on often but rarely clicked: usually price, sizes or the first photo
 export function MissedCard() {
   const m = useResource(loadMissed);
   if (m.status === "loading" || !m.data?.length) return null;

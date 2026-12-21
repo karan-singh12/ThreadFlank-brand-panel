@@ -4,7 +4,7 @@ import { LogoMark } from "@/components/ui/LogoMark";
 
 export const metadata: Metadata = { title: "Page not found — Threadflank for brands", robots: { index: false } };
 
-/** The panel's own 404: the dark brand page with a way back, instead of the framework's plain white one. */
+// The panel's own 404: the dark brand page with a way back, instead of the framework's plain white one
 export default function NotFound() {
   return (
     <main data-theme="dark" className="relative flex min-h-dvh flex-col items-center justify-center overflow-hidden bg-canvas px-6 text-center">

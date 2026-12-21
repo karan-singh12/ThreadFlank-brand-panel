@@ -9,10 +9,7 @@ import { cleanTitle, istTime, MEDAL, roundName } from "./parts";
 
 type Winner = SpotlightWinners["slots"][number];
 
-/**
- * This month's spotlight: who won each position of the last round and what they paid. The top
- * three stand on a podium; the rest follow as a ranked list.
- */
+// Last round's winners: top three on a podium, the rest as a list
 export function WinnersBoard({ data }: { data: SpotlightWinners | null }) {
   if (!data?.period) {
     return <EmptyState icon={Trophy} title="No winners yet" description="Winners show here when this month's auction closes, an hour before the month ends." className="py-16" />;
@@ -79,7 +76,7 @@ function Podium({ w }: { w: Winner }) {
           ) : (
             <span className={cn("block rounded-full border border-dashed border-white/20", first ? "size-16 sm:size-20" : "size-12 sm:size-16")} aria-hidden />
           )}
-          {/* On the avatar, so the three columns keep the same height. */}
+          {/* On the avatar, so the three columns keep the same height */}
           {w.you && (
             <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 rounded-full bg-canvas">
               <YouTag />

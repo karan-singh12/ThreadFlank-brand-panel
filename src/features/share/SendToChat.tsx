@@ -8,7 +8,7 @@ import { chatApi } from "@/features/messages/api";
 import type { ChatRoom } from "@/features/messages/types";
 import { errorMessage } from "@/features/workspace/hooks";
 
-/** Recent DMs and groups, each with a Send button that posts the image and message into that chat (#18). */
+// Recent DMs and groups, each with a Send button that posts the image and message into that chat (#18)
 export function SendToChat({ image, message, onError }: { image: string; message: string; onError: (message: string) => void }) {
   const { token } = useAuth();
   const [rooms, setRooms] = useState<ChatRoom[] | null>(null);

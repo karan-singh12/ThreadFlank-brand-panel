@@ -8,11 +8,7 @@ import { profileContent as copy } from "@/data/studio-content";
 
 const constraints: MediaStreamConstraints = { video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 1280 } }, audio: false };
 
-/**
- * Takes a selfie with the front camera: live preview, capture, then retake or use it.
- * Render it only while open (it starts the camera on mount and stops it on unmount).
- * Hands back a JPEG file; the caller uploads it.
- */
+// Front-camera selfie; render only while open, since it owns the camera stream
 export function SelfieCamera({ onClose, onCapture }: { onClose: () => void; onCapture: (file: File) => void }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -55,7 +51,7 @@ export function SelfieCamera({ onClose, onCapture }: { onClose: () => void; onCa
       stop();
       if (shotUrl.current) URL.revokeObjectURL(shotUrl.current);
     };
-    // Runs once: the camera opens when this mounts and closes when it unmounts.
+    // Runs once: the camera opens when this mounts and closes when it unmounts
   }, []);
 
   const capture = () => {
@@ -66,7 +62,7 @@ export function SelfieCamera({ onClose, onCapture }: { onClose: () => void; onCa
     canvas.height = video.videoHeight;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
-    // Save it the way the person saw it in the mirrored preview.
+    // Save it the way the person saw it in the mirrored preview
     ctx.translate(canvas.width, 0);
     ctx.scale(-1, 1);
     ctx.drawImage(video, 0, 0);
@@ -109,7 +105,7 @@ export function SelfieCamera({ onClose, onCapture }: { onClose: () => void; onCa
             <video ref={videoRef} playsInline muted className="absolute inset-0 size-full -scale-x-100 object-cover" />
           )}
           {!shot && !error && !starting && (
-            // A face guide, so people frame themselves the same way every time.
+            // A face guide, so people frame themselves the same way every time
             <span aria-hidden className="pointer-events-none absolute left-1/2 top-[42%] h-[58%] w-[62%] -translate-x-1/2 -translate-y-1/2 rounded-[50%] border-2 border-dashed border-white/60" />
           )}
           {starting && (

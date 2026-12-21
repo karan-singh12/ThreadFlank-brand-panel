@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-/** Form values stay strings (that's what inputs give us); they're converted when the garment is built. */
+// Form values stay strings (that's what inputs give us); they're converted when the garment is built
 export const garmentSchema = z
   .object({
     title: z.string().trim().min(2, "Enter the garment's name"),
@@ -29,5 +29,5 @@ export const garmentSchema = z
 
 export type GarmentValues = z.infer<typeof garmentSchema>;
 
-/** "Red, Blue | Green" -> ["Red", "Blue", "Green"]. */
+// "Red, Blue | Green" -> ["Red", "Blue", "Green"]
 export const splitList = (v: string) => Array.from(new Set(v.split(/[,|]/).map((s) => s.trim()).filter(Boolean)));

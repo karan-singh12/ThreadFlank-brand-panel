@@ -9,9 +9,9 @@ export type TextFieldProps = InputHTMLAttributes<HTMLInputElement> & {
   icon?: LucideIcon;
   error?: string;
   hint?: ReactNode;
-  /** Right-aligned slot inside the input, e.g. a visibility toggle. */
+  // Right-aligned slot inside the input, e.g. a visibility toggle
   trailing?: ReactNode;
-  /** Extra content on the label row, e.g. "Forgot password?". */
+  // Extra content on the label row, e.g. "Forgot password?"
   labelAction?: ReactNode;
   ref?: Ref<HTMLInputElement>;
 };

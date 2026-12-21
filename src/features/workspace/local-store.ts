@@ -3,7 +3,7 @@
 import { useCallback, useSyncExternalStore } from "react";
 
 // Per-browser JSON store for data the backend doesn't model yet (Twin Circle
-// members, scene preference). Swap these hooks for API calls once it does.
+// members, scene preference). Swap these hooks for API calls once it does
 
 const listeners = new Set<() => void>();
 const cache = new Map<string, { raw: string | null; value: unknown }>();
@@ -39,7 +39,7 @@ function subscribe(listener: () => void) {
   };
 }
 
-/** `fallback` must be referentially stable (a module constant). */
+// `fallback` must be referentially stable (a module constant)
 export function useLocalStore<T>(key: string, fallback: T) {
   const value = useSyncExternalStore(
     subscribe,
@@ -54,7 +54,7 @@ export function useLocalStore<T>(key: string, fallback: T) {
       try {
         window.localStorage.setItem(key, JSON.stringify(resolved));
       } catch {
-        // Storage full or blocked: keep the in-memory value so the UI still updates this session.
+        // Storage full or blocked: keep the in-memory value so the UI still updates this session
         cache.set(key, { raw: null, value: resolved });
       }
       listeners.forEach((l) => l());

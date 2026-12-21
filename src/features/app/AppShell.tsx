@@ -7,7 +7,6 @@ import {
   Bookmark,
   CalendarHeart,
   Coins,
-  ChevronDown,
   Flame,
   Scissors,
   Compass,
@@ -54,7 +53,7 @@ const ICONS: Record<string, LucideIcon> = {
   scissors: Scissors,
 };
 
-/** `also` lists extra path prefixes that should light up this item (e.g. /events/:id under Saved). */
+// `also` lists extra path prefixes that should light up this item (e.g. /events/:id under Saved)
 type NavItem = { id: string; label: string; href: string; icon: string; also?: readonly string[] };
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -64,7 +63,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
   const isNavActive = (item: NavItem) => isActive(item.href) || (item.also ?? []).some(isActive);
 
-  // The signed-in header floats over the page; once content scrolls under it, give it a backdrop.
+  // The signed-in header floats over the page; once content scrolls under it, give it a backdrop
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -77,7 +76,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div data-app className="relative min-h-dvh">
       <div aria-hidden className="pointer-events-none fixed inset-0 overflow-hidden">
         <div className="absolute left-1/2 top-[-280px] h-[460px] w-[900px] -translate-x-1/2 rounded-full bg-accent/20 blur-[150px]" />
-        {/* Still violet and blue glows, as on the landing page, so the dark canvas has depth. */}
+        {/* Still violet and blue glows, as on the landing page, so the dark canvas has depth */}
         <div className="absolute -left-[12%] top-[18%] h-[50%] w-[40%] rounded-full bg-[#6645eb]/10 blur-[140px]" />
         <div className="absolute -right-[10%] bottom-[-18%] h-[55%] w-[40%] rounded-full bg-[#1f8fff]/8 blur-[150px]" />
       </div>
@@ -128,7 +127,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      {/* Each page fades in on navigation (opacity only, so fixed-position children aren't displaced). */}
+      {/* Each page fades in on navigation (opacity only, so fixed-position children aren't displaced) */}
       <div className={cn("relative", signedIn && "pb-[calc(var(--app-tabbar)+1rem)] md:pb-0")}>
         {signedIn ? (
           <CallProvider>
@@ -180,7 +179,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   );
 }
 
-/** Closes a popover on outside click or Escape. */
+// Closes a popover on outside click or Escape
 function useDismiss(open: boolean, close: () => void) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -235,7 +234,7 @@ function ProfileMenu({ isActive }: { isActive: (href: string) => boolean }) {
   const close = () => setOpen(false);
   const ref = useDismiss(open, close);
   const name = user?.username || user?.email.split("@")[0] || "";
-  // Query-string entries (e.g. ?tab=looks) share /profile, so only the plain Profile link shows as active.
+  // Query-string entries (e.g. ?tab=looks) share /profile, so only the plain Profile link shows as active
   const activeFor = (href: string) => !href.includes("?") && isActive(href);
 
   return (
@@ -271,7 +270,7 @@ function ProfileMenu({ isActive }: { isActive: (href: string) => boolean }) {
             <NotificationBell inMenu />
           </div>
 
-          {/* Image credits, with a way to top up. */}
+          {/* Image credits, with a way to top up */}
           <Link
             href="/pricing"
             onClick={close}

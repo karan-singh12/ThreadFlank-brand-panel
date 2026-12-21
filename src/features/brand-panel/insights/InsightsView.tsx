@@ -30,7 +30,7 @@ const SERIES = [
 ] as const;
 type SeriesKey = (typeof SERIES)[number]["id"];
 
-/** Daily bars for one measure. Each bar has a tooltip title; the chart carries a text summary for screen readers. */
+// Daily bars with tooltips and a text summary for screen readers
 function DailyChart({ data, measure }: { data: SeriesDay[]; measure: SeriesKey }) {
   const max = Math.max(1, ...data.map((d) => d[measure]));
   const W = 720;

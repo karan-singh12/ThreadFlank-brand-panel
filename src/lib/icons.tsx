@@ -130,7 +130,7 @@ const REGISTRY: Record<string, LucideIcon> = {
   nodes: Waypoints,
   dots: Ellipsis,
   chevrons: ChevronsRight,
-  // Fashion / product icons used by the landing page.
+  // Fashion / product icons used by the landing page
   "shirt": Shirt,
   "shopping-bag": ShoppingBag,
   "glasses": Glasses,

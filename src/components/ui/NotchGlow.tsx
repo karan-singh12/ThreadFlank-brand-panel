@@ -1,18 +1,13 @@
 import type { CSSProperties, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-// Funnel "tooth" hanging below the boundary line, drawn in a 232×116 box.
+// Funnel "tooth" hanging below the boundary line, drawn in a 232×116 box
 const TOOTH_PATH = "M0 0C24 0 36 6 46 22L94 100C104 116 128 116 138 100L186 22C196 6 208 0 232 0Z";
 const TOOTH_MASK = `url("data:image/svg+xml,${encodeURIComponent(
   `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 232 116' preserveAspectRatio='none'><path d='${TOOTH_PATH}' fill='black'/></svg>`
 )}")`;
 
-/**
- * Clips its children to "everything above a horizontal boundary, plus a
- * rounded funnel dropping through the middle". The boundary height and funnel
- * width come from the --notch-top / --tooth-w CSS variables so callers can set
- * them per breakpoint with Tailwind arbitrary properties.
- */
+// Clips children above a boundary plus a centre funnel, sized by --notch-top / --tooth-w
 export function NotchGlow({
   children,
   className,
@@ -22,7 +17,7 @@ export function NotchGlow({
   children: ReactNode;
   className?: string;
   edge?: boolean;
-  /** When set, the funnel is painted with this background instead of revealing the glow. */
+  // When set, the funnel is painted with this background instead of revealing the glow
   toothFill?: string;
 }) {
   const layers = toothFill ? "linear-gradient(#000, #000)" : `linear-gradient(#000, #000), ${TOOTH_MASK}`;

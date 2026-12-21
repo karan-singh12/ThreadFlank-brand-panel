@@ -15,11 +15,10 @@ import {
   Plus,
   Search,
   Shirt,
-  Sparkles,
   Trash2,
   X,
 } from "lucide-react";
-import { ActionButton, Notice } from "@/components/ui/Controls";
+import { Notice } from "@/components/ui/Controls";
 import { Modal } from "@/components/ui/Modal";
 import { EventsPanel, NewEventModal } from "@/features/events/EventsView";
 import { LookDetail } from "./LookDetail";
@@ -43,7 +42,7 @@ const TABS = [
   { id: "events", label: "Events", icon: CalendarHeart },
 ] as const;
 
-/** Saved looks and circle events share one page; the tab lives in ?tab= so links can target it. */
+// Saved looks and circle events share one page; the tab lives in ?tab= so links can target it
 export function SavedView() {
   const router = useRouter();
   const pathname = usePathname();
@@ -72,7 +71,7 @@ export function SavedView() {
             </button>
           ))}
 
-          {/* After Event Tab */}
+          {/* New event, after the tabs */}
           <button
             type="button"
             onClick={() => setCreatingEvent(true)}
@@ -98,7 +97,7 @@ function SavedLooks() {
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [busyLookId, setBusyLookId] = useState<string | null>(null);
   const params = useSearchParams();
-  // Notification links point at /saved?look=<id>.
+  // Notification links point at /saved?look=<id>
   const [openId, setOpenId] = useState<string | null>(() => params.get("look"));
   const openLook = looks.find((l) => l.id === openId) ?? null;
 
@@ -150,10 +149,9 @@ function SavedLooks() {
 
   return (
     <>
-      {/* Filter and Search Bar */}
       {looks.length > 0 && (
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          {/* Occasions Pill Carousel */}
+          {/* Occasion pills */}
           <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
             {occasionsList.map((occ) => {
               const active = selectedOccasion === occ.id;
@@ -175,7 +173,6 @@ function SavedLooks() {
             })}
           </div>
 
-          {/* Search Input */}
           <div className="relative w-full sm:w-64 shrink-0">
             <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" />
             <input
@@ -198,7 +195,6 @@ function SavedLooks() {
         </div>
       )}
 
-      {/* Main Content State */}
       <div className="mt-6">
         {status === "loading" && <Loading />}
 
@@ -248,7 +244,6 @@ function SavedLooks() {
             </div>
           )}
 
-        {/* Looks Grid */}
         {filteredLooks.length > 0 && (
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
             {filteredLooks.map((look) => (
@@ -290,7 +285,6 @@ function LookCard({
 
   return (
     <article className="group relative flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#0e0e24]/70 shadow-lg backdrop-blur-md transition-all duration-300 hover:border-white/20 hover:shadow-[0_12px_32px_rgba(0,0,0,0.5)]">
-      {/* Image container */}
       <div className="relative aspect-[3/4] w-full overflow-hidden bg-white/[0.03]">
         <button type="button" onClick={onOpen} aria-label={`Open ${look.name}`} className="absolute inset-0">
           <Photo
@@ -313,12 +307,10 @@ function LookCard({
           )}
         </span>
 
-        {/* Occasion Badge */}
         <span className="absolute left-2.5 top-2.5 rounded-full border border-white/15 bg-black/60 px-2.5 py-0.5 text-[11px] font-medium text-white backdrop-blur-md">
           {occasionLabel}
         </span>
 
-        {/* Quick Like Overlay Button */}
         <button
           type="button"
           onClick={onToggleLike}
@@ -333,7 +325,7 @@ function LookCard({
           />
         </button>
 
-        {/* Hover Action Overlay: Try on Look */}
+        {/* Try-on overlay on hover */}
         <div className="absolute inset-x-2 bottom-2 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
           <Link
             href={`/drape?lookImage=${encodeURIComponent(look.image)}`}
@@ -345,7 +337,6 @@ function LookCard({
         </div>
       </div>
 
-      {/* Info Content */}
       <div className="flex flex-1 flex-col justify-between p-3.5">
         <div>
           <h2 className="truncate text-sm font-semibold text-white group-hover:text-accent-bright transition-colors">
@@ -360,7 +351,6 @@ function LookCard({
           )}
         </div>
 
-        {/* Card Footer */}
         <div className="mt-3 flex items-center justify-between border-t border-white/6 pt-2.5">
           <span className="flex items-center gap-1 text-[11px] text-muted">
             <Calendar className="size-3" />

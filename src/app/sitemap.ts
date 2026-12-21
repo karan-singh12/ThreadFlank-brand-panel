@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/seo";
 
-// Only public, indexable marketing pages. Dashboard, consumer-app, share and auth-token pages are noindex and left out.
+// Public marketing pages only; app, share and auth pages are noindex
 const PAGES: { path: string; priority: number }[] = [
   { path: "/", priority: 1 },
   { path: "/pricing", priority: 0.8 },

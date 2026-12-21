@@ -11,15 +11,12 @@ import type { ProductItem } from "../types";
 import { fieldClass } from "../catalog/styles";
 import { MAX_PINNED, moveItem } from "./sections";
 
-/**
- * Pieces pinned to the top of the store, in order. Search covers the whole catalog on the server;
- * a pinned piece that isn't in the panel's first 100 is looked up by id.
- */
+// Pinned pieces in order; ones outside the first 100 are looked up by id
 export function PinnedPicker({ value, onChange, max = MAX_PINNED, emptyText = "Nothing pinned. Pinned pieces open your store, above every section." }: { value: string[]; onChange: (ids: string[]) => void; max?: number; emptyText?: string }) {
   const { token } = useAuth();
   const { products } = useBrandPanel();
   const [known, setKnown] = useState<Record<string, ProductItem>>({});
-  /** Pinned ids that no longer exist (the piece was deleted). Shown so the brand can unpin them. */
+  // Pinned ids that no longer exist (the piece was deleted). Shown so the brand can unpin them
   const [gone, setGone] = useState<Set<string>>(new Set());
   const [q, setQ] = useState("");
   const [results, setResults] = useState<ProductItem[]>([]);
@@ -32,7 +29,7 @@ export function PinnedPicker({ value, onChange, max = MAX_PINNED, emptyText = "N
     return m;
   }, [known, products, results]);
 
-  // Pinned pieces we haven't seen yet (older than the first 100) are fetched once each.
+  // Pinned pieces we haven't seen yet (older than the first 100) are fetched once each
   useEffect(() => {
     if (!token) return;
     const missing = value.filter((id) => !byId[id] && !gone.has(id));
@@ -50,7 +47,7 @@ export function PinnedPicker({ value, onChange, max = MAX_PINNED, emptyText = "N
   useEffect(() => {
     if (!token) return;
     const term = q.trim();
-    // An empty search shows no results (see the render), so older results can simply stay in state.
+    // An empty search shows no results (see the render), so older results can simply stay in state
     if (!term) return;
     const controller = new AbortController();
     const t = setTimeout(() => {

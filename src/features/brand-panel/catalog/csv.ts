@@ -1,4 +1,4 @@
-/** CSV in and out for the catalog. No library: the format is small and this keeps the bundle light. */
+// CSV in and out for the catalog. No library: the format is small and this keeps the bundle light
 
 export type ImportRow = {
   title: string;
@@ -19,7 +19,7 @@ export type ImportRow = {
 
 import type { ProductItem } from "../types";
 
-/** One catalog piece as a row of the export, in the same shape the importer reads back. */
+// One catalog piece as a row of the export, in the same shape the importer reads back
 export function productToRow(p: ProductItem): string[] {
   return [
     p.title,
@@ -39,7 +39,7 @@ export function productToRow(p: ProductItem): string[] {
   ];
 }
 
-/** Column order of the template and the export, so an export can be edited and imported back. */
+// Column order of the template and the export, so an export can be edited and imported back
 export const COLUMNS: { key: keyof ImportRow; label: string }[] = [
   { key: "title", label: "title" },
   { key: "sku", label: "sku" },
@@ -57,7 +57,7 @@ export const COLUMNS: { key: keyof ImportRow; label: string }[] = [
   { key: "status", label: "status" },
 ];
 
-/** Other names brands commonly use for the same column (Shopify, WooCommerce, hand-made sheets). */
+// Other names brands commonly use for the same column (Shopify, WooCommerce, hand-made sheets)
 const ALIASES: Record<keyof ImportRow, string[]> = {
   title: ["title", "name", "productname", "producttitle", "product", "garment", "garmentname", "outfit"],
   sku: ["sku", "code", "productcode", "styleid", "style", "variantsku", "id"],
@@ -77,7 +77,7 @@ const ALIASES: Record<keyof ImportRow, string[]> = {
 
 const norm = (h: string) => h.toLowerCase().replace(/[^a-z0-9]/g, "");
 
-/** Splits CSV text into rows of fields. Handles quotes, doubled quotes, newlines inside quotes, and , ; or tab separators. */
+// CSV to rows; handles quotes, doubled quotes, newlines in quotes and , ; or tab separators
 export function parseCsv(input: string): string[][] {
   const text = input.replace(/^﻿/, "");
   const firstLine = text.split(/\r?\n/, 1)[0] ?? "";
@@ -115,7 +115,7 @@ export function parseCsv(input: string): string[][] {
 
 export type ParsedSheet = { rows: ImportRow[]; unknownColumns: string[]; missingColumns: string[] };
 
-/** Matches the header row to our columns by name, then maps every data row. */
+// Matches the header row to our columns by name, then maps every data row
 export function readSheet(text: string): ParsedSheet {
   const grid = parseCsv(text);
   if (grid.length === 0) return { rows: [], unknownColumns: [], missingColumns: ["title", "sku", "price", "category"] };
@@ -131,9 +131,9 @@ export function readSheet(text: string): ParsedSheet {
     const get = (k: keyof ImportRow) => (index[k] >= 0 ? (cells[index[k]] ?? "").trim() : "");
     const row = {} as ImportRow;
     for (const c of COLUMNS) row[c.key] = get(c.key);
-    // Shopify's "published" column holds TRUE/FALSE.
+    // Shopify's "published" column holds TRUE/FALSE
     if (/^(true|false)$/i.test(row.status)) row.status = row.status.toLowerCase() === "true" ? "live" : "draft";
-    // Shopify body is HTML; keep the words.
+    // Shopify body is HTML; keep the words
     row.description = row.description.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
     return row;
   });

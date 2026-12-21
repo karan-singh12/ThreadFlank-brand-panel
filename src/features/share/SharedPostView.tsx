@@ -10,7 +10,7 @@ import { assetUrl } from "@/lib/api/config";
 
 const price = (p: string) => (/^[^\d]/.test(p) ? p : `$${p}`);
 
-/** Landing page for a shared Discover post: the look, the brand, what's tagged, and a way in. */
+// Landing page for a shared Discover post: the look, the brand, what's tagged, and a way in
 export function SharedPostView({ post }: { post: ApiBrandPost }) {
   const { status } = useAuth();
   const signedIn = status === "authenticated";

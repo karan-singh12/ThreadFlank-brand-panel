@@ -6,7 +6,7 @@ import { LoaderCircle, Search, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { FilterMenu } from "./FilterMenu";
 
-// Compact in-app form controls. The auth forms keep their larger TextField.
+// Compact in-app form controls. The auth forms keep their larger TextField
 
 const fieldBase =
   "w-full rounded-xl border border-white/10 bg-control text-sm text-white shadow-(--shadow-control) outline-none transition placeholder:text-muted/70 hover:border-white/20 focus:border-accent-bright/70 focus:ring-4 focus:ring-accent/20";
@@ -95,7 +95,7 @@ export function ActionButton({
   );
 }
 
-/** Single-choice pill row. */
+// Single-choice pill row
 export function Segmented<T extends string>({
   value,
   onChange,
@@ -130,11 +130,7 @@ export function Segmented<T extends string>({
   );
 }
 
-/**
- * Section switcher for a page or dialog: the shopper app's glass-pill tab bar. With more than
- * three sections it turns into a dropdown on phones instead of a row that scrolls sideways.
- * Use FilterMenu (not this) to narrow a list.
- */
+// Glass-pill section tabs; more than three become a dropdown on phones. Use FilterMenu to filter lists
 export function Tabs<T extends string>({
   value,
   onChange,
@@ -175,7 +171,7 @@ export function Tabs<T extends string>({
   );
 }
 
-/** Search box for list toolbars, with a clear button once there's text. */
+// Search box for list toolbars, with a clear button once there's text
 export function SearchField({
   value,
   onChange,
@@ -227,7 +223,7 @@ export function Notice({ tone = "info", children }: { tone?: "info" | "error" | 
 
 const UPGRADE = "Upgrade in Billing.";
 
-/** A plan-limit message ends with "Upgrade in Billing."; make that a link to the Billing page. */
+// A plan-limit message ends with "Upgrade in Billing."; make that a link to the Billing page
 function withUpgradeLink(children: ReactNode) {
   if (typeof children !== "string" || !children.endsWith(UPGRADE)) return children;
   return (

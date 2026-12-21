@@ -22,7 +22,7 @@ type AuthContextValue = {
   user: AuthUser | null;
   token: string | null;
   login: (payload: LoginPayload) => Promise<AuthUser>;
-  /** Creates the account. Resolves true when the user must verify their email before logging in. */
+  // Creates the account. Resolves true when the user must verify their email before logging in
   signup: (payload: SignupPayload) => Promise<boolean>;
   logout: () => void;
 };
@@ -34,14 +34,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const status: AuthStatus = session === undefined ? "loading" : session ? "authenticated" : "unauthenticated";
   const token = session?.token ?? null;
 
-  // Drop expired/corrupt credentials, and confirm a live token with the server.
+  // Drop expired/corrupt credentials, and confirm a live token with the server
   useEffect(() => {
     if (hasStaleCredentials()) clearSession();
     if (!token) return;
 
     const controller = new AbortController();
     authApi.verifySession(token, controller.signal).catch((error) => {
-      // Only a definitive rejection ends the session; network hiccups keep it.
+      // Only a definitive rejection ends the session; network hiccups keep it
       if (error instanceof ApiError && error.status === 401) clearSession();
     });
     return () => controller.abort();

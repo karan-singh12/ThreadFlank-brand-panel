@@ -1,6 +1,6 @@
 export type UserRole = "USER" | "ADMIN";
 
-/** User object returned by /user/auth/login and /user/auth/signup. */
+// User object returned by /user/auth/login and /user/auth/signup
 export type AuthUser = {
   id: string;
   email: string;
@@ -17,15 +17,15 @@ export type AuthUser = {
 export type AuthSession = {
   token: string;
   user: AuthUser;
-  /** Long-lived token used to get a new access token (brand sessions). */
+  // Long-lived token used to get a new access token (brand sessions)
   refreshToken?: string;
 };
 
-/** Signup returns a session, or (when email verification is on) only a flag: the emailed link must be used first. */
+// With email verification on, signup returns only a flag and no session
 export type SignupResult = AuthSession | { requiresVerification: true; user: AuthUser };
 
 export type LoginPayload = { email: string; password: string };
-/** Brand registration: the details a brand gives when it signs up. */
+// Brand registration: the details a brand gives when it signs up
 export type SignupPayload = {
   name: string;
   email: string;

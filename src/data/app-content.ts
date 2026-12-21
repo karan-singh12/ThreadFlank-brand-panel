@@ -1,8 +1,8 @@
-// Copy and mock data for the signed-in app (Discover + Messages).
-// Replace the mock arrays with API data later; components only read these shapes.
+// Copy and mock data for the signed-in app (Discover + Messages)
+// Replace the mock arrays with API data later; components only read these shapes
 
 export const appNav = {
-  /** Primary pages: centre of the top bar on desktop, mobile bottom navbar. */
+  // Primary pages: centre of the top bar on desktop, mobile bottom navbar
   items: [
     { id: "discover", label: "Discover", href: "/discover", icon: "compass" },
     { id: "brands", label: "Brands", href: "/brands", icon: "store" },
@@ -10,7 +10,7 @@ export const appNav = {
     { id: "wardrobe", label: "Wardrobe", href: "/wardrobe", icon: "layers" },
     { id: "messages", label: "Messages", href: "/messages", icon: "message" },
   ],
-  /** Profile menu entries for the signed-in person. */
+  // Profile menu entries for the signed-in person
   account: [
     { id: "saved", label: "Saved", href: "/saved", icon: "bookmark", also: ["/events"] },
     { id: "profile", label: "Profile", href: "/profile", icon: "user" },
@@ -18,7 +18,7 @@ export const appNav = {
     { id: "trending", label: "Trending", href: "/trending", icon: "flame" },
     { id: "stylist", label: "Stylist", href: "/stylist", icon: "scissors" },
   ],
-  /** Secondary pages, also reachable by guests. */
+  // Secondary pages, also reachable by guests
   more: [
     { id: "pricing", label: "Pricing", href: "/pricing", icon: "gem" },
     { id: "contact", label: "Contact us", href: "/contact", icon: "mail" },
@@ -32,14 +32,14 @@ export const appNav = {
   signup: "Get started",
 };
 
-// ─── Discover ────────────────────────────────────────────────────────────────
+// Discover
 
-/** `hasStory`: active stories to watch; `hasNewStory`: some the viewer hasn't seen yet. */
+// `hasStory`: active stories to watch; `hasNewStory`: some the viewer hasn't seen yet
 export type Brand = { id: string; name: string; handle: string; tone: string; image?: string; verified: boolean; hasNewStory: boolean; hasStory?: boolean };
 
 export type TaggedProduct = { name: string; price: string };
 
-/** A size/colour of a tagged product, with live stock (feature #20). */
+// A size/colour of a tagged product, with live stock (feature #20)
 export type ProductVariant = { id: string; productName: string; size: string; color: string; colorHex: string | null; price: number | null; inStock: boolean; stockCount: number | null; productUrl: string | null; imageUrl: string | null };
 
 export type PostComment = { id: string; author: string; text: string; userId?: string; avatar?: string | null; createdAt?: string; pending?: boolean };
@@ -56,7 +56,7 @@ export type BrandPost = {
   liked: boolean;
   saved: boolean;
   tags: TaggedProduct[];
-  /** The newest comments shown under the post; `commentsCount` is the full total. */
+  // The newest comments shown under the post; `commentsCount` is the full total
   comments: PostComment[];
   commentsCount: number;
   variants?: ProductVariant[];
@@ -95,7 +95,7 @@ export const brands: Brand[] = [];
 
 export const brandPosts: BrandPost[] = [];
 
-// ─── Messages ────────────────────────────────────────────────────────────────
+// Messages
 
 export type ChatMessage = { id: string; fromMe: boolean; text: string; time: string };
 

@@ -1,22 +1,11 @@
 import { cn } from "@/lib/utils";
 
-/**
- * The places a brand's copy can go, drawn as the things they actually are.
- *
- * Where the destination is a real product — Instagram, WhatsApp, Google — this is that product's own
- * mark in its own colours, on the rounded tile it wears on a phone's home screen. A brand picking
- * where its caption is going recognises the app before it reads the word underneath. The three
- * destinations that belong to the brand itself (its product page, its title field, its drop
- * announcement) get marks drawn in the same weight, so the row reads as one set rather than as four
- * logos and three leftovers.
- *
- * Each mark is a filled glyph on a 24-unit grid inside its tile, so all seven line up optically at
- * any size. No icon font, no network request, nothing to go faded.
- */
+// Destination marks: real products use their own logo tile, brand-owned ones get matching drawn glyphs
+// Inline SVG on a 24-unit grid, so all seven line up at any size with no network request
 
 type MarkProps = { className?: string };
 
-/** The tile every mark sits on: a rounded app square with a hairline and a soft drop. */
+// The tile every mark sits on: a rounded app square with a hairline and a soft drop
 function Tile({ children, className, style }: { children: React.ReactNode; className?: string; style?: React.CSSProperties }) {
   return (
     <span
@@ -32,7 +21,7 @@ function Tile({ children, className, style }: { children: React.ReactNode; class
   );
 }
 
-/** Instagram: the camera glyph in white on the app's own corner-to-corner gradient. */
+// Instagram: the camera glyph in white on the app's own corner-to-corner gradient
 export function InstagramMark({ className }: MarkProps) {
   return (
     <Tile className={className}>
@@ -57,7 +46,7 @@ export function InstagramMark({ className }: MarkProps) {
   );
 }
 
-/** WhatsApp: the handset-in-a-bubble, white on the app's green. */
+// WhatsApp: the handset-in-a-bubble, white on the app's green
 function WhatsAppMark({ className }: MarkProps) {
   return (
     <Tile className={cn("bg-[#25d366]", className)}>
@@ -68,7 +57,7 @@ function WhatsAppMark({ className }: MarkProps) {
   );
 }
 
-/** Google: the four-colour G on white, the way it sits in a search bar. */
+// Google: the four-colour G on white, the way it sits in a search bar
 function GoogleMark({ className }: MarkProps) {
   return (
     <Tile className={cn("bg-snow", className)}>
@@ -82,11 +71,7 @@ function GoogleMark({ className }: MarkProps) {
   );
 }
 
-/**
- * Email: a sealed envelope with its flap, not an app. This one is the brand's own newsletter,
- * so it wears no mail provider's badge — putting Gmail's mark here would claim a connection the
- * panel does not have.
- */
+// The brand's own newsletter, so no mail provider badge that would imply a connection
 function EmailMark({ className }: MarkProps) {
   return (
     <Tile className={cn("bg-gradient-to-br from-[#4f8cff] to-[#1f5fd6]", className)}>
@@ -99,7 +84,7 @@ function EmailMark({ className }: MarkProps) {
   );
 }
 
-/** The brand's own product page: a browser window with the piece and its copy in it. */
+// The brand's own product page: a browser window with the piece and its copy in it
 function ProductPageMark({ className }: MarkProps) {
   return (
     <Tile className={cn("bg-gradient-to-br from-[#2bd4e8] to-[#1f74ff]", className)}>
@@ -118,7 +103,7 @@ function ProductPageMark({ className }: MarkProps) {
   );
 }
 
-/** The title field: a price tag, which is what a short searchable name really is. */
+// The title field: a price tag, which is what a short searchable name really is
 function ProductTitleMark({ className }: MarkProps) {
   return (
     <Tile className={cn("bg-gradient-to-br from-[#9aa0b8] to-[#454457]", className)}>
@@ -131,7 +116,7 @@ function ProductTitleMark({ className }: MarkProps) {
   );
 }
 
-/** A drop announcement: the thing going up, not someone shouting about it. */
+// A drop announcement: the thing going up, not someone shouting about it
 function LaunchMark({ className }: MarkProps) {
   return (
     <Tile className={cn("bg-gradient-to-br from-[#3a4566] to-[#0b1024]", className)}>
@@ -145,7 +130,7 @@ function LaunchMark({ className }: MarkProps) {
   );
 }
 
-/** Every destination's mark, keyed the way the channel list keys them. */
+// Every destination's mark, keyed the way the channel list keys them
 export const CHANNEL_MARKS = {
   instagram_caption: InstagramMark,
   whatsapp_broadcast: WhatsAppMark,

@@ -14,11 +14,7 @@ function FullScreenLoader() {
   );
 }
 
-/**
- * Renders children only for signed-in users. A guest who lands here is sent to
- * /login?next=… so they come back afterwards; a user who signs out while here
- * (logout, expired token, another tab) goes to a plain /login.
- */
+// Signed-in only: guests go to /login?next=…, users who sign out here go to plain /login
 export function RequireAuth({ children, signedOutTo = "/login" }: { children: ReactNode; signedOutTo?: string }) {
   const { status } = useAuth();
   const router = useRouter();
@@ -34,12 +30,7 @@ export function RequireAuth({ children, signedOutTo = "/login" }: { children: Re
   return status === "authenticated" ? <>{children}</> : <FullScreenLoader />;
 }
 
-/**
- * Keeps signed-in users off login/signup by sending them where they were
- * headed. This is also the single place that navigates after a successful
- * login or signup. Children render while the session is still loading so the
- * form is server-rendered and interactive immediately for guests.
- */
+// Keeps signed-in users off login/signup; the one place that redirects after auth
 export function GuestOnly({ children }: { children: ReactNode }) {
   const { status } = useAuth();
   const router = useRouter();

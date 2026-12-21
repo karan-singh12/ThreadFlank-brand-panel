@@ -42,9 +42,9 @@ export function LoginForm() {
     setResent(false);
     try {
       await login(values);
-      // <GuestOnly> performs the redirect once the session is set.
+      // <GuestOnly> performs the redirect once the session is set
     } catch (error) {
-      // 403 = the account exists but the email isn't verified yet.
+      // 403 = the account exists but the email isn't verified yet
       if (error instanceof ApiError && error.status === 403) {
         if (/verify/i.test(error.message)) setUnverifiedEmail(values.email);
         else setFormError(error.message); // e.g. a disabled brand account

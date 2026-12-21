@@ -15,7 +15,7 @@ const STATUS = {
   SUSPENDED: { icon: ShieldAlert, text: "Your stylist profile is suspended. Contact support for details.", tone: "text-red-300" },
 } as const;
 
-/** Apply to be a verified stylist or tailor (feature #21), and see your status. */
+// Apply to be a verified stylist or tailor (feature #21), and see your status
 export function StylistTab() {
   const { token } = useAuth();
   const [profile, setProfile] = useState<StylistProfile | null | undefined>(undefined);

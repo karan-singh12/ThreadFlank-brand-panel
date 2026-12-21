@@ -5,28 +5,25 @@ import { AlertTriangle, CheckCircle2 } from "lucide-react";
 import { cn, formatRupee } from "@/lib/utils";
 import type { BidSlot } from "../types";
 
-/** "Hero Runway Board #1" → "Hero Runway Board": the rank is shown on its own. */
+// "Hero Runway Board #1" → "Hero Runway Board": the rank is shown on its own
 export const cleanTitle = (title: string | undefined, rank: number) => (title ?? "").replace(new RegExp(`\\s*#${rank}$`), "").trim() || `Position ${rank}`;
 
-/** "January 2027 runway" → "January 2027"; other labels are kept as they are. */
+// "January 2027 runway" → "January 2027"; other labels are kept as they are
 export const roundName = (label: string) => label.replace(/\s+runway$/i, "");
 
 export const pad2 = (n: number) => String(n).padStart(2, "0");
 
 export const istTime = (iso: string) => new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
 
-/** Gold, silver and bronze for the top three; the rest share the violet keycap. */
+// Gold, silver and bronze for the top three; the rest share the violet keycap
 export const MEDAL: Record<number, { text: string; ring: string; glow: string; step: string }> = {
   1: { text: "text-medal-1", ring: "ring-medal-1/70", glow: "rgba(246,215,122,0.22)", step: "from-medal-1/25" },
   2: { text: "text-medal-2", ring: "ring-medal-2/60", glow: "rgba(223,226,238,0.16)", step: "from-medal-2/20" },
   3: { text: "text-medal-3", ring: "ring-medal-3/60", glow: "rgba(226,162,115,0.18)", step: "from-medal-3/20" },
 };
 
-/** Days, hours, minutes and seconds left, ticking each second. */
-/**
- * One compact row: time left, then the current top bid beside it, so the countdown never takes the
- * whole first screen and the auction cards start right below it.
- */
+// Days, hours, minutes and seconds left, ticking each second
+// Countdown and top bid on one compact row, so the auction cards start right below
 export function Countdown({ endsAt, topBid }: { endsAt: string; topBid?: { amount: number; label: string } | null }) {
   const end = new Date(endsAt).getTime();
   const [now, setNow] = useState(() => Date.now());

@@ -8,9 +8,7 @@ import {
   Shirt,
   ExternalLink,
   ShieldCheck,
-  Flame,
   Heart,
-  Check,
   Layers,
   ShoppingBag,
 } from "lucide-react";
@@ -59,7 +57,6 @@ export function BrandStoreModal({ brand, onClose }: BrandStoreModalProps) {
         className="relative flex flex-col w-full max-w-6xl max-h-[92vh] bg-[#070919] border border-white/10 rounded-2xl md:rounded-3xl shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Top Minimalist Close Button */}
         <button
           onClick={onClose}
           className="absolute top-4 right-4 z-30 p-2.5 rounded-full bg-black/70 hover:bg-black/90 text-white/80 hover:text-white border border-white/15 backdrop-blur-md transition-all shadow-lg hover:scale-105 active:scale-95"
@@ -68,9 +65,8 @@ export function BrandStoreModal({ brand, onClose }: BrandStoreModalProps) {
           <X className="w-5 h-5" />
         </button>
 
-        {/* Scrollable Container */}
         <div className="overflow-y-auto flex-1 custom-scrollbar">
-          {/* Hero Atelier Header */}
+          {/* Hero */}
           <div className="relative h-56 sm:h-72 md:h-80 w-full overflow-hidden">
             <Image
               src={brand.banner}
@@ -81,7 +77,6 @@ export function BrandStoreModal({ brand, onClose }: BrandStoreModalProps) {
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[#070919] via-[#070919]/50 to-transparent" />
 
-            {/* Announcement Ribbon */}
             {brand.announcementText && (
               <div className="absolute top-4 left-4 z-20 flex items-center gap-2 px-3 py-1 rounded-full bg-black/70 backdrop-blur-md text-white text-[11px] font-medium uppercase tracking-wider border border-white/15">
                 <span className="w-1.5 h-1.5 rounded-full bg-accent-bright animate-pulse" />
@@ -89,7 +84,6 @@ export function BrandStoreModal({ brand, onClose }: BrandStoreModalProps) {
               </div>
             )}
 
-            {/* Atelier Identity Overlay */}
             <div className="absolute bottom-4 sm:bottom-6 left-4 sm:left-8 right-4 sm:right-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <div className="flex items-center gap-4">
                 <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden border border-white/15 bg-white p-2 shadow-md shrink-0">
@@ -119,7 +113,6 @@ export function BrandStoreModal({ brand, onClose }: BrandStoreModalProps) {
                 </div>
               </div>
 
-              {/* External Atelier Site Button */}
               <div className="flex items-center gap-2 shrink-0">
                 <a
                   href={brand.websiteUrl}
@@ -134,7 +127,7 @@ export function BrandStoreModal({ brand, onClose }: BrandStoreModalProps) {
             </div>
           </div>
 
-          {/* Collection Pills Bar */}
+          {/* Collection pills */}
           <div className="sticky top-0 z-20 flex items-center gap-2 px-4 sm:px-8 py-3 bg-[#070919]/95 backdrop-blur-xl border-y border-white/[0.08] overflow-x-auto no-scrollbar">
             <span className="text-[10px] uppercase tracking-[0.2em] text-subtle/80 mr-2 font-medium flex items-center gap-1.5 shrink-0">
               <Layers className="w-3.5 h-3.5" /> Collections:
@@ -169,7 +162,6 @@ export function BrandStoreModal({ brand, onClose }: BrandStoreModalProps) {
             })}
           </div>
 
-          {/* Catalog Grid */}
           <div className="p-4 sm:p-8">
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
               {filteredCatalog.map((item) => {
@@ -179,7 +171,6 @@ export function BrandStoreModal({ brand, onClose }: BrandStoreModalProps) {
                     key={item.id}
                     className="group relative flex flex-col rounded-2xl bg-[#0b0d22] border border-white/[0.07] overflow-hidden hover:border-white/25 transition-all hover:shadow-[0_12px_36px_rgba(0,0,0,0.5)]"
                   >
-                    {/* Image Area */}
                     <div className="relative aspect-[3/4] w-full overflow-hidden bg-black/60">
                       <Image
                         src={item.images[0]}
@@ -189,7 +180,6 @@ export function BrandStoreModal({ brand, onClose }: BrandStoreModalProps) {
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/20" />
 
-                      {/* Top Badges */}
                       <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between">
                         {item.isDrapeReady ? (
                           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-black/75 text-[10px] font-medium text-white/90 border border-white/10 backdrop-blur-md">
@@ -247,7 +237,6 @@ export function BrandStoreModal({ brand, onClose }: BrandStoreModalProps) {
                         </div>
                       </div>
 
-                      {/* Action Buttons */}
                       <div className="grid grid-cols-2 gap-2 pt-1 border-t border-white/[0.06]">
                         <Link
                           href={`/drape?image=${encodeURIComponent(item.images[0])}&garmentUrl=${encodeURIComponent(

@@ -13,10 +13,7 @@ import { BrandPage } from "../BrandPage";
 import { BrandAvatar } from "../BrandAvatar";
 import { useResource } from "../useResource";
 
-/**
- * A lookbook from photos picked in the Content library: a cover, then two looks to a page, on white
- * so it prints or saves as a PDF to send to buyers and stockists. Printing hides the panel around it.
- */
+// Printable lookbook on white (cover, then two looks a page); printing hides the panel around it
 export function LookbookView() {
   const ids = (useSearchParams().get("ids") ?? "").split(",").filter(Boolean).slice(0, 24);
   const { brand } = useReadyPanel();

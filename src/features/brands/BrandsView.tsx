@@ -31,7 +31,7 @@ const copy = {
 
 const rupees = (n: number) => (n > 0 ? `₹${n.toLocaleString("en-IN")}` : copy.priceUnknown);
 
-/** "Raw Mango Atelier" → "RM": the crest each plate is stamped with. */
+// "Raw Mango Atelier" → "RM": the crest each plate is stamped with
 const monogram = (name: string) =>
   name
     .split(/\s+/)
@@ -40,7 +40,7 @@ const monogram = (name: string) =>
     .map((w) => w[0].toUpperCase())
     .join("");
 
-/** Each brand's own colour drives its plate; falls back to the app accent. */
+// Each brand's own colour drives its plate; falls back to the app accent
 const brandStyle = (brand: BrandDetail) => ({ "--brand": /^#[0-9a-f]{6}$/i.test(brand.themeAccent) ? brand.themeAccent : "#6645eb" }) as CSSProperties;
 
 const drapeHref = (brand: BrandDetail) => {
@@ -50,7 +50,7 @@ const drapeHref = (brand: BrandDetail) => {
   )}&brand=${encodeURIComponent(brand.name)}&category=${encodeURIComponent(piece.category || "")}`;
 };
 
-/* ── Maison plate: a tall card that reads like the brand's own lookbook cover ── */
+// Maison plate: a tall card that reads like the brand's own lookbook cover
 function BrandPlate({ brand, onOpen }: { brand: BrandDetail; onOpen: () => void }) {
   const deck = brand.catalog.slice(0, 3);
   const collections = brand.collections.filter(Boolean).slice(0, 3);
@@ -72,13 +72,13 @@ function BrandPlate({ brand, onOpen }: { brand: BrandDetail; onOpen: () => void 
             sizes="(min-width: 1024px) 400px, (min-width: 768px) 50vw, 100vw"
             className="object-cover transition-transform duration-700 ease-(--ease-premium) md:group-hover:scale-[1.04]"
           />
-          {/* Dark scrim, then the brand's own colour glowing up from the base. */}
+          {/* Dark scrim, then the brand's own colour glowing up from the base */}
           <div aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,rgba(1,2,20,0.35)_0%,rgba(1,2,20,0.05)_30%,rgba(1,2,20,0.55)_60%,rgba(1,2,20,0.96)_100%)]" />
           <div aria-hidden className="absolute inset-x-0 bottom-0 h-2/3 bg-[radial-gradient(ellipse_80%_70%_at_50%_110%,color-mix(in_srgb,var(--brand)_45%,transparent),transparent_70%)] opacity-70 transition-opacity duration-300 md:group-hover:opacity-100" />
 
           <button type="button" onClick={onOpen} aria-label={`Open ${brand.name}`} className="absolute inset-0 rounded-[26px] focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-accent-bright" />
 
-          {/* Crest: the monogram stamped in the brand colour. */}
+          {/* Crest: the monogram stamped in the brand colour */}
           <span aria-hidden className="pointer-events-none absolute -right-2 top-1 select-none font-medium leading-none tracking-[-0.08em] text-[112px] text-[color-mix(in_srgb,var(--brand)_70%,white)] opacity-[0.16] mix-blend-screen">
             {monogram(brand.name)}
           </span>
@@ -90,7 +90,7 @@ function BrandPlate({ brand, onOpen }: { brand: BrandDetail; onOpen: () => void 
             <span className="glass-pill rounded-full px-2.5 py-1 text-[11px] uppercase tracking-[0.1em] text-white/90">{brand.category}</span>
           </div>
 
-          {/* Lookbook deck: three pieces fanned like cards; the fan opens on hover. */}
+          {/* Lookbook deck: three pieces fanned like cards; the fan opens on hover */}
           {deck.length > 0 && (
             <div aria-hidden className="pointer-events-none absolute bottom-[132px] right-5 h-[108px] w-[84px] sm:bottom-[140px]">
               {deck.map((item, i) => {
@@ -127,7 +127,7 @@ function BrandPlate({ brand, onOpen }: { brand: BrandDetail; onOpen: () => void 
           </div>
         </div>
 
-        {/* The brand's own announcement as a one-line ticker, in its colour. */}
+        {/* The brand's own announcement as a one-line ticker, in its colour */}
         {brand.announcementText && (
           <p className="flex items-center gap-2 border-t border-white/8 px-5 py-2.5 text-[12px] text-subtle">
             <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-(--brand) shadow-[0_0_10px_var(--brand)]" />
@@ -227,7 +227,7 @@ export function BrandsView() {
         </div>
       </header>
 
-      {/* Spotlight: full-bleed banner tinted with the brand's colour, floating pieces on desktop. */}
+      {/* Spotlight: full-bleed banner tinted with the brand's colour, floating pieces on desktop */}
       {showSpotlight && (
         <Reveal y={24} className="mx-auto mt-7 max-w-[1280px] px-4 sm:px-8">
           <section

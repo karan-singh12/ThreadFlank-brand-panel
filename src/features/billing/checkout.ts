@@ -7,7 +7,7 @@ type RazorpayCtor = new (options: Record<string, unknown>) => RazorpayInstance;
 const SCRIPT = "https://checkout.razorpay.com/v1/checkout.js";
 let scriptPromise: Promise<RazorpayCtor> | null = null;
 
-/** Loads Razorpay Checkout once, on first purchase. */
+// Loads Razorpay Checkout once, on first purchase
 function loadRazorpay(): Promise<RazorpayCtor> {
   const existing = (window as unknown as { Razorpay?: RazorpayCtor }).Razorpay;
   if (existing) return Promise.resolve(existing);
@@ -27,11 +27,8 @@ function loadRazorpay(): Promise<RazorpayCtor> {
 
 export type PurchaseResult = { status: "paid"; balance: number; credits: number } | { status: "dismissed" };
 
-/**
- * Buys a credit pack: the server creates a Razorpay order, Checkout takes the payment, and the
- * server verifies the signature and adds the credits. (The webhook also credits the order, so a
- * closed tab after paying still gets its credits.)
- */
+// Server creates the order, Checkout takes payment, server verifies and adds credits
+// The webhook also credits the order, so closing the tab after paying is safe
 export async function buyPack(token: string, pack: CreditPack, prefill: { email?: string; name?: string }): Promise<PurchaseResult> {
   const [Razorpay, order] = await Promise.all([loadRazorpay(), billingApi.createOrder(token, pack.id)]);
 
@@ -56,7 +53,7 @@ export async function buyPack(token: string, pack: CreditPack, prefill: { email?
       },
       modal: { ondismiss: () => resolve({ status: "dismissed" }) },
     });
-    // A failed attempt stays inside Checkout, which shows the reason and lets the person retry.
+    // A failed attempt stays inside Checkout, which shows the reason and lets the person retry
     checkout.open();
   });
 }

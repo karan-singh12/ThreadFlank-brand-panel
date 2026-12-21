@@ -1,28 +1,19 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import {
-  Calendar,
-  Check,
   Edit2,
-  ExternalLink,
-  IndianRupee,
   LoaderCircle,
   Repeat2,
   Shirt,
-  Sparkles,
   Tag,
   Trash2,
   Undo2,
   X,
 } from "lucide-react";
-import { ActionButton } from "@/components/ui/Controls";
-import { Modal } from "@/components/ui/Modal";
 import { Photo } from "@/components/ui/Photo";
 import { type WardrobeItem } from "@/features/workspace/api";
 import { isUnworn, rupees } from "./WardrobeView";
-import { cn } from "@/lib/utils";
 
 interface ItemDetailModalProps {
   item: WardrobeItem | null;
@@ -53,15 +44,12 @@ export function ItemDetailModal({
       aria-modal="true"
       className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
     >
-      {/* Backdrop */}
       <div
         className="fixed inset-0 bg-black/80 backdrop-blur-sm transition-opacity"
         onClick={onClose}
       />
 
-      {/* Modal Dialog */}
       <div className="relative z-10 max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-white/12 bg-[#090b1e] p-6 shadow-2xl">
-        {/* Close Button */}
         <button
           type="button"
           onClick={onClose}
@@ -71,7 +59,6 @@ export function ItemDetailModal({
         </button>
 
         <div className="flex flex-col gap-6">
-          {/* Garment Image Showcase */}
           <div className="relative aspect-[3/4] w-full overflow-hidden rounded-2xl bg-white/[0.03] ring-1 ring-white/10">
             <Photo src={item.image} alt={item.name} fit="contain" />
             {unworn && (
@@ -81,7 +68,6 @@ export function ItemDetailModal({
             )}
           </div>
 
-          {/* Title & Metadata */}
           <div>
             <h2 className="text-xl font-bold text-white">{item.name}</h2>
             <div className="mt-2 flex flex-wrap items-center gap-1.5">
@@ -103,7 +89,7 @@ export function ItemDetailModal({
             </div>
           </div>
 
-          {/* Cost-per-wear Insights Card */}
+          {/* Cost per wear */}
           <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4.5">
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold uppercase tracking-wider text-accent-bright">
@@ -150,7 +136,6 @@ export function ItemDetailModal({
             )}
           </div>
 
-          {/* Tags */}
           {item.tags && item.tags.length > 0 && (
             <div className="flex flex-wrap items-center gap-1.5">
               <Tag className="size-3.5 text-muted" />
@@ -165,7 +150,6 @@ export function ItemDetailModal({
             </div>
           )}
 
-          {/* Action Buttons */}
           <div className="flex flex-col gap-2.5 pt-2 border-t border-white/8">
             <div className="flex items-center gap-2">
               <button

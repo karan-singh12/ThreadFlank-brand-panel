@@ -5,7 +5,7 @@ import { io, type Socket } from "socket.io-client";
 import { WS_BASE_URL } from "@/lib/api/config";
 import { useAuth } from "@/features/auth/AuthProvider";
 
-// One app-wide socket for live notifications, GRWM updates and calls.
+// One app-wide socket for live notifications, GRWM updates and calls
 // (Messages keeps its own connection for chat rooms; the server counts both.)
 let shared: { token: string; socket: Socket; refs: number } | null = null;
 
@@ -31,10 +31,10 @@ function release(socket: Socket) {
   }
 }
 
-/** The shared socket for the signed-in user (null while signed out). */
+// The shared socket for the signed-in user (null while signed out)
 export function useAppSocket() {
   const { token } = useAuth();
-  // Subscribing holds a reference to the socket; React re-reads the snapshot right after.
+  // Subscribing holds a reference to the socket; React re-reads the snapshot right after
   const subscribe = useCallback(
     (onChange: () => void) => {
       if (!token) return () => undefined;
@@ -51,7 +51,7 @@ export function useAppSocket() {
   );
 }
 
-/** Subscribes to one server event on the shared socket. */
+// Subscribes to one server event on the shared socket
 export function useSocketEvent<T = unknown>(event: string, handler: (payload: T) => void) {
   const socket = useAppSocket();
   const ref = useRef(handler);

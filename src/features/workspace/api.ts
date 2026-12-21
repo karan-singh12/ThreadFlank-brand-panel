@@ -11,15 +11,15 @@ export type TwinProfile = {
   skinTone: string | null;
   hairColor: string | null;
   selfieUrl: string | null;
-  /** Generated clean portrait of the person. */
+  // Generated clean portrait of the person
   avatarUrl: string | null;
-  /** Generated full-body twin that Drape dresses. */
+  // Generated full-body twin that Drape dresses
   baseAvatarUrl: string | null;
   backgroundId: string | null;
 };
 
 export type TwinGenerateInput = {
-  /** The selfie, as a data: URI (or a public URL). */
+  // The selfie, as a data: URI (or a public URL)
   image: string;
   part?: "both" | "portrait" | "body";
   gender?: string;
@@ -113,10 +113,10 @@ export type PlannedOutfit = {
   missing?: { item: string; searchQuery?: string; estimatedPrice?: number }[] | string;
 };
 
-/** `styleGuide` lists the titles of the style-guide rules (RAG) the planner followed. */
+// `styleGuide` lists the titles of the style-guide rules (RAG) the planner followed
 export type OccasionPlan = { raw: string; outfits: { outfits?: PlannedOutfit[]; reasoning?: string } | null; styleGuide?: string[] };
 
-/** The backend stores wardrobe tags as a JSON column that can come back as a string. */
+// The backend stores wardrobe tags as a JSON column that can come back as a string
 function parseList(value: unknown): string[] {
   if (Array.isArray(value)) return value.map(String);
   if (typeof value === "string") {
@@ -146,7 +146,6 @@ const toLook = (raw: Look): Look => ({
   stylistReviewRequested: Boolean(raw.stylistReviewRequested),
 });
 
-
 export const workspaceApi = {
   async getTwin(token: string) {
     return (await apiRequest<TwinProfile | null>(ENDPOINTS.twin, { token })).data;
@@ -154,7 +153,7 @@ export const workspaceApi = {
   async saveTwin(token: string, body: TwinInput) {
     return (await apiRequest<TwinProfile>(ENDPOINTS.twin, { method: "PUT", token, body })).data;
   },
-  /** Builds the portrait and full-body twin from a selfie. The server stores both and saves them on the profile. */
+  // Builds the portrait and full-body twin from a selfie; the server saves both on the profile
   async generateTwin(token: string, body: TwinGenerateInput) {
     const res = await apiRequest<TwinProfile & { creditsLeft?: number }>(`${ENDPOINTS.twin}/generate`, { method: "POST", token, body, timeoutMs: 240_000 });
     setCreditBalance(res.data.creditsLeft);
@@ -206,7 +205,7 @@ export const workspaceApi = {
     await apiRequest<unknown>(`${ENDPOINTS.looks}/${id}`, { method: "DELETE", token });
   },
 
-  /** Stores an image on the backend and returns its relative path (resolve with `assetUrl`). */
+  // Stores an image on the backend and returns its relative path (resolve with `assetUrl`)
   async upload(token: string, file: File, folder = "general") {
     const form = new FormData();
     form.append("imagePath", folder);
@@ -223,7 +222,7 @@ export const workspaceApi = {
     return (await apiRequest<AuthUser>(ENDPOINTS.users.profile, { method: "PUT", token, body })).data;
   },
 
-  /** Occasion Planner agent: structured outfits from the user's wardrobe + shoppable gaps. */
+  // Occasion Planner agent: structured outfits from the user's wardrobe + shoppable gaps
   async planOccasion(token: string, body: { eventType: string; dressCode?: string; location?: string; budget?: number; notes?: string }) {
     const res = await apiRequest<OccasionPlan>(ENDPOINTS.occasionPlanner, { method: "POST", token, body, timeoutMs: 120_000 });
     return res.data;

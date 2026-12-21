@@ -10,13 +10,13 @@ import { discoverApi, type ApiBrandPost } from "./api";
 
 const HOUR = 3_600_000;
 
-/** Engagement with a time decay, so a fresh drop with momentum beats last month's hit. */
+// Engagement with a time decay, so a fresh drop with momentum beats last month's hit
 function score(p: ApiBrandPost) {
   const ageHours = Math.max(1, (Date.now() - new Date(p.publishedAt).getTime()) / HOUR);
   return (p.likesCount + p.commentsCount * 3 + 1) / Math.pow(ageHours + 2, 0.8);
 }
 
-/** PRD §3 `/trending`: the brand drops getting the most attention right now. */
+// PRD §3 `/trending`: the brand drops getting the most attention right now
 export function TrendingView() {
   const { token } = useAuth();
   const [posts, setPosts] = useState<ApiBrandPost[] | null>(null);

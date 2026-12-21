@@ -24,7 +24,7 @@ const TOOLS: { id: Tool; label: string }[] = [
   { id: "motion", label: copy.livenessLabel },
 ];
 
-/** Everything you can do with a finished render: save, share, poses, makeup and video. */
+// Everything you can do with a finished render: save, share, poses, makeup and video
 export function ResultStudio({
   result,
   pieces,
@@ -105,7 +105,7 @@ export function ResultStudio({
       onView({ kind: "video" });
     });
 
-  /** Uploads the render (and its poses/video) and saves the look. Returns its id. */
+  // Uploads the render (and its poses/video) and saves the look. Returns its id
   const save = async (lookName = name) => {
     if (!token) throw new Error("Sign in to save looks");
     if (lookId) return lookId;

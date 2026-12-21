@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-/** The shopper app's page hero (cyan eyebrow, chrome title, short blurb) with a slot for actions on the right. */
+// The shopper app's page hero (cyan eyebrow, chrome title, short blurb) with a slot for actions on the right
 export function BrandPageHeader({ eyebrow, title, blurb, actions }: { eyebrow: string; title: string; blurb?: ReactNode; actions?: ReactNode }) {
   return (
     <header className="relative">

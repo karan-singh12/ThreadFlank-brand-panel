@@ -11,7 +11,7 @@ import { AuthHeader } from "./AuthHeader";
 
 const copy = authContent.checkEmail;
 
-/** Shown after signup: asks the user to open the emailed link, with a resend button. */
+// Shown after signup: asks the user to open the emailed link, with a resend button
 export function CheckEmailNotice({ email }: { email: string }) {
   const [busy, setBusy] = useState(false);
   const [resent, setResent] = useState(false);

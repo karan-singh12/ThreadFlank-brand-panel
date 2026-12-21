@@ -9,7 +9,7 @@ import { brandApi } from "../api";
 import type { WidgetInfo } from "../types";
 import { errorMessage, useResource } from "../useResource";
 
-/** Where widget.js is served from: the shopper app, since that is where the try-on runs. */
+// Where widget.js is served from: the shopper app, since that is where the try-on runs
 const WIDGET_ORIGIN = process.env.NEXT_PUBLIC_WIDGET_ORIGIN ?? "https://YOUR-APP-DOMAIN";
 const load = brandApi.widget;
 

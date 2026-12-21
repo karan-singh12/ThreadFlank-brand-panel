@@ -34,7 +34,7 @@ const PLATFORMS: { id: Platform; label: string; icon: ReactNode }[] = [
   { id: "shorts", label: "Shorts", icon: <Play className="size-3 fill-current text-[#ff4e45]" aria-hidden /> },
 ];
 
-/** Same rule as the server: clips are trimmed (never stretched) so the reel lands on its length. */
+// Same rule as the server: clips are trimmed (never stretched) so the reel lands on its length
 function clipSeconds(target: number, style: Pick<ReelStyle, "introSec" | "outroSec"> | undefined, n: number, engineSec: number) {
   if (!target || !style || n < 1) return engineSec;
   const each = (target - style.introSec - style.outroSec) / n;
@@ -50,7 +50,7 @@ const siteOf = (url: string | undefined, fallback: string) => {
   }
 };
 
-/** Reels for Instagram, Shorts and the ThreadFlank feed: three to five outfits, 15 to 45 seconds. */
+// Reels for Instagram, Shorts and the ThreadFlank feed: three to five outfits, 15 to 45 seconds
 export function ReelStudio({ hidden }: { hidden?: boolean }) {
   const { token } = useAuth();
   const { brand, setCredits } = useReadyPanel();
@@ -72,7 +72,7 @@ export function ReelStudio({ hidden }: { hidden?: boolean }) {
   const [toast, setToast] = useState("");
   const [openId, setOpenId] = useState<string | null>(null);
   const [cue, setCue] = useState<Cue | undefined>(undefined);
-  /** Two steps: pick the outfits, then fill the brief the reel is generated from. */
+  // Two steps: pick the outfits, then fill the brief the reel is generated from
   const [step, setStep] = useState<"pick" | "brief">("pick");
   const fileRef = useRef<HTMLInputElement>(null);
   const timelineRef = useRef<TimelineHandle>(null);
@@ -90,7 +90,7 @@ export function ReelStudio({ hidden }: { hidden?: boolean }) {
   const style = styleList.find((s) => s.id === styleId) ?? styleList[0];
   const moves = useMemo(() => presets.data ?? [], [presets.data]);
 
-  // Samples stand in (development only) when the server has no reels or shoots to show.
+  // Samples stand in (development only) when the server has no reels or shoots to show
   const realReels = useMemo(() => reels.data ?? [], [reels.data]);
   const useSampleReels = SHOW_SAMPLES && reels.status !== "loading" && realReels.length === 0;
   const all = useMemo(() => (useSampleReels ? sampleReels() : realReels), [useSampleReels, realReels]);
@@ -111,7 +111,7 @@ export function ReelStudio({ hidden }: { hidden?: boolean }) {
   const site = siteOf(brand.websiteUrl, "threadflank.com");
   const outroLine = (style?.outroLine ?? "Try it on at {site}").replace("{brand}", brand.name).replace("{site}", site);
 
-  // Reels finish in the background; listing them is what advances them server-side.
+  // Reels finish in the background; listing them is what advances them server-side
   const { setData: setReels } = reels;
   const poll = useCallback(() => {
     if (!token) return;
@@ -132,7 +132,7 @@ export function ReelStudio({ hidden }: { hidden?: boolean }) {
     return () => clearTimeout(t);
   }, [toast]);
 
-  /** The film the phone plays: the open reel, or the one being set up. Each outfit carries its camera move. */
+  // The film the phone plays: the open reel, or the one being set up. Each outfit carries its camera move
   const segments = useMemo<Segment[]>(() => {
     if (!style) return [];
     const intro: Segment = { kind: "intro", sec: style.introSec };
@@ -197,7 +197,7 @@ export function ReelStudio({ hidden }: { hidden?: boolean }) {
     setCurrent((c) => (c === key ? null : c));
   };
 
-  /** Jumps the preview to `at` seconds. `n` changes each time, so the same spot can be asked for twice. */
+  // Jumps the preview to `at` seconds. `n` changes each time, so the same spot can be asked for twice
   const seek = (at: number) => setCue((c) => ({ at, n: (c?.n ?? 0) + 1 }));
   const selectClip = (key: string) => {
     const i = clips.findIndex((c) => c.key === key);
@@ -214,7 +214,7 @@ export function ReelStudio({ hidden }: { hidden?: boolean }) {
     setStarting(true);
     setError("");
     try {
-      // Uploads are stored first, so the request carries links rather than megabytes of image data.
+      // Uploads are stored first, so the request carries links rather than megabytes of image data
       const payload: ReelShotInput[] = [];
       for (const c of clips) {
         const text = { label: c.label.trim() || undefined, caption: c.caption.trim() || undefined, presetId: c.presetId };
@@ -253,7 +253,7 @@ export function ReelStudio({ hidden }: { hidden?: boolean }) {
       await navigator.clipboard.writeText(assetUrl(url));
       setToast("Link copied");
     } catch {
-      /* clipboard blocked: the download button still works */
+      // clipboard blocked: the download button still works
     }
   };
 
@@ -282,9 +282,9 @@ export function ReelStudio({ hidden }: { hidden?: boolean }) {
 
   return (
     // Phones: the page scrolls as a whole (no inner scroller to trap touch), the phone preview first,
-    // then the steps. Tablets and up: one screen, the phone on the left, the steps scrolling beside it.
+    // then the steps. Tablets and up: one screen, the phone on the left, the steps scrolling beside it
     <div className={cn("flex flex-col gap-4 max-md:overflow-x-clip md:min-h-0 md:flex-1 md:flex-row md:gap-5 md:pb-4", hidden && "hidden")}>
-      {/* ── Left: the phone, as tall as the page ── */}
+      {/* Left: the phone, as tall as the page */}
       <div id="reel-preview" className="studio-phone-col relative flex h-[min(62dvh,520px)] shrink-0 flex-col items-center gap-3 md:h-auto">
         {/* A soft light behind the phone, so it stands on a stage rather than in an empty column */}
         <div aria-hidden className="dark-only pointer-events-none absolute inset-x-0 top-[12%] md:inset-x-[-20%] bottom-[18%] rounded-full bg-[radial-gradient(closest-side,rgba(124,92,255,0.16),rgba(31,143,255,0.06)_60%,transparent)] blur-2xl" />
@@ -302,7 +302,7 @@ export function ReelStudio({ hidden }: { hidden?: boolean }) {
           paused={hidden}
           cardColor={style?.cardColor}
           controls={
-            // Which app the phone mimics: icons only, so it shares the row with play / pause.
+            // Which app the phone mimics: icons only, so it shares the row with play / pause
             <div role="radiogroup" aria-label="Preview on" className="seg-track flex gap-0.5 rounded-full border border-edge bg-field p-0.5">
               {PLATFORMS.map((p) => (
                 <button
@@ -323,7 +323,7 @@ export function ReelStudio({ hidden }: { hidden?: boolean }) {
         />
       </div>
 
-      {/* ── Right: step 1 picks the outfits, step 2 is the brief the reel is generated from ── */}
+      {/* Right: step 1 picks the outfits, step 2 is the brief the reel is generated from */}
       <Workspace bare className="relative flex flex-col md:min-h-0 md:min-w-0 md:flex-1 md:overflow-hidden">
         {error && <ErrorBar message={error} onClose={() => setError("")} />}
         {toast && (
@@ -408,7 +408,7 @@ export function ReelStudio({ hidden }: { hidden?: boolean }) {
           )}
         </div>
 
-        {/* ── The bar: picked outfits and Next, the timeline and Create, or a finished reel's actions ── */}
+        {/* The bar: picked outfits and Next, the timeline and Create, or a finished reel's actions */}
         {(open || clips.length > 0) && (
           <div className="sticky bottom-[var(--app-tabbar)] z-20 shrink-0 space-y-3 border-t border-edge bg-canvas px-3 py-3 sm:px-4 md:bottom-0 md:bg-transparent md:pr-6">
             {open ? (

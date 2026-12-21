@@ -15,14 +15,14 @@ const SCREENS = [
 
 const EXTS = ["png", "webp", "jpg", "jpeg"];
 
-/** Public path of the first matching file in /public/screens, or null when none was added yet. */
+// Public path of the first matching file in /public/screens, or null when none was added yet
 function find(name: string) {
   const dir = path.join(process.cwd(), "public", "screens");
   const ext = EXTS.find((e) => fs.existsSync(path.join(dir, `${name}.${e}`)));
   return ext ? `/screens/${name}.${ext}` : null;
 }
 
-/** "Inside the panel": real screenshots dropped into /public/screens, designed placeholders until then. */
+// "Inside the panel": real screenshots dropped into /public/screens, designed placeholders until then
 export function AppShowcase() {
   const screens: Screen[] = SCREENS.map((s) => ({
     ...s,

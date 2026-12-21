@@ -72,7 +72,7 @@ export function Empower() {
               width: "calc(690px * var(--s))",
               height: "calc(690px * var(--s))",
               // Teal hot-spot sits exactly on the boundary (33% down the dome),
-              // shading out to a violet/magenta rim like the reference.
+              // shading out to a violet/magenta rim like the reference
               background:
                 "radial-gradient(circle calc(380px * var(--s)) at 50% 33%, #2ee8b0 0%, #20c6c8 20%, #3a6fe2 45%, #6645eb 68%, #9c4af7 88%, #c65eff 100%)",
               maskImage:

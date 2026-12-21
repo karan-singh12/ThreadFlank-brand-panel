@@ -4,7 +4,7 @@ import { FilterPill } from "@/components/ui/FilterPill";
 import { Icon } from "@/lib/icons";
 import { howItWorks } from "@/data/landing-page";
 
-// All three visuals are laid out in the reference's 656×592 card coordinates.
+// All three visuals are laid out in the reference's 656×592 card coordinates
 
 function Arc({ r, pct, color, track }: { r: number; pct: number; color: string; track: string }) {
   const c = 2 * Math.PI * r;
@@ -26,7 +26,7 @@ function Arc({ r, pct, color, track }: { r: number; pct: number; color: string; 
   );
 }
 
-/** Step 1 — the selfie wrapped in "twin ready" rings, with the body details below. */
+// Step 1 — the selfie wrapped in "twin ready" rings, with the body details below
 export function TwinVisual() {
   const { photo, tooltip, rows } = howItWorks.twin;
   return (
@@ -72,7 +72,7 @@ export function TwinVisual() {
   );
 }
 
-/** Step 2 — one request fans out into three draped looks. */
+// Step 2 — one request fans out into three draped looks
 export function LooksVisual() {
   const { promptLabel, prompt, outputs } = howItWorks.looks;
   const tops = [290, 330, 290];
@@ -104,7 +104,7 @@ export function LooksVisual() {
   );
 }
 
-/** Step 3 — occasion filters, a shortlist and the "ask / lock in" actions. */
+// Step 3 — occasion filters, a shortlist and the "ask / lock in" actions
 export function DecideVisual() {
   const { filters, suggestedLabel, images, actions } = howItWorks.decide;
   return (

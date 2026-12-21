@@ -17,7 +17,7 @@ import { useBrandPanel } from "./BrandPanelProvider";
 import { BRAND_MENU, BRAND_NAV, isFillRoute, isNavActive } from "./nav";
 import { ThemeToggle } from "@/features/theme/useTheme";
 
-/** Closes a popover on outside click or Escape. */
+// Closes a popover on outside click or Escape
 function useDismiss(open: boolean, close: () => void) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -36,18 +36,15 @@ function useDismiss(open: boolean, close: () => void) {
   return ref;
 }
 
-/**
- * The brand panel's frame, identical to the shopper app's: floating header with a centred pill
- * nav, an avatar menu on the right, and a bottom tab bar on phones.
- */
+// Same frame as the shopper app: floating header, centred pill nav, phone tab bar
 export function BrandShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const { status, error, reload, brand } = useBrandPanel();
-  // AI Studio is a workspace: one screen tall from tablets up, never scrolling the window there.
-  // On phones it scrolls the window like every other page (an inner scroller trapped touch).
+  // AI Studio is a workspace: one screen tall from tablets up, never scrolling the window there
+  // On phones it scrolls the window like every other page (an inner scroller trapped touch)
   const fill = isFillRoute(pathname);
 
-  // The header floats over the page; once content scrolls under it, give it a backdrop.
+  // The header floats over the page; once content scrolls under it, give it a backdrop
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -57,7 +54,7 @@ export function BrandShell({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    // AI Studio (video and model shoot) is one screen tall from md up. Every other page, and AI Studio on phones, scrolls the window.
+    // AI Studio is one screen tall from md up; everything else scrolls the window
     <div data-app className={cn("relative flex flex-col", fill ? "min-h-dvh md:h-dvh md:overflow-hidden" : "min-h-dvh")}>
       <div aria-hidden className="dark-only pointer-events-none fixed inset-0 overflow-hidden">
         <div className="absolute left-1/2 top-[-280px] h-[460px] w-[900px] -translate-x-1/2 rounded-full bg-accent/20 blur-[150px]" />
@@ -74,8 +71,7 @@ export function BrandShell({ children }: { children: ReactNode }) {
         <div className="relative mx-auto flex h-16 max-w-[1280px] items-center justify-between gap-4 px-4 sm:px-8">
           <Link href="/dashboard" aria-label="Threadflank dashboard" className="flex shrink-0 items-center gap-2.5 rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-bright">
             <LogoMark className="size-9" />
-            {/* The centred nav pill needs the room between 768 and 1180px, so the wordmark shows on
-                phones (no pill there) and on wide screens only, never cut off under the pill. */}
+            {/* Wordmark hides between 768 and 1180px, where the centred pill needs the room */}
             <Wordmark className="text-title font-medium text-white md:hidden min-[1180px]:inline" />
           </Link>
 
@@ -97,7 +93,7 @@ export function BrandShell({ children }: { children: ReactNode }) {
                   )}
                 >
                   <item.icon className="size-4 shrink-0" strokeWidth={1.75} aria-hidden />
-                  {/* Tablets: icons only, so five tabs fit beside the logo and the avatar. */}
+                  {/* Tablets: icons only, so five tabs fit beside the logo and the avatar */}
                   <span className="sr-only lg:not-sr-only">{item.label}</span>
                 </Link>
               );
@@ -159,7 +155,7 @@ export function BrandShell({ children }: { children: ReactNode }) {
   );
 }
 
-/** Avatar button with the brand's account menu, like the shopper app's profile menu. */
+// Avatar button with the brand's account menu, like the shopper app's profile menu
 function ProfileMenu() {
   const pathname = usePathname();
   const { brand } = useBrandPanel();
@@ -190,7 +186,7 @@ function ProfileMenu() {
         <div
           id="brand-menu"
           // Never taller than the space under the header (and above the phone tab bar), so Sign out
-          // is always reachable: the name stays on top, Sign out at the bottom, and the middle scrolls.
+          // is always reachable: the name stays on top, Sign out at the bottom, and the middle scrolls
           className="absolute right-0 top-[calc(100%+10px)] flex max-h-[calc(100dvh-var(--app-header)-var(--app-tabbar)-1rem)] w-[264px] origin-top-right flex-col overflow-hidden rounded-(--radius-panel) border border-white/10 bg-surface p-2 shadow-(--shadow-pop) backdrop-blur-xl md:max-h-[calc(100dvh-var(--app-header)-1.5rem)]"
         >
           <div className="flex shrink-0 items-center gap-3 px-3 pb-3 pt-2">

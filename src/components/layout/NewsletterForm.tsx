@@ -6,10 +6,7 @@ import { ApiError, apiRequest } from "@/lib/api/client";
 import { ENDPOINTS } from "@/lib/api/config";
 import { footer } from "@/data/landing-page";
 
-/**
- * Sign-ups go through the public contact endpoint with topic "newsletter",
- * so they show up in the admin panel's contact inbox until a mailing list exists.
- */
+// Goes to the contact endpoint (topic "newsletter") until a mailing list exists
 export function NewsletterForm() {
   const [email, setEmail] = useState("");
   const [state, setState] = useState<"idle" | "sending" | "done">("idle");

@@ -36,7 +36,7 @@ const drapeHref = (o: ShelfOutfit) =>
     o.title
   )}&brand=${encodeURIComponent(o.brandName)}&category=${encodeURIComponent(o.category || "")}`;
 
-/* ── Outfit card: photo first, rank numeral for ranked shelves, "Try on" reachable on touch ── */
+// Outfit card: photo first, rank numeral for ranked shelves, "Try on" reachable on touch
 function OutfitCard({ outfit, onOpen }: { outfit: ShelfOutfit; onOpen: () => void }) {
   const ranked = typeof outfit.rank === "number";
   const podium = ranked && outfit.rank! <= 3;
@@ -59,7 +59,7 @@ function OutfitCard({ outfit, onOpen }: { outfit: ShelfOutfit; onOpen: () => voi
           />
           <div aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,rgba(1,2,20,0.25)_0%,transparent_30%,transparent_55%,rgba(1,2,20,0.92)_100%)]" />
 
-          {/* Whole card opens the quick view; the Try on link sits above it. */}
+          {/* Whole card opens the quick view; the Try on link sits above it */}
           <button type="button" onClick={onOpen} aria-label={`Open ${outfit.title}`} className="absolute inset-0 rounded-[18px] focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-accent-bright" />
 
           {ranked ? (
@@ -103,7 +103,7 @@ function OutfitCard({ outfit, onOpen }: { outfit: ShelfOutfit; onOpen: () => voi
   );
 }
 
-/* ── A shelf: heading, optional badge, snap-scrolling track with desktop arrows ── */
+// A shelf: heading, optional badge, snap-scrolling track with desktop arrows
 function ShelfRow({ id, title, subtitle, badge, items, onSelectOutfit }: { id: string; title: string; subtitle?: string; badge?: string; items: ShelfOutfit[]; onSelectOutfit: (o: ShelfOutfit) => void }) {
   const track = useRef<HTMLDivElement>(null);
   const [canLeft, setCanLeft] = useState(false);
@@ -164,7 +164,7 @@ function ShelfRow({ id, title, subtitle, badge, items, onSelectOutfit }: { id: s
   );
 }
 
-/* ── Skeleton with a light sweep while the feed loads ── */
+// Skeleton with a light sweep while the feed loads
 function DiscoverSkeleton() {
   return (
     <div className="mx-auto max-w-[1280px]" aria-busy aria-label="Loading Discover">
@@ -287,7 +287,7 @@ export function DiscoverView() {
 
   return (
     <div className="relative min-h-dvh">
-      {/* Header: editorial title with the search beside it on desktop. */}
+      {/* Header: editorial title with the search beside it on desktop */}
       <header className="relative mx-auto max-w-[1280px] px-4 pt-6 sm:px-8 sm:pt-10">
         <div aria-hidden className="pointer-events-none absolute -top-24 left-1/2 h-64 w-[min(720px,100%)] -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(214,31,255,0.16),rgba(102,69,235,0.14)_45%,transparent_70%)] blur-2xl" />
         <div className="relative flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
@@ -300,7 +300,7 @@ export function DiscoverView() {
         </div>
       </header>
 
-      {/* Promoted brands: story rings. Only partner data the API returns (or the demo set) shows here. */}
+      {/* Promoted brands: story rings. Only partner data the API returns (or the demo set) shows here */}
       {biddingWinners.length > 0 && (
         <section aria-label={copy.promoted} className="mx-auto mt-7 max-w-[1280px]">
           <div className="mb-3 flex items-center justify-between px-4 sm:px-8">
@@ -334,7 +334,7 @@ export function DiscoverView() {
         </section>
       )}
 
-      {/* Sticky filter chips under the app header. */}
+      {/* Sticky filter chips under the app header */}
       <div className="sticky top-(--app-header) z-30 mt-5 border-y border-white/8 bg-canvas/80 backdrop-blur-xl">
         <div role="tablist" aria-label="Filter shelves" className="no-scrollbar mx-auto flex max-w-[1280px] snap-x gap-2 overflow-x-auto scroll-px-4 px-4 py-2.5 sm:scroll-px-8 sm:px-8">
           {categories.map((cat) => {

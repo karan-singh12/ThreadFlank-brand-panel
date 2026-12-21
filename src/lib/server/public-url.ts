@@ -11,11 +11,7 @@ const PRIVATE_HOST = [
   /^\[?f[cd][0-9a-f]{2}:/i,
 ];
 
-/**
- * Parses a user-supplied URL the server is about to fetch and rejects anything
- * that isn't public http(s), so the API can't be pointed at internal services.
- * Hostname checks only — it doesn't resolve DNS.
- */
+// Rejects non-public http(s) URLs so the server can't be pointed at internal hosts (no DNS check)
 export function parsePublicUrl(raw: string): URL | null {
   let url: URL;
   try {

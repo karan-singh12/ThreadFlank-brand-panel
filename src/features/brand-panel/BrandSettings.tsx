@@ -14,7 +14,7 @@ import { TeamPanel } from "./settings/TeamPanel";
 import { NotificationsPanel } from "./settings/NotificationsPanel";
 import { WidgetPanel } from "./settings/WidgetPanel";
 
-/** Profile and store settings (the old panel's right-hand drawer), in the app's shared Modal. */
+// Profile and store settings (the old panel's right-hand drawer), in the app's shared Modal
 const TABS = [
   { id: "profile", label: "Profile" },
   { id: "widget", label: "Try-on widget" },
@@ -52,7 +52,7 @@ function SettingsForm({ onClose }: { onClose: () => void }) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [logo, setLogo] = useState(brand?.logo ?? "");
   const [uploading, setUploading] = useState(false);
-  // Mounted only while open, so these start from the brand as it is right now.
+  // Mounted only while open, so these start from the brand as it is right now
   const [name, setName] = useState(brand?.name ?? "");
   const [story, setStory] = useState(brand?.story ?? "");
   const [banner, setBanner] = useState(brand?.banner ?? "");

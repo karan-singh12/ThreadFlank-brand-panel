@@ -9,11 +9,7 @@ import type { ProductItem } from "./types";
 
 const RESULTS = 40;
 
-/**
- * Choosing a garment from a catalog of hundreds. With nothing typed it offers the newest pieces;
- * typing asks the server (name, SKU or collection), so any piece can be found, not just the first 100.
- * The chosen piece is kept here, so it stays selected while the search results change.
- */
+// Newest pieces by default, server search when typing; the chosen piece survives result changes
 export function useGarmentPicker() {
   const { token } = useAuth();
   const { products } = useReadyPanel();

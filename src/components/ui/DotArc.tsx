@@ -13,7 +13,7 @@ import {
 import { cn } from "@/lib/utils";
 
 // Product photos shown inside the bubbles of the interactive arc (public/images/arc, cropped from
-// the product shots in public/images). One per bubble: 6 on the outer ring, 5 on the inner.
+// the product shots in public/images). One per bubble: 6 on the outer ring, 5 on the inner
 const GARMENT_PHOTOS = [
   "trench_coat",
   "heel_pumps",
@@ -63,8 +63,8 @@ function colorAt(stops: Stop[], t: number) {
   return `rgb(${mix.join(",")})`;
 }
 
-// Values are rounded so server and client markup match exactly.
-// Hands out garment indices in order across both rings (the same on server and client).
+// Values are rounded so server and client markup match exactly
+// Hands out garment indices in order across both rings (the same on server and client)
 const nextGarment = (() => {
   let n = 0;
   return () => n++ % GARMENT_PHOTOS.length;
@@ -84,9 +84,9 @@ function ring(count: number, radius: number, dot: number, stops: Stop[], wavePha
       fill: colorAt(stops, t),
       opacity: Number(Math.max(0.28, 0.3 + 0.7 * lift).toFixed(2)),
       delay: Number((0.25 + Math.abs(t - 0.5) * 0.9).toFixed(2)),
-      // Where along the arc this dot sits, shifted per ring so the two waves trail each other.
+      // Where along the arc this dot sits, shifted per ring so the two waves trail each other
       wave: Number((t * Math.PI * 2 * 0.9 + wavePhase).toFixed(3)),
-      // Index of the garment shown in this dot in the interactive arc, or -1 for a plain dot.
+      // Index of the garment shown in this dot in the interactive arc, or -1 for a plain dot
       garment: i % iconEvery === iconAt ? nextGarment() : -1,
     };
   });
@@ -96,10 +96,10 @@ const OUTER = ring(18, 282, 17, OUTER_STOPS, 0, 3, 1);
 const INNER = ring(15, 228, 14, INNER_STOPS, Math.PI / 2, 3, 2);
 const DOTS = [...OUTER, ...INNER];
 
-// Dots that carry a photo are drawn larger so the garment stays readable.
+// Dots that carry a photo are drawn larger so the garment stays readable
 const GARMENT_BUBBLE = 1.55;
 
-// Cursor influence, in SVG units (the viewBox is 620 wide).
+// Cursor influence, in SVG units (the viewBox is 620 wide)
 const REACH = 150;
 const PUSH = 26;
 const OFFSCREEN = -9999;
@@ -121,11 +121,11 @@ function InteractiveDot({
 }) {
   const hasGarment = d.garment >= 0;
   const r = hasGarment ? d.r * GARMENT_BUBBLE : d.r;
-  // Photos stay clearly visible even on the dim outer dots.
+  // Photos stay clearly visible even on the dim outer dots
   const baseOpacity = hasGarment ? Math.max(d.opacity, 0.72) : d.opacity;
 
   // One pass computes everything: the dot is pushed away from the cursor and swells near it,
-  // while a slow wave travelling along the arc breathes its size and brightness.
+  // while a slow wave travelling along the arc breathes its size and brightness
   const field = useTransform([mx, my, phase], ([x, y, p]: number[]) => {
     const dx = d.x - x;
     const dy = d.y - y;
@@ -196,7 +196,7 @@ function InteractiveArc({ className }: { className?: string }) {
 
     const leave = () => {
       active = false;
-      // jump() so the springs don't sweep across the arc on their way off-screen.
+      // jump() so the springs don't sweep across the arc on their way off-screen
       rawX.set(OFFSCREEN);
       rawY.set(OFFSCREEN);
       mx.jump(OFFSCREEN);
@@ -230,11 +230,11 @@ function InteractiveArc({ className }: { className?: string }) {
   return (
     <svg ref={svgRef} viewBox="0 0 620 320" className={cn("w-full overflow-visible", className)} aria-hidden>
       <defs>
-        {/* One shared circular clip: objectBoundingBox units, so it fits each photo wherever it sits. */}
+        {/* One shared circular clip: objectBoundingBox units, so it fits each photo wherever it sits */}
         <clipPath id={`${uid}-round`} clipPathUnits="objectBoundingBox">
           <circle cx=".5" cy=".5" r=".5" />
         </clipPath>
-        {/* Soft glass highlight over the photo, top-left. */}
+        {/* Soft glass highlight over the photo, top-left */}
         <radialGradient id={`${uid}-bubble`} cx="34%" cy="26%" r="78%">
           <stop offset="0%" stopColor="#ffffff" stopOpacity="0.28" />
           <stop offset="60%" stopColor="#ffffff" stopOpacity="0" />
@@ -248,7 +248,7 @@ function InteractiveArc({ className }: { className?: string }) {
   );
 }
 
-/** `interactive` adds the cursor reaction and the travelling wave; off by default so other pages keep the still arc. */
+// `interactive` adds the cursor reaction and wave; off by default so other pages keep a still arc
 export function DotArc({ className, interactive = false }: { className?: string; interactive?: boolean }) {
   if (interactive) return <InteractiveArc className={className} />;
 

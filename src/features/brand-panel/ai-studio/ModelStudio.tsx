@@ -21,16 +21,12 @@ import { DESIGNS, SHOW_SAMPLES, isSampleId, sampleAvatars, sampleShots } from ".
 import { Chip, ErrorBar, Hint, MediaBadge, Section, StudioButton, StudioInput, Switcher, Workspace, pickRing } from "./studio-ui";
 
 const loadAvatars = brandApi.avatars;
-/** Models one fit check shoots the same outfit on at once. */
+// Models one fit check shoots the same outfit on at once
 const MAX_FIT = 4;
 
 type Outfit = { image: string; name: string; garmentId?: string; upload?: { dataUrl: string; name: string }; sample?: boolean };
 
-/**
- * Model studio: the brand builds its own models once, then shoots any outfit on them, including a
- * design that isn't made yet (a sketch, a flat-lay, a sample). A fit check shoots one outfit on up to
- * four models side by side, so a piece can be judged across bodies before stock is ordered.
- */
+// Brands build their models once, then shoot any outfit (even unmade designs); fit check compares up to four
 export function ModelStudio({ hidden }: { hidden?: boolean }) {
   const { token } = useAuth();
   const { brand, setCredits } = useReadyPanel();
@@ -66,14 +62,14 @@ export function ModelStudio({ hidden }: { hidden?: boolean }) {
   const backdrop = backdrops.find((b) => b.id === backdropId) ?? backdrops[0];
   const framing = framings.find((f) => f.id === framingId) ?? framings[0];
 
-  // Samples stand in (development only) until the brand has models and shoots of its own.
+  // Samples stand in (development only) until the brand has models and shoots of its own
   const realModels = useMemo(() => avatars.data ?? [], [avatars.data]);
   const sampleModels = SHOW_SAMPLES && avatars.status !== "loading" && realModels.length === 0;
   const models = useMemo(() => (sampleModels ? sampleAvatars() : realModels), [sampleModels, realModels]);
   const realShots = useMemo(() => shots.data ?? [], [shots.data]);
   const gallery = useMemo(() => (SHOW_SAMPLES && shots.status !== "loading" && realShots.length === 0 ? sampleShots() : realShots), [shots.status, realShots]);
 
-  // Until the brand picks, the newest model is on set, so the stage is never empty.
+  // Until the brand picks, the newest model is on set, so the stage is never empty
   const picks = picked.length ? picked : models[0] ? [models[0].id] : [];
   const chosen = picks.map((id) => models.find((m) => m.id === id)).filter((m): m is BrandAvatar => Boolean(m));
   const total = cost * Math.max(1, chosen.length);
@@ -153,7 +149,7 @@ export function ModelStudio({ hidden }: { hidden?: boolean }) {
     setBatch([]);
     setShooting({ done: 0, of: chosen.length });
     try {
-      // An uploaded design is stored once and shared by every model in the fit check.
+      // An uploaded design is stored once and shared by every model in the fit check
       const customImageUrl = outfit.upload ? (await brandApi.uploadBase64(token, outfit.upload.dataUrl, outfit.upload.name)).url : undefined;
       const made: ModelShot[] = [];
       for (const m of chosen) {
@@ -195,7 +191,7 @@ export function ModelStudio({ hidden }: { hidden?: boolean }) {
 
   const setLine = [pose?.label, backdrop?.label, framing?.label].filter(Boolean).join(" · ");
 
-  // What still stands between the brand and the Shoot button, shown beside it so a grey button is never a mystery.
+  // Why the Shoot button is disabled, shown beside it
   const shortOfCredits = available && brand.aiCredits < total;
   const checklist = [
     { id: "model", label: chosen.length > 1 ? `${chosen.length} models picked` : chosen.length ? `Model: ${chosen[0].name}` : "Pick a model", done: chosen.length > 0 },
@@ -207,10 +203,9 @@ export function ModelStudio({ hidden }: { hidden?: boolean }) {
 
   return (
     <>
-      {/* Phones: the page scrolls as a whole (no inner scroller), the phone preview first and the
-          steps after it. Tablets and up: one screen, the phone on the left, the steps scrolling. */}
+      {/* Phones scroll as a whole; tablets and up are one screen with the steps scrolling */}
       <div className={cn("flex flex-col gap-4 max-md:overflow-x-clip md:min-h-0 md:flex-1 md:flex-row md:gap-5 md:pb-4", hidden && "hidden")}>
-        {/* ── Left: the phone, showing what's on set, then what came back ── */}
+        {/* Left: the phone, showing what's on set, then what came back */}
         <div id="model-preview" className="studio-phone-col flex h-[min(62dvh,520px)] shrink-0 flex-col md:h-auto">
           <PhoneShell className="min-h-0 flex-1">
             <PhoneStage
@@ -227,7 +222,7 @@ export function ModelStudio({ hidden }: { hidden?: boolean }) {
           </PhoneShell>
         </div>
 
-        {/* ── Right: four numbered steps, then the gallery ── */}
+        {/* Right: four numbered steps, then the gallery */}
         <Workspace bare className="relative flex flex-col md:min-h-0 md:min-w-0 md:flex-1 md:overflow-hidden">
           {error && <ErrorBar message={error} onClose={() => setError("")} />}
 
@@ -331,7 +326,7 @@ export function ModelStudio({ hidden }: { hidden?: boolean }) {
               </div>
             </StepCard>
 
-            {/* Step 4: a summary with what is still missing, the cost, and the Shoot button. */}
+            {/* Step 4: a summary with what is still missing, the cost, and the Shoot button */}
             <StepCard n={4} title="Shoot" done={canRun} meta={chosen.length > 1 ? `Fit check on ${chosen.length} models` : undefined}>
               <ul className="space-y-2">
                 {checklist.map((c) => (
@@ -439,7 +434,7 @@ export function ModelStudio({ hidden }: { hidden?: boolean }) {
   );
 }
 
-/** One numbered step of the shoot, in its own card: the number turns into a tick once it is done. */
+// One numbered step of the shoot, in its own card: the number turns into a tick once it is done
 const StepCard = forwardRef<HTMLElement, { n: number; title: string; meta?: string; done: boolean; children: ReactNode }>(function StepCard({ n, title, meta, done, children }, ref) {
   return (
     <section ref={ref} aria-label={`Step ${n}: ${title}`} className="scroll-mt-[calc(var(--app-header)+1rem)] rounded-2xl border border-edge bg-panel p-4">
@@ -517,7 +512,7 @@ function ModelCard({
   );
 }
 
-/** The phone screen of a shoot: the picked models with the outfit pinned on, then what came back. */
+// The phone screen of a shoot: the picked models with the outfit pinned on, then what came back
 function PhoneStage({
   brandName,
   chosen,
@@ -596,7 +591,7 @@ function PhoneStage({
   );
 }
 
-/** A design that isn't made yet (upload), a catalog piece, or a sample design in development. */
+// A design that isn't made yet (upload), a catalog piece, or a sample design in development
 function OutfitPicker({ outfit, onPick, onUpload }: { outfit: Outfit | null; onPick: (o: Outfit | null) => void; onUpload: (e: ChangeEvent<HTMLInputElement>) => void }) {
   const { products } = useReadyPanel();
   const picker = useGarmentPicker();

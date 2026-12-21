@@ -1,10 +1,4 @@
-/**
- * The checkout window used while Razorpay keys are not set (the server reports `sandbox: true` on the
- * order). It stands in for Razorpay Checkout: the same order is confirmed through the same verify
- * call, so everything after paying (credits, plan, history, invoice) runs for real. No money moves.
- *
- * Plain DOM rather than React so the purchase helpers keep one promise-based shape for both paths.
- */
+// Stand-in checkout while Razorpay keys aren't set; same verify call, no money moves
 
 const rupees = (paise: number) => `₹${(paise / 100).toLocaleString("en-IN", { minimumFractionDigits: paise % 100 ? 2 : 0, maximumFractionDigits: 2 })}`;
 
@@ -70,7 +64,7 @@ export function openSandboxCheckout(input: { amount: number; title: string; deta
         e.preventDefault();
         done(false);
       } else if (e.key === "Tab") {
-        // Keep focus inside the two buttons.
+        // Keep focus inside the two buttons
         e.preventDefault();
         (document.activeElement === pay ? cancel : pay).focus();
       }

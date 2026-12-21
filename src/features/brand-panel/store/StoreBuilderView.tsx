@@ -23,7 +23,7 @@ const SAVE_AFTER_MS = 800;
 
 const loadState = brandApi.store;
 const loadTaxonomy = brandApi.taxonomy;
-/** Finished reels and clips, for the cover video and the videos section. */
+// Finished reels and clips, for the cover video and the videos section
 const loadVideos = async (token: string, signal: AbortSignal): Promise<StoreVideo[]> => {
   const [reels, clips] = await Promise.all([brandApi.reels(token, signal).catch(() => []), brandApi.videos(token, signal).catch(() => [])]);
   return [
@@ -39,7 +39,7 @@ export function StoreBuilderView() {
   const taxonomy = useResource<Taxonomy>(loadTaxonomy);
   const videos = useResource(loadVideos);
 
-  // The editor shows the server's draft until the brand changes something, then its own copy.
+  // The editor shows the server's draft until the brand changes something, then its own copy
   const [edited, setEdited] = useState<StoreLayout | null>(null);
   const [dirty, setDirty] = useState(false);
   const layout = edited ?? state.data?.draft ?? null;
@@ -54,7 +54,7 @@ export function StoreBuilderView() {
   const [previewVersion, setPreviewVersion] = useState(0);
   const { setData: setState } = state;
 
-  // Saves the draft a moment after the last change, so dragging and typing don't send a request each time.
+  // Saves the draft a moment after the last change, so dragging and typing don't send a request each time
   useEffect(() => {
     if (!token || !edited || !dirty) return;
     const problem = edited.sections.map((s, i) => sectionProblem(s, i + 1)).find(Boolean);
@@ -101,7 +101,7 @@ export function StoreBuilderView() {
       const next = kind === "publish" ? await brandApi.publishStore(token) : await brandApi.discardStoreDraft(token);
       setDirty(false);
       setState(() => next);
-      // Back to the server's copy, which is now the published (or discarded-to) layout.
+      // Back to the server's copy, which is now the published (or discarded-to) layout
       setEdited(null);
       setPreviewVersion((v) => v + 1);
       setConfirmDiscard(false);
@@ -192,7 +192,7 @@ export function StoreBuilderView() {
           </Panel>
         </div>
 
-        {/* Wide screens: the preview stays in view while the editor scrolls with the page. */}
+        {/* Wide screens: the preview stays in view while the editor scrolls with the page */}
         <div className="xl:sticky xl:top-[calc(var(--app-header)+1.5rem)]">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <Segmented
@@ -272,7 +272,7 @@ function CoverVideoPicker({ videos, value, onChange }: { videos: StoreVideo[]; v
   );
 }
 
-/** The store URL, a copy button, and changing it. The old URL keeps working. */
+// The store URL, a copy button, and changing it. The old URL keeps working
 function StoreUrlCard({ state, onChanged }: { state: StoreBuilderState; onChanged: (s: StoreBuilderState) => void }) {
   const { token } = useAuth();
   const [editing, setEditing] = useState(false);
@@ -288,7 +288,7 @@ function StoreUrlCard({ state, onChanged }: { state: StoreBuilderState; onChange
       setCopied(true);
       setTimeout(() => setCopied(false), 1500);
     } catch {
-      /* clipboard blocked; the link is selectable */
+      // clipboard blocked; the link is selectable
     }
   };
   const save = async () => {

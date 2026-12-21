@@ -6,16 +6,12 @@ import { BrandAvatar } from "../BrandAvatar";
 import { cn, formatDate, formatRupee } from "@/lib/utils";
 import type { BrandProfile, PublicPiece, ResolvedSection, StorePreviewData } from "../types";
 
-/**
- * The store as shoppers will see it, from the same data the shopper app gets. It's a close
- * likeness rather than the app itself: layout and content match, small styling may differ.
- * Hidden and empty sections are shown to the brand, labelled, so nothing disappears unexplained.
- */
+// Close likeness of the shopper store; hidden and empty sections are shown, labelled
 export function StorePreview({ brand, data, device }: { brand: BrandProfile; data: StorePreviewData | null; device: "phone" | "desktop" }) {
   const accent = brand.themeAccent || "#6645eb";
   const phone = device === "phone";
   return (
-    // The shopper app is dark-only, so its preview stays dark in the light theme.
+    // The shopper app is dark-only, so its preview stays dark in the light theme
     <div data-theme="dark" className={cn("mx-auto overflow-hidden rounded-[28px] border border-white/10 bg-[#05061a] shadow-2xl", phone ? "w-full max-w-[390px]" : "w-full")} style={{ ["--brand" as string]: accent }}>
       <div className={cn("overflow-y-auto", phone ? "h-[680px]" : "h-[620px]")}>
         <header className="relative">

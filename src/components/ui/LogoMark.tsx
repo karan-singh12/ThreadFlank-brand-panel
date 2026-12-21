@@ -1,11 +1,6 @@
 import { cn } from "@/lib/utils";
 
-/**
- * Threadflank mark: the emblem from the supplied artwork (public/logo.png), pre-cropped to
- * public/logo-emblem.webp. Rounded-square badge by default; `halo` switches to the round badge
- * with a soft glow for the circular slots on the landing page.
- * Copy in Admin-panel/src/components/ui/LogoMark.tsx — keep the two in sync.
- */
+// Rounded-square logo badge (`halo` for round slots). Keep in sync with Admin-panel's copy
 export function LogoMark({ className, halo = false }: { className?: string; halo?: boolean }) {
   return (
     <span className={cn("relative inline-block shrink-0", className)} aria-hidden>

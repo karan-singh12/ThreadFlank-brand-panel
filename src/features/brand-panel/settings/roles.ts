@@ -3,7 +3,7 @@ import type { TeamMember } from "../types";
 export type MemberRole = TeamMember["role"];
 export type AssignableRole = Exclude<MemberRole, "OWNER">;
 
-/** What each role can do. Mirrors Backend/src/modules/Brand-panel/auth/brand-roles.ts. */
+// What each role can do. Mirrors Backend/src/modules/Brand-panel/auth/brand-roles.ts
 export const ROLES: { id: AssignableRole; label: string; blurb: string }[] = [
   { id: "MANAGER", label: "Manager", blurb: "everything except billing and the team" },
   { id: "CONTENT", label: "Content", blurb: "catalog, AI Studio, launches, store page and community" },

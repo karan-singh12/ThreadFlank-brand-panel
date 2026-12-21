@@ -16,7 +16,7 @@ function ago(iso: string) {
   return `${Math.round(s / 86400)}d`;
 }
 
-/** In-app notifications: circle invites, borrow requests, events, GRWM, stylist feedback. */
+// In-app notifications: circle invites, borrow requests, events, GRWM, stylist feedback
 export function NotificationBell({ inMenu }: { inMenu?: boolean } = {}) {
   const { token } = useAuth();
   const router = useRouter();

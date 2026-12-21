@@ -5,18 +5,13 @@ import { Camera, Image as ImageIcon, Loader2, SendHorizontal, Smile, X } from "l
 import { cn } from "@/lib/utils";
 
 const EMOJI_LIST = ["😍", "🔥", "✨", "👗", "👠", "💎", "👍", "🙌", "❤️", "🤩", "🖤", "🕶️", "😂", "👀"];
-/** The text box grows with the message up to about five lines, then scrolls. */
+// The text box grows with the message up to about five lines, then scrolls
 const MAX_HEIGHT = 128;
 
-/** Keeps the keyboard up when a composer button is tapped (and the layout from jumping under the finger). */
+// Keeps the keyboard up when a composer button is tapped (and the layout from jumping under the finger)
 const keepFocus = (e: PointerEvent) => e.preventDefault();
 
-/**
- * Instagram-style composer: a camera button, a text box that grows as you type, and
- * emoji / gallery buttons that give way to Send once there's something to send.
- * Docked to the bottom of the thread; `data-composer` lets the phone layout hide the
- * tab bar while you type (see globals.css).
- */
+// Grows as you type; `data-composer` lets globals.css hide the tab bar while typing
 export function Composer({
   value,
   onChange,
@@ -56,7 +51,7 @@ export function Composer({
     setEmojiOpen(false);
   };
 
-  // Enter sends on a desktop keyboard; on phones the return key adds a line, and Send sends.
+  // Enter sends on a desktop keyboard; on phones the return key adds a line, and Send sends
   const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing && window.matchMedia("(pointer: fine)").matches) submit(e);
   };

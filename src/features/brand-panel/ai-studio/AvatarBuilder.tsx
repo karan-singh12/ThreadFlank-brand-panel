@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import type { AvatarInput, AvatarOptions, ModelPreset } from "../types";
 import { Chip, Hint, StudioButton, StudioInput } from "./studio-ui";
 
-/** The server's lists, for when it is too old to send its own. Kept in step with avatars.ts. */
+// The server's lists, for when it is too old to send its own. Kept in step with avatars.ts
 export const AVATAR_FALLBACK: AvatarOptions = {
   genders: [
     { id: "woman", label: "Woman" },
@@ -49,14 +49,10 @@ export const BODY_FALLBACK: Pick<ModelPreset, "id" | "label" | "blurb">[] = [
   { id: "broad", label: "Broad", blurb: "Wide shoulders" },
 ];
 
-
-/** A flat tint of the model's skin tone, used wherever a portrait isn't rendered yet. */
+// A flat tint of the model's skin tone, used wherever a portrait isn't rendered yet
 export const skinTint = (swatch: string) => `color-mix(in srgb, ${swatch} 38%, #111936)`;
 
-/**
- * Builds one of the brand's own models from fixed choices. Saving is free; the portrait (the
- * reference every later shoot is matched to) can be rendered now or later.
- */
+// Builds a brand model from fixed choices; saving is free and the portrait can be rendered later
 export function AvatarBuilder({
   open,
   onClose,

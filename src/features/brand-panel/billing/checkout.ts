@@ -9,7 +9,7 @@ type RazorpayCtor = new (options: Record<string, unknown>) => RazorpayInstance;
 const SCRIPT = "https://checkout.razorpay.com/v1/checkout.js";
 let scriptPromise: Promise<RazorpayCtor> | null = null;
 
-/** Loads Razorpay Checkout once, on the first purchase. */
+// Loads Razorpay Checkout once, on the first purchase
 function loadRazorpay(): Promise<RazorpayCtor> {
   const existing = (window as unknown as { Razorpay?: RazorpayCtor }).Razorpay;
   if (existing) return Promise.resolve(existing);
@@ -29,14 +29,8 @@ function loadRazorpay(): Promise<RazorpayCtor> {
 
 export type PurchaseResult = { status: "paid"; balance: number; credits: number; plan?: CurrentPlan } | { status: "dismissed" };
 
-/**
- * Buys a credit pack. The server creates the Razorpay order (applying the promo code), Checkout takes
- * the payment, and the server verifies the signature before adding credits. The webhook credits the
- * order too, so closing the tab right after paying still ends with the credits added.
- *
- * Without Razorpay keys the server makes a sandbox order instead, and a test checkout stands in for
- * Razorpay; the verify step is the same.
- */
+// Server creates the order (with the promo code), Checkout takes payment, server verifies
+// The webhook also credits the order; without keys a sandbox checkout stands in
 export async function buyPack(token: string, pack: { id: string; name: string }, code: string | undefined, prefill: { email?: string; name?: string }): Promise<PurchaseResult> {
   const order = await brandApi.billingOrder(token, pack.id, code);
 

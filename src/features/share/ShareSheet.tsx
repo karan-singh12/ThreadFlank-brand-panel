@@ -5,10 +5,7 @@ import { useAuth } from "@/features/auth/AuthProvider";
 import { socialApi } from "@/features/social/api";
 import { CardShareSheet, type ShareChannel } from "./CardShareSheet";
 
-/**
- * Share a look as a branded card (feature #22), or send it into a chat (#18).
- * A share link always points at a saved look, so `ensureLookId` saves it first when needed.
- */
+// A share link needs a saved look, so `ensureLookId` saves it first
 export function ShareSheet({
   open,
   onClose,
@@ -27,7 +24,7 @@ export function ShareSheet({
   name: string;
 }) {
   const { token } = useAuth();
-  // Save at most once, even if several channels are tapped while the save is still running.
+  // Save at most once, even if several channels are tapped while the save is still running
   const saving = useRef<Promise<string> | null>(null);
 
   const savedLookId = () => {

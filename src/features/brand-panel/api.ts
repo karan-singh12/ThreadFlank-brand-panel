@@ -86,7 +86,7 @@ import type {
 
 const b = ENDPOINTS.brand;
 
-/** Every call takes the session token so the panel works the moment the backend starts enforcing it. */
+// Every call takes the session token so the panel works the moment the backend starts enforcing it
 export const brandApi = {
   async profile(token: string, signal?: AbortSignal) {
     return (await apiRequest<BrandProfile>(b.profile, { token, signal })).data;
@@ -98,7 +98,7 @@ export const brandApi = {
   async catalog(token: string, signal?: AbortSignal) {
     return (await apiRequest<ProductItem[]>(b.catalog, { token, signal })).data;
   },
-  /** One page of the catalog. The server filters and sorts; `cursor` continues where the last page ended. */
+  // One page of the catalog. The server filters and sorts; `cursor` continues where the last page ended
   async catalogPage(token: string, query: Partial<CatalogQuery>, opts: { cursor?: string | null; limit?: number; signal?: AbortSignal } = {}) {
     const params = new URLSearchParams({ limit: String(opts.limit ?? 24) });
     if (opts.cursor) params.set("cursor", opts.cursor);
@@ -122,7 +122,7 @@ export const brandApi = {
     const body = { ids, action, ...(action === "collection" ? { collection: extra.collection ?? "" } : {}), ...(action === "category" ? { category: extra.category ?? "" } : {}) };
     return (await apiRequest<{ affected: number }>(b.catalogBulk, { method: "POST", token, body, timeoutMs: 60_000 })).data;
   },
-  /** Up to 500 rows per call; the server reports each bad row instead of rejecting the file. */
+  // Up to 500 rows per call; the server reports each bad row instead of rejecting the file
   async syncStore(token: string, input: { url: string; category: string; status: "DRAFT" | "PUBLISHED" }) {
     return (await apiRequest<StoreSyncResult>(`${b.catalogImport}-store`, { method: "POST", token, body: input, timeoutMs: 180_000 })).data;
   },
@@ -141,11 +141,11 @@ export const brandApi = {
   async deleteGarment(token: string, id: string) {
     await apiRequest(b.garment(id), { method: "DELETE", token });
   },
-  /** Suggests tags from a photo (1 credit, only charged when it works). */
+  // Suggests tags from a photo (1 credit, only charged when it works)
   async autoTag(token: string, imageUrl: string, title?: string) {
     return (await apiRequest<TagSuggestion>(b.catalogAutoTag, { method: "POST", token, body: { imageUrl, ...(title?.trim() ? { title: title.trim() } : {}) }, timeoutMs: 90_000 })).data;
   },
-  /** Writes a title, description and SEO keywords (2 credits, only charged when it works). */
+  // Writes a title, description and SEO keywords (2 credits, only charged when it works)
   async describe(
     token: string,
     input: { imageUrl?: string; title?: string; category?: string; fabric?: string; pattern?: string; colors?: string[]; occasions?: string[]; notes?: string; tone: DescribeTone; language: DescribeLanguage },
@@ -195,7 +195,7 @@ export const brandApi = {
   async deleteSavedContent(token: string, id: string) {
     await apiRequest(`${b.aiStudio.library}/${id}`, { method: "DELETE", token });
   },
-  /** Fire-and-forget conversion ping; never blocks the shopper's click. */
+  // Fire-and-forget conversion ping; never blocks the shopper's click
   async trackBuyClick(token: string, productId: string) {
     await apiRequest(b.analytics.trackClick, { method: "POST", token, body: { productId, source: "catalog_buy_now" } });
   },
@@ -220,12 +220,12 @@ export const brandApi = {
   async slots(token: string, signal?: AbortSignal) {
     return (await apiRequest<BidSlot[]>(b.bidding.slots, { token, signal })).data;
   },
-  /** The Content library: every kind of AI Studio work, with folders and tags. */
+  // The Content library: every kind of AI Studio work, with folders and tags
   async assets(token: string, q: { kind?: string; folder?: string; tag?: string; q?: string }, signal?: AbortSignal) {
     const qs = new URLSearchParams(Object.entries(q).filter(([, v]) => v) as [string, string][]).toString();
     return (await apiRequest<LibraryPage>(`/brand/ai-studio/assets${qs ? `?${qs}` : ""}`, { token, signal })).data;
   },
-  /** Shows a model shot, video or reel in the shopper Feed, or takes it out. */
+  // Shows a model shot, video or reel in the shopper Feed, or takes it out
   async setInFeed(token: string, kind: LibraryKind, id: string, show: boolean) {
     return (await apiRequest<{ inFeed: boolean }>(`/brand/ai-studio/assets/${kind}/${encodeURIComponent(id)}/feed`, { method: "PATCH", token, body: { show } })).data;
   },
@@ -249,7 +249,7 @@ export const brandApi = {
   async videoStatus(token: string, signal?: AbortSignal) {
     return (await apiRequest<VideoStatus>(b.aiStudio.videoStatus, { token, signal })).data;
   },
-  /** Starts a render; it finishes in the background (poll `video`). Returns the job and the new credit balance. */
+  // Starts a render; it finishes in the background (poll `video`). Returns the job and the new credit balance
   async createVideo(token: string, input: VideoInput) {
     return (await apiRequest<{ video: BrandVideo; remainingCredits: number }>(b.aiStudio.videos, { method: "POST", token, body: input, timeoutMs: 120_000 })).data;
   },
@@ -269,7 +269,7 @@ export const brandApi = {
   async reelStatus(token: string, signal?: AbortSignal) {
     return (await apiRequest<ReelStatus>(b.aiStudio.reelStatus, { token, signal })).data;
   },
-  /** Starts every shot at once; the reel stitches itself once they are all in (poll `reels`). */
+  // Starts every shot at once; the reel stitches itself once they are all in (poll `reels`)
   async createReel(token: string, input: ReelInput) {
     return (await apiRequest<{ reel: BrandReel; remainingCredits: number }>(b.aiStudio.reels, { method: "POST", token, body: input, timeoutMs: 180_000 })).data;
   },
@@ -279,7 +279,7 @@ export const brandApi = {
   async deleteReel(token: string, id: string) {
     return (await apiRequest<{ success: boolean }>(b.aiStudio.reel(id), { method: "DELETE", token })).data;
   },
-  /** Puts a finished reel on the brand's ThreadFlank story for 24 hours. */
+  // Puts a finished reel on the brand's ThreadFlank story for 24 hours
   async shareReelToStory(token: string, id: string) {
     return (await apiRequest<{ storyId: string; expiresAt: string; alreadyLive: boolean }>(b.aiStudio.reelStory(id), { method: "POST", token })).data;
   },
@@ -290,7 +290,7 @@ export const brandApi = {
   async modelStatus(token: string, signal?: AbortSignal) {
     return (await apiRequest<ModelShootStatus>(b.aiStudio.modelStatus, { token, signal })).data;
   },
-  /** Renders in one call, so this waits for the frame rather than handing back a job to poll. */
+  // Renders in one call, so this waits for the frame rather than handing back a job to poll
   async createModelShot(token: string, input: ModelShotInput) {
     return (await apiRequest<{ shot: ModelShot; remainingCredits: number }>(b.aiStudio.modelShoots, { method: "POST", token, body: input, timeoutMs: 180_000 })).data;
   },
@@ -309,7 +309,7 @@ export const brandApi = {
   async avatars(token: string, signal?: AbortSignal) {
     return (await apiRequest<BrandAvatar[]>(b.aiStudio.avatars, { token, signal })).data;
   },
-  /** Saving is free; with renderPortrait it also renders the portrait (credits, refunded on failure). */
+  // Saving is free; with renderPortrait it also renders the portrait (credits, refunded on failure)
   async createAvatar(token: string, input: AvatarInput) {
     return (await apiRequest<{ avatar: BrandAvatar; remainingCredits: number | null; portraitError?: string }>(b.aiStudio.avatars, { method: "POST", token, body: input, timeoutMs: 180_000 })).data;
   },
@@ -380,7 +380,7 @@ export const brandApi = {
     await apiRequest(ENDPOINTS.brand.auth.changePassword, { method: "POST", token, body: { currentPassword, newPassword } });
   },
 
-  // ── Community ──
+  // Community
   async followers(token: string, signal?: AbortSignal) { return (await apiRequest<FollowerStats>("/brand/community/followers", { token, signal })).data; },
   async updates(token: string, signal?: AbortSignal) { return (await apiRequest<BrandUpdatePost[]>("/brand/community/updates", { token, signal })).data; },
   async postUpdate(token: string, body: { body: string; productIds?: string[]; pollOptions?: string[]; pollDays?: number; media?: string[] }) { return (await apiRequest<BrandUpdatePost>("/brand/community/updates", { method: "POST", token, body })).data; },
@@ -398,7 +398,7 @@ export const brandApi = {
   async answerQuestion(token: string, id: string, body: string) { return (await apiRequest<{ id: string; brandReply: string | null }>(`/brand/community/questions/${id}/answer`, { method: "POST", token, body: { body } })).data; },
   async shopperLooks(token: string, status: ShopperLook["status"], signal?: AbortSignal) { return (await apiRequest<ShopperLook[]>(`/brand/community/looks?status=${status}`, { token, signal })).data; },
   async decideLook(token: string, id: string, decision: "APPROVED" | "DECLINED") { await apiRequest(`/brand/community/looks/${id}`, { method: "PATCH", token, body: { decision } }); },
-  // ── Campaigns ──
+  // Campaigns
   async campaigns(token: string, signal?: AbortSignal) {
     return (await apiRequest<Campaign[]>(b.campaigns, { token, signal })).data;
   },
@@ -415,7 +415,7 @@ export const brandApi = {
     return (await apiRequest<CampaignReport>(`${b.campaigns}/${id}/report`, { token, signal })).data;
   },
 
-  // ── Promotions ──
+  // Promotions
   async offers(token: string, signal?: AbortSignal) {
     return (await apiRequest<Offer[]>(b.promotions.offers, { token, signal })).data;
   },
@@ -429,7 +429,7 @@ export const brandApi = {
     return (await apiRequest<PromotionReport>(b.promotions.report, { token, signal })).data;
   },
 
-  // ── Creators ──
+  // Creators
   async creators(token: string, filter: { q?: string; niche?: string }, signal?: AbortSignal) {
     const qs = new URLSearchParams(Object.entries(filter).filter(([, v]) => v) as [string, string][]).toString();
     return (await apiRequest<{ niches: string[]; creators: CreatorCard[] }>(`${b.creators.list}${qs ? `?${qs}` : ""}`, { token, signal })).data;
@@ -444,7 +444,7 @@ export const brandApi = {
     await apiRequest(`${b.creators.collabs}/${id}`, { method: "DELETE", token });
   },
 
-  // ── Store Builder ──
+  // Store Builder
   async store(token: string, signal?: AbortSignal) {
     return (await apiRequest<StoreBuilderState>(b.store, { token, signal })).data;
   },

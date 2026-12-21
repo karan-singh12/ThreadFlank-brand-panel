@@ -14,15 +14,10 @@ import { Chip, IconButton, MediaBadge, StudioInput, StudioTextArea, pickRing } f
 
 const round = (n: number) => Math.round(n * 10) / 10;
 
-/** The body POST /brand/ai-studio/reels receives (uploads are stored first and sent as links). */
+// The body POST /brand/ai-studio/reels receives (uploads are stored first and sent as links)
 export type ReelRequest = { title?: string; styleId: string; shots: ReelShotInput[]; prompt?: string; lengthSec: number };
 
-/**
- * The whole reel as one generator-neutral JSON document: the exact request the server receives, plus
- * the render plan derived from it (every stretch with its start, length, image, on-screen text and
- * camera move). An external video model can be prompted from `plan`; an in-house renderer can play
- * it straight through.
- */
+// Generator-neutral JSON: the exact server request plus the render plan derived from it
 export function buildReelBrief({
   brand,
   style,
@@ -102,7 +97,7 @@ const LENGTHS: Record<number, { name: string; use: string }> = {
 };
 const DIRECTIONS = ["Golden hour on a palace terrace", "Clean white studio, soft shadows", "Rain-washed city street at dusk", "Candle-lit courtyard at night"];
 
-/** One numbered block of the brief: a step label over its fields. */
+// One numbered block of the brief: a step label over its fields
 function Block({ n, title, meta, children }: { n: number; title: string; meta?: string; children: React.ReactNode }) {
   return (
     <section className="space-y-3 border-b border-edge px-4 py-5 last:border-b-0">
@@ -116,7 +111,7 @@ function Block({ n, title, meta, children }: { n: number; title: string; meta?: 
   );
 }
 
-/** The AI brief: everything the reel is generated from, as a form, with the request it becomes. */
+// The AI brief: everything the reel is generated from, as a form, with the request it becomes
 export function BriefForm({
   clips,
   each,
@@ -291,7 +286,7 @@ export function BriefForm({
   );
 }
 
-/** The brief as JSON: folded by default, with copy and download for other tools and renderers. */
+// The brief as JSON: folded by default, with copy and download for other tools and renderers
 function BriefJson({ brief }: { brief: object }) {
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -303,7 +298,7 @@ function BriefJson({ brief }: { brief: object }) {
       setCopied(true);
       setTimeout(() => setCopied(false), 1600);
     } catch {
-      /* clipboard blocked: download still works */
+      // clipboard blocked: download still works
     }
   };
   const download = () => {

@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 
-// Gradient stand-ins that echo the palette of the reference imagery.
+// Gradient stand-ins that echo the palette of the reference imagery
 const TONES: Record<string, string> = {
   ember:
     "radial-gradient(circle at 70% 30%, #ffd08a 0%, transparent 35%), radial-gradient(circle at 30% 70%, #e2552f 0%, transparent 55%), radial-gradient(circle at 80% 85%, #2fb5a8 0%, transparent 35%), linear-gradient(135deg, #7a1d22, #f08a3c)",

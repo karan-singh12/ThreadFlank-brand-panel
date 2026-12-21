@@ -16,7 +16,7 @@ export type Screen = {
   mobile: string | null;
 };
 
-/** Shown until a real screenshot is dropped into /public/screens. */
+// Shown until a real screenshot is dropped into /public/screens
 function Slot({ file, hint, label, className }: { file: string; hint: string; label: string; className?: string }) {
   return (
     <div

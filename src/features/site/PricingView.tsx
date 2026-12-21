@@ -42,11 +42,11 @@ function Toggle<T extends string>({ value, onChange, options, id }: { value: T; 
 }
 
 export function PricingView() {
-  // /pricing?for=brands opens on the brand plans by default; ?for=shoppers shows the credit packs.
+  // /pricing?for=brands opens on the brand plans by default; ?for=shoppers shows the credit packs
   const params = useSearchParams();
   const [audience, setAudience] = useState<Audience>(params.get("for") === "shoppers" ? "shoppers" : "brands");
   const [period, setPeriod] = useState<Period>("yearly");
-  // Shoppers buy one-time credit packs; brands keep monthly / yearly plans.
+  // Shoppers buy one-time credit packs; brands keep monthly / yearly plans
   const plans = copy.brands;
 
   return (
@@ -94,7 +94,7 @@ export function PricingView() {
   );
 }
 
-/** A brand plan; these are arranged with our team, so the button opens a brand enquiry. */
+// A brand plan; these are arranged with our team, so the button opens a brand enquiry
 function PlanCard({ plan, period }: { plan: Plan; period: Period }) {
   const price = plan.once ?? (period === "yearly" ? plan.yearly : plan.monthly);
   const suffix = plan.once ? copy.oneTime : price ? copy.perMonth : "";

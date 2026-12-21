@@ -10,7 +10,7 @@ import { useAuth } from "@/features/auth/AuthProvider";
 import { nameOf, socialApi, type QueueLook, type StylistComment, type StylistProfile } from "@/features/social/api";
 import { errorMessage } from "@/features/workspace/hooks";
 
-/** Verified stylists' review queue (feature #21): looks shoppers asked a professional about. */
+// Verified stylists' review queue (feature #21): looks shoppers asked a professional about
 export function StylistQueueView() {
   const { token } = useAuth();
   const [profile, setProfile] = useState<StylistProfile | null | undefined>(undefined);

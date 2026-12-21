@@ -6,12 +6,7 @@ import { cn } from "@/lib/utils";
 export type ChartSeries = { key: string; label: string; color: string };
 export type ChartRow = { label: string; values: Record<string, number> };
 
-/**
- * Small column chart (single or stacked series) on the app's dark surface.
- * Marks follow the data-viz spec: ≤24px columns, 4px rounded data end, 2px
- * surface gap between stacked segments, hover tooltip, legend for 2+ series,
- * and a screen-reader table so values are never colour-only.
- */
+// Small column chart with hover tooltips and a screen-reader table, so values are never colour-only
 export function BarChart({
   rows,
   series,
@@ -113,5 +108,5 @@ export function BarChart({
   );
 }
 
-/** Validated pair for success/failure stacks on the dark surface (CVD ΔE 25.7). */
+// Validated pair for success/failure stacks on the dark surface (CVD ΔE 25.7)
 export const CHART_COLORS = { series1: "#3987e5", critical: "#d03b3b" } as const;
