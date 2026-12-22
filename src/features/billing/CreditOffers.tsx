@@ -1,16 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check, LoaderCircle } from "lucide-react";
+import { Check } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { LogoMark } from "@/components/ui/LogoMark";
-import { Notice } from "@/components/ui/Controls";
-import { useAuth } from "@/features/auth/AuthProvider";
 import { cn } from "@/lib/utils";
+import { SHOPPER_APP_URL } from "@/lib/seo";
 import { pricing } from "@/data/landing-page";
 import { pricingContent } from "@/data/site-content";
-import { billingApi, refreshWallet, useWallet, type Catalogue, type CreditPack } from "./api";
-import { buyPack } from "./checkout";
+import { billingApi, type Catalogue } from "./api";
 
 const copy = pricingContent.credits;
 const rupees = (n: number) => `₹${n.toLocaleString("en-IN")}`;
@@ -31,43 +29,14 @@ export function useCatalogue(): Catalogue {
   return catalogue;
 }
 
-// Free allowance plus credit packs; guests go to sign-up, members pay with Razorpay
+// Shopper credit packs, shown for comparison only. Brand accounts can't hold shopper credits,
+// so every button opens the shopper app, where sign-up and checkout live
 export function CreditOffers({ className }: { className?: string }) {
   const catalogue = useCatalogue();
-  const { status, user, token } = useAuth();
-  const signedIn = status === "authenticated";
-  const wallet = useWallet();
-  const [busy, setBusy] = useState<string | null>(null);
-  const [notice, setNotice] = useState<{ tone: "success" | "error"; text: string } | null>(null);
-
-  const buy = async (pack: CreditPack) => {
-    if (!token) return;
-    setBusy(pack.id);
-    setNotice(null);
-    try {
-      const res = await buyPack(token, pack, { email: user?.email, name: user?.username ?? undefined });
-      if (res.status === "paid") setNotice({ tone: "success", text: copy.paid(res.credits, res.balance) });
-    } catch (e) {
-      setNotice({ tone: "error", text: e instanceof Error ? e.message : String(e) });
-      refreshWallet();
-    } finally {
-      setBusy(null);
-    }
-  };
 
   const count = catalogue.packs.length + 1;
   return (
     <div className={className}>
-      {signedIn && wallet && (
-        <p className="mb-6 text-center text-sm text-subtle">
-          {copy.balance(wallet.balance)}
-        </p>
-      )}
-      {notice && (
-        <div className="mx-auto mb-6 max-w-[560px]">
-          <Notice tone={notice.tone}>{notice.text}</Notice>
-        </div>
-      )}
       <div
         className={cn(
           "relative mx-auto grid max-w-[360px] gap-10 lg:items-stretch lg:gap-5 xl:gap-6",
@@ -81,13 +50,9 @@ export function CreditOffers({ className }: { className?: string }) {
           blurb={copy.free.blurb(catalogue.freeCredits)}
           features={copy.free.features(catalogue.freeCredits)}
           action={
-            signedIn ? (
-              <span className="flex h-12 items-center justify-center rounded-full border border-white/12 text-sm text-muted">{copy.free.signedIn}</span>
-            ) : (
-              <Button href="/signup?next=/pricing" variant="light" className="w-full">
-                {copy.free.cta}
-              </Button>
-            )
+            <Button href={`${SHOPPER_APP_URL}/signup`} variant="light" className="w-full">
+              {copy.free.cta}
+            </Button>
           }
         />
         {catalogue.packs.map((pack) => (
@@ -100,26 +65,9 @@ export function CreditOffers({ className }: { className?: string }) {
             blurb={pack.description || `${pack.credits} ${copy.looks}`}
             features={copy.packFeatures(pack.credits, catalogue.videoCost)}
             action={
-              !signedIn ? (
-                <Button href={`/signup?next=/pricing&plan=${pack.id}`} variant={pack.featured ? "primary" : "light"} className="w-full">
-                  {copy.buy(pack.name)}
-                </Button>
-              ) : !catalogue.paymentsEnabled ? (
-                <span className="flex h-12 items-center justify-center rounded-full border border-white/12 text-sm text-muted">{copy.comingSoon}</span>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => buy(pack)}
-                  disabled={Boolean(busy)}
-                  className={cn(
-                    "flex h-12 w-full items-center justify-center gap-2 rounded-full text-sm font-medium transition-[filter,transform] duration-300 hover:-translate-y-0.5 hover:brightness-110 disabled:translate-y-0 disabled:opacity-60",
-                    pack.featured ? "btn-primary" : "btn-light"
-                  )}
-                >
-                  {busy === pack.id && <LoaderCircle className="size-4 animate-spin" />}
-                  {busy === pack.id ? copy.paying : copy.buy(pack.name)}
-                </button>
-              )
+              <Button href={`${SHOPPER_APP_URL}/pricing?for=shoppers&plan=${pack.id}`} variant={pack.featured ? "primary" : "light"} className="w-full">
+                {copy.buy(pack.name)}
+              </Button>
             }
           />
         ))}
