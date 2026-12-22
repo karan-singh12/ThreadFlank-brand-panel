@@ -13,7 +13,7 @@ function onThisHost(url: string) {
   }
 }
 
-export const API_BASE_URL = onThisHost(process.env.NEXT_PUBLIC_API_URL ?? (process.env.NODE_ENV === "production" ? "https://threadflank-ai-backend.onrender.com/api" : "http://localhost:3003/api")).replace(/\/+$/, "");
+export const API_BASE_URL = onThisHost(process.env.NEXT_PUBLIC_API_URL ?? (process.env.NODE_ENV === "production" ? "https://api.threadflank.com/api" : "http://localhost:3003/api")).replace(/\/+$/, "");
 
 export const API_TIMEOUT_MS = 15_000;
 
