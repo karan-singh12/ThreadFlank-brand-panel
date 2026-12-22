@@ -57,7 +57,6 @@ export const pricingContent = {
       blurb: (n: number) => `${n} AI looks to try it on yourself.`,
       features: (n: number) => [`${n} free AI looks`, "Try on from one selfie", "Wardrobe, brand feed & chat", "Share looks with your circle"],
       cta: "Start free",
-      signedIn: "Included with your account",
     },
     packFeatures: (credits: number, videoCost: number) => [
       `${credits} AI looks (1 credit each)`,
@@ -71,10 +70,6 @@ export const pricingContent = {
     oneTime: "one-time",
     best: "Best value",
     buy: (name: string) => `Get ${name}`,
-    comingSoon: "Coming soon",
-    paying: "Opening payment…",
-    paid: (credits: number, balance: number) => `Payment received — ${credits} credits added. You now have ${balance}.`,
-    balance: (n: number) => `You have ${n} credit${n === 1 ? "" : "s"}`,
   },
   brands: [
     {
