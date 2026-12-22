@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Placeholders only: real values live in the hosting settings, never in the repo
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      NEXT_PUBLIC_API_URL: https://api.example.test/api
+      NEXT_PUBLIC_API_BASE_URL: https://api.example.test/api
+      NEXT_PUBLIC_WS_URL: https://api.example.test
+      NEXT_PUBLIC_SITE_URL: https://app.example.test
+      NEXT_PUBLIC_USER_APP_URL: https://app.example.test
+      NEXT_PUBLIC_CONSUMER_SITE_URL: https://app.example.test
+      NEXT_PUBLIC_BRANDS_SITE_URL: https://brands.example.test
+      NEXT_PUBLIC_WIDGET_ORIGIN: https://app.example.test
+      NEXT_PUBLIC_LEGAL_ENTITY: Example Pvt Ltd
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - uses: actions/cache@v4
+        with:
+          path: .next/cache
+          key: nextjs-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ hashFiles('src/**') }}
+          restore-keys: |
+            nextjs-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
+
+      - name: Lint
+        run: npm run lint
+
+      # Next 16 generates PageProps and route types; tsc needs them first
+      - name: Type check
+        run: |
+          npx next typegen
+          npx tsc --noEmit
+
+      - name: Build
+        run: npm run build
+
+  secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # Fails when a commit in this push or PR adds a key, token or password
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
