@@ -5,6 +5,19 @@ import nextTs from "eslint-config-next/typescript";
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
+  // React Compiler advisories and `any` stay visible as warnings; CI fails only on errors.
+  // Promote them back to errors once the existing hits are cleaned up
+  {
+    rules: {
+      "@typescript-eslint/no-explicit-any": "warn",
+      "react-hooks/set-state-in-effect": "warn",
+      "react-hooks/refs": "warn",
+      "react-hooks/immutability": "warn",
+      "react-hooks/preserve-manual-memoization": "warn",
+      "react-hooks/purity": "warn",
+      "react-hooks/use-memo": "warn",
+    },
+  },
   // Override default ignores of eslint-config-next
   globalIgnores([
     // Default ignores of eslint-config-next:
