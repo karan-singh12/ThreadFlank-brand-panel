@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { withSentryConfig } from "@sentry/nextjs/config";
 
 // Dev only: proxies API and upload requests to the live backend so the browser only talks to localhost
 const proxyTarget = process.env.DEV_API_PROXY_TARGET?.replace(/\/+$/, "");
@@ -20,7 +21,6 @@ const nextConfig: NextConfig = {
     if (!proxyTarget) return [];
     return {
       beforeFiles: [],
-      // After the filesystem, so this app's own /api/* routes still win over the proxy
       afterFiles: [
         { source: "/api/:path*", destination: `${proxyTarget}/api/:path*` },
         { source: "/public/:path*", destination: `${proxyTarget}/public/:path*` },
@@ -30,4 +30,13 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+// Source maps upload only when SENTRY_AUTH_TOKEN is set (CI or the host); the release is the git SHA
+export default withSentryConfig(nextConfig, {
+  org: process.env.SENTRY_ORG,
+  project: process.env.SENTRY_PROJECT,
+  authToken: process.env.SENTRY_AUTH_TOKEN,
+  silent: !process.env.CI,
+  telemetry: false,
+  widenClientFileUpload: true,
+  sourcemaps: { disable: !process.env.SENTRY_AUTH_TOKEN, deleteSourcemapsAfterUpload: true },
+});
