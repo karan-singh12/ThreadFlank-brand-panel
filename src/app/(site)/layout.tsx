@@ -1,12 +1,16 @@
-import { AppShell } from "@/features/app/AppShell";
+import { Navbar } from "@/components/layout/Navbar";
 import { SiteFooter } from "@/features/site/SiteFooter";
 
-// Public pages (pricing, legal, contact): same top bar as the app, no sign-in required
+// Public pages (pricing, legal, contact): the landing top bar, no sign-in required.
+// data-app keeps the app's form styles; the padding clears the fixed navbar
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
   return (
-    <AppShell>
-      {children}
-      <SiteFooter />
-    </AppShell>
+    <div data-app className="relative min-h-dvh">
+      <Navbar />
+      <div className="pt-[72px]">
+        {children}
+        <SiteFooter />
+      </div>
+    </div>
   );
 }

@@ -5,7 +5,7 @@ import { SITE_URL } from "@/lib/seo";
 // Only non-page endpoints are blocked
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: { userAgent: "*", allow: "/", disallow: ["/api/", "/embed/"] },
+    rules: { userAgent: "*", allow: "/", disallow: ["/api/"] },
     sitemap: `${SITE_URL}/sitemap.xml`,
   };
 }
