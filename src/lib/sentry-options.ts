@@ -7,8 +7,22 @@ const SECRET_QUERY = /(token|key|secret|signature|password|code)/i;
 
 type AnyRecord = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 
+// Error messages and breadcrumbs quote their input, so free text is redacted too. The email rule
+// needs a lettered domain ending, so "next@16.3.0" in a stack path survives
+const REDACTIONS: [RegExp, string][] = [
+  [/data:[\w.+-]+\/[\w.+-]+;base64,[A-Za-z0-9+/=]+/g, "[data-uri]"],
+  [/eyJ[\w-]+\.[\w-]+\.[\w-]+/g, "[jwt]"],
+  [/[\w.+-]+@(?:[\w-]+\.)+[A-Za-z]{2,}/g, "[email]"],
+  [/((?:^|[?&])[\w-]*(?:token|key|secret|signature|password|code)[\w-]*=)[^&\s"']+/gi, "$1[redacted]"],
+];
+
+const redact = (text: string) => REDACTIONS.reduce((out, [pattern, to]) => out.replace(pattern, to), text);
+
 function truncate(value: unknown, depth = 0): unknown {
-  if (typeof value === "string") return value.length > MAX_STRING ? `${value.slice(0, MAX_STRING)}…[truncated]` : value;
+  if (typeof value === "string") {
+    const clean = redact(value);
+    return clean.length > MAX_STRING ? `${clean.slice(0, MAX_STRING)}…[truncated]` : clean;
+  }
   if (depth > 8 || value === null || typeof value !== "object") return value;
   if (Array.isArray(value)) return value.map((v) => truncate(v, depth + 1));
   const out: AnyRecord = {};
@@ -64,5 +78,7 @@ export const sentryOptions = {
     stackFrameVariables: false,
   },
   beforeSend: scrubEvent,
+  // The SDK streams spans by default, and their url attributes keep the query string
+  beforeSendSpan: scrubEvent,
   beforeBreadcrumb: (crumb: { category?: string }) => (crumb.category === "console" ? null : crumb),
 };
