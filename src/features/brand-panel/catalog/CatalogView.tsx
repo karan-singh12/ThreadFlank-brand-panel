@@ -21,7 +21,9 @@ import { GarmentForm } from "./GarmentForm";
 import { ImportDialog } from "./ImportDialog";
 import { StoreSyncDialog } from "./StoreSyncDialog";
 import { ProductCard } from "./ProductCard";
+import { Showcase } from "./Showcase";
 import { useCatalogFeed } from "./useCatalogFeed";
+import { CATALOG_VIEWS, useCatalogView, type CatalogViewMode } from "./useCatalogView";
 
 const PHOTO_CHECK_MAX = 25;
 
@@ -56,6 +58,8 @@ export function CatalogView() {
     return () => clearTimeout(t);
   }, [searchText, patch]);
 
+  const [view, saveView] = useCatalogView();
+
   // Infinite scroll: load the next page when the end of the grid scrolls into view
   const sentinel = useRef<HTMLDivElement>(null);
   const { hasMore, phase, loadMore } = feed;
@@ -67,7 +71,7 @@ export function CatalogView() {
     const io = new IntersectionObserver((entries) => entries[0]?.isIntersecting && loadMore(), { root: box instanceof Element ? box : null, rootMargin: "600px" });
     io.observe(el);
     return () => io.disconnect();
-  }, [hasMore, phase, loadMore]);
+  }, [hasMore, phase, loadMore, view]);
 
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState<ProductItem | null>(null);
@@ -90,6 +94,13 @@ export function CatalogView() {
   const collectionNames = useMemo(() => facets?.collections.map((c) => c.name) ?? [], [facets]);
   const filtered = Boolean(query.q || query.category || query.collection || query.status || query.stock || query.notReady || query.photo);
   const total = facets?.total ?? 0;
+
+  // The showcase has no checkboxes, so a selection can't be left behind it
+  const switchView = (next: CatalogViewMode) => {
+    setSelected(new Set());
+    setSelectMode(false);
+    saveView(next);
+  };
 
   const clear = () => {
     setSearchText("");
@@ -318,7 +329,7 @@ export function CatalogView() {
                   options={(facets?.categories ?? []).map((c) => ({ value: c.name, label: c.name, count: c.count }))}
                 />
                 <FilterMenu label="Sort" value={query.sort} onChange={(sort) => patch({ sort })} options={SORTS.map((s) => ({ value: s.id, label: s.label }))} />
-                <button
+                {view === "grid" && <button
                   type="button"
                   aria-pressed={selecting}
                   onClick={() => {
@@ -328,16 +339,32 @@ export function CatalogView() {
                   className={cn("h-10 rounded-full px-4 text-sm transition-colors", selecting ? "chip-on font-medium" : "border border-white/10 bg-control text-subtle shadow-(--shadow-control) hover:text-white")}
                 >
                   {selecting ? "Done" : "Select"}
-                </button>
+                </button>}
                 {filtered && (
                   <button type="button" onClick={clear} className="h-10 rounded-full px-3 text-sm text-accent-bright hover:text-white">
                     Clear filters
                   </button>
                 )}
               </div>
-              <p className="text-xs tabular-nums text-muted xl:ml-auto" aria-live="polite">
-                {feed.phase === "loading" ? "Loading…" : feed.total != null ? `${feed.items.length.toLocaleString("en-IN")} of ${feed.total.toLocaleString("en-IN")} shown` : ""}
-              </p>
+              <div className="flex items-center justify-between gap-3 xl:ml-auto">
+                <p className="text-xs tabular-nums text-muted" aria-live="polite">
+                  {feed.phase === "loading" ? "Loading…" : feed.total != null ? `${feed.items.length.toLocaleString("en-IN")} of ${feed.total.toLocaleString("en-IN")} shown` : ""}
+                </p>
+                <div role="group" aria-label="View" className="seg-track flex rounded-full p-1">
+                  {CATALOG_VIEWS.map(({ id, label, icon: Icon }) => (
+                    <button
+                      key={id}
+                      type="button"
+                      aria-pressed={view === id}
+                      onClick={() => switchView(id)}
+                      className={cn("flex h-8 items-center gap-1.5 rounded-full px-3.5 text-xs font-medium transition-colors", view === id ? "seg-on" : "text-subtle hover:text-white")}
+                    >
+                      <Icon className="size-3.5" aria-hidden />
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
             </div>
           )}
         </>
@@ -366,6 +393,24 @@ export function CatalogView() {
             </Grid>
           ) : feed.items.length === 0 ? (
             <EmptyState icon={SearchX} title="No garments match" description="Try another word, or remove a filter." action={<ActionButton variant="ghost" onClick={clear}>Clear filters</ActionButton>} />
+          ) : view === "showcase" ? (
+            <>
+              <Showcase
+                // A new search or filter starts from the first piece
+                key={JSON.stringify(query)}
+                items={feed.items}
+                total={feed.total ?? feed.items.length}
+                hasMore={feed.hasMore}
+                loadingMore={feed.phase === "more"}
+                onLoadMore={feed.loadMore}
+                onEdit={setEditing}
+                onDelete={(item) => {
+                  setActionError("");
+                  setDeleting({ item });
+                }}
+              />
+              {feed.error && <Notice tone="error">{feed.error}</Notice>}
+            </>
           ) : (
             <>
               <Grid>
